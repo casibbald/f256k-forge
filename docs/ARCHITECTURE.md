@@ -53,6 +53,8 @@ flowchart LR
   a program can find its files in its own folder.
 - **An unread answer.** The loader leaves the kernel's "file closed" for the program file unread. A program that
   waits for an answer about its first file must skip it.
+- **No DMA for small copies.** Many small transfers by Vicky's DMA can stop a real K2 for good; emulators do not show
+  it. Piano Coach and Xenon 2 draw with the CPU instead (`src/f256k_draw.c` in Piano Coach).
 - **The way back.** Restarting the K2 through the kernel (`restart()` in `main.c`) starts Forge again.
 
 ## The screen
