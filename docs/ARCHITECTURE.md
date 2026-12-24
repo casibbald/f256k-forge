@@ -1,0 +1,99 @@
+# Architecture
+
+## The parts
+
+```mermaid
+flowchart TB
+    main["main.c<br>events: keys, mouse, clock"] --> desk["desk.c<br>what is open, chosen and drawn"]
+    desk --> card["card.c<br>listings, paths, programs"]
+    desk --> ui["ui.c<br>boxes, bars, labels"]
+    card --> plat["plat.h"]
+    ui --> plat
+    plat --> k2["plat_k2.c<br>the F256K2"]
+    plat --> host["tests/plat_host.c<br>a pretend screen and card"]
+```
+
+`card.c`, `ui.c` and `desk.c` are plain C99 and know nothing of the K2. They reach it through the nine
+functions in `plat.h`. The tests give them a pretend machine, which also draws the pictures in these
+documents.
+
+`desk_key()` and `desk_click()` return what the machine must do (start a program, start BASIC,
+restart). Only `main.c` does it.
+
+## Memory
+
+| Addresses | Used for |
+| --- | --- |
+| `$0200`-`$027F` | What the next program is told: its loader's name, its path, and pointers to both |
+| `$0280`-`$9FFF` | The program: code, font, icons, variables and stack. About 26 KB of 40 KB is used |
+| `$A000`-`$BFFF` | The large tables: the open folder, the programs, the open menus |
+| `$C000` up | The K2's registers and kernel |
+
+Later parts (commander, editor, compiler) will be modules swapped in from the cartridge.
+
+## The cartridge
+
+```mermaid
+flowchart LR
+    reset["Reset"] --> kernel["Kernel<br>finds the header"] --> loader["Loader<br>block 0, at $A000"]
+    loader -- "a program waits<br>from the USB cable" --> xdev["xdev<br>in the K2's flash"]
+    loader -- "no" --> copy["Copy blocks 1 to 4<br>into memory"] --> forge["Forge"]
+```
+
+- Forge runs from memory, never from the cartridge, because the graphics chip reads the icons there.
+- The K2's `xdev` starts what is sent over the USB cable, but the cartridge gets its turn first. So the
+  loader looks for `xdev`'s mark at `$0080` and hands over. Without this, `make run` would stop working.
+- The installer clears the header first and writes it last. If it is cut off, the K2 skips the cartridge.
+- `make test-cart` runs the installer and the loader on a simulated 6502 with the K2's memory map and the
+  flash chip.
+
+## The screen
+
+- 80 x 60 characters of 8 x 8 dots, over sprites. The font goes in font set 1, so set 0 stays as the
+  kernel left it for other programs.
+- Icons are sprites of 32 x 32 dots, two screen dots each. The middle 24 x 24 is the picture and takes
+  6 x 6 characters.
+- Paper colour 0 is see-through. Any other covers the icons, so windows and menus hide what is under
+  them without the icons being moved.
+
+## What the real K2 taught us
+
+Found on hardware on 24 December 2026, with MicroKernel 19/02/25. None of it showed in the pretend machine.
+
+| What happens | What we do |
+| --- | --- |
+| Free space comes in kilobytes, though the kernel's documents say sectors | `plat_free_kb()` |
+| The kernel fills in answers behind the compiler's back, so a plain variable read as zero | Answers go into a `volatile` buffer |
+| Where see-through paper meets opaque paper, one dot of paper colour 0 or of the ground shows | Icons have an edge of 4 dots; the cells beside them are drawn as letters; paper 0 has the ground's colour |
+| Writing our own mouse picture made a black square | The kernel has already put one there: leave it |
+| A folder and an empty file look the same: both have a size of 0 | Treated as a folder |
+| The keyboard has no plain Esc key | Break does the same |
+| The USB debug port cannot see the cartridge: it reads as zeros | `make cart-info` asks from the K2 itself |
+| Asking the debug port for 2 KB at once stops it, with the processor paused, until a reset | Read at most 1 KB at a time |
+| Only one listing can be open on a drive | Programs are found one folder at a time |
+
+## The compiler
+
+oscar64, built from the `f256k-support` branch. It has quirks:
+
+- It crashes on a variable named like its struct (`struct menu menu`).
+- `sizeof` needs brackets.
+- Use its default optimisation; other programs found `-O2` and `-Os` making wrong code.
+
+`scripts/deps.sh` fetches it, the hardware library and the uploader at fixed versions.
+
+## Testing
+
+- `make test` runs every key, menu and click against the pretend machine, then 200,000 random ones, and
+  checks that nothing is drawn off the screen. Memory errors stop the tests.
+- `make try KEYS='break down right'` builds a copy that presses those keys itself, one a second, and
+  starts it on a K2 over the USB cable. It changes nothing on the card or in flash.
+
+## k2lib
+
+[k2lib](https://github.com/cmassat/k2lib) is a C library for the K2 with fast graphics, sound and its own
+card driver. It takes the place of the kernel, and Forge needs the kernel: for the program loader, for
+SuperBASIC, and to rename files and make folders, which k2lib cannot. So Forge does not use it.
+
+It is a good base for larger programs that run *from* Forge. It needs a K2 with the 65816 processor;
+whether this one has it is still to be checked.

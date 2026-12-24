@@ -1,0 +1,47 @@
+# Forge for the F256K2
+
+A small desktop for the Foenix F256K2, for children from about 8 to 10 and anyone learning to program.
+It starts when the K2 is switched on, and replaces the BASIC prompt with folders, menus and, later, an editor for SuperBASIC and Pascal.
+
+![The desktop](docs/images/desktop.png)
+
+**Now:** the desktop works on a real K2. It shows the SD card, makes its menus from it, and starts any
+`.pgz` program and SuperBASIC. The file commander, terminal, editor and compiler come next.
+
+## Try it
+
+**From the card, once.** Copy `forge.pgz` to the SD card and type `/- forge.pgz` at the SuperBASIC prompt.
+
+**For good, on a 256 KB flash cartridge.** Copy `forge-cartridge.pgz` to the card and start it the same
+way. It asks first, replaces the first part of the cartridge, and checks what it wrote. DIP switch 1
+must be off. Turn it on, or take the cartridge out, to get the BASIC prompt back.
+
+**Over the USB debug port,** from a Mac or Linux: `make run` starts Forge without changing anything, and
+`make cartridge` writes it to the cartridge.
+
+Press Break for the menu, the arrows to move and Enter to open. More keys are in [the design](docs/DESIGN.md).
+
+Programs go in a folder of their own in `Applications` on the card, such as `Applications/Snake/snake.pgz`.
+
+## Build it
+
+You need a C compiler, make, git and Python 3.
+
+```
+make toolchain      # once
+make                # tests, then build/forge.pgz
+make help           # the rest
+```
+
+## Documents
+
+- [PRD](docs/PRD.md): what it is for and what it must do
+- [Design](docs/DESIGN.md): how it looks and the keys
+- [Architecture](docs/ARCHITECTURE.md): how it is built, and what the hardware taught us
+- [Roadmap](docs/ROADMAP.md): what is done and what is next
+
+## Licence
+
+[Apache 2.0](LICENSE). Built with [oscar64](https://github.com/drmortalwombat/oscar64) and
+[f256lib-oscar64](https://github.com/sdwfrost/f256lib-oscar64) (MIT). How to write to the cartridge's flash
+chip was learned from [cartflash](https://github.com/rmsk2/cartflash) (MIT).

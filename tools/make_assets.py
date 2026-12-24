@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Turn assets/font.txt and assets/icons.txt into src/gen_assets.h.  Only the standard library."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SIZE = 24                       # an icon's width and height: 6 x 6 text cells
+EDGE = 4                        # more of what it stands on, all round: the K2 shows a line of the ground
+                                # where see-through paper meets opaque paper, and this is behind it
+STANDS_ON = 1
+
+
+def read_font(path):
+    font = bytearray(2048)
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if not line or line.startswith("# "):
+            continue
+        key, rows = line.split(" ", 1)
+        code = int(key) if len(key) > 1 else ord(key)
+        rows = rows.replace(" ", "/").split("/")
+        if len(rows) > 8 or any(len(r) > 8 or set(r) - set("#.") for r in rows):
+            sys.exit(f"{path}:{number}: a character is at most 8 rows of 8, of # and .")
+        for y, row in enumerate(rows):
+            for x, dot in enumerate(row):
+                if dot == "#":
+                    font[code * 8 + y] |= 0x80 >> x
+    return font
+
+
+def read_icons(path):
+    colours, icons, name = {}, [], None
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if not line or line.startswith("#"):
+            continue
+        word = line.split()
+        if word[0] == "colour":                 # colour <letter> <index>
+            colours[word[1]] = int(word[2])
+        elif word[0] == "icon":
+            icons.append((word[1], []))
+        elif len(line) == SIZE and all(c in colours for c in line):
+            icons[-1][1].append([colours[c] for c in line])
+        else:
+            sys.exit(f"{path}:{number}: want {SIZE} known letters, got {line!r}")
+    for name, rows in icons:
+        if len(rows) != SIZE:
+            sys.exit(f"{path}: {name} has {len(rows)} rows, not {SIZE}")
+        rows[:] = [[STANDS_ON] * (SIZE + 2 * EDGE)] * EDGE + [
+            [STANDS_ON] * EDGE + row + [STANDS_ON] * EDGE for row in rows] + [[STANDS_ON] * (SIZE + 2 * EDGE)] * EDGE
+    return icons
+
+
+def c_bytes(data):
+    return ",\n".join("\t" + ",".join(str(b) for b in data[i:i + 24]) for i in range(0, len(data), 24))
+
+
+def main():
+    font = read_font(ROOT / "assets/font.txt")
+    icons = read_icons(ROOT / "assets/icons.txt")
+    out = ["/* Made by tools/make_assets.py from assets/: do not edit. */",
+           "#ifndef GEN_ASSETS_H", "#define GEN_ASSETS_H", "", f"#define ICON_EDGE {EDGE}", f"#define ICON_SIZE {SIZE + 2 * EDGE}"]
+    out += [f"#define ICON_{name.upper()} {i}" for i, (name, _) in enumerate(icons)]
+    out += [f"#define ICONS {len(icons)}", "",
+            "static const unsigned char gen_font[2048] = {", c_bytes(font), "};", "",
+            f"static const unsigned char gen_icons[ICONS][ICON_SIZE * ICON_SIZE] = {{"]
+    out += ["{" + c_bytes([p for row in rows for p in row]) + "}," for _, rows in icons]
+    out += ["};", "", "#endif", ""]
+    (ROOT / "src/gen_assets.h").write_text("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()

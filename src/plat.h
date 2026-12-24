@@ -1,0 +1,34 @@
+/* What the desktop needs from the machine.  plat_k2.c does it on the F256K2; tests/plat_host.c
+ * does it on the computer the tests run on, with a pretend screen and a pretend card. */
+#ifndef PLAT_H
+#define PLAT_H
+
+#include <stdint.h>
+
+typedef uint8_t  u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+
+/* ---- the screen: 80 x 60 characters over 320 x 240 graphics ---- */
+void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour);
+void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour);
+u8   plat_colour_at(u8 x, u8 y);
+
+/* Icon number "slot" (0-31) with its top left at a character cell.  kind = ICON_...; on = what it
+ * stands on: ON_GROUND or ON_WHITE.  Opaque characters cover icons. */
+#define ON_GROUND       0
+#define ON_WHITE        1
+#define ICON_SLOTS      32
+void plat_icon(u8 slot, u8 kind, u8 x, u8 y, u8 on);
+void plat_icon_off(u8 slot);
+
+/* ---- the card: paths start with "/" and have no "/" at the end, but for "/" itself ---- */
+#define NAME_MAX_LEN    40      /* longer names are not listed */
+#define PATH_MAX_LEN    112     /* what fits the page that hands a path to the program loader */
+
+u8   plat_dir_open(const char *path);                           /* 0: there is no such folder, or no card */
+u8   plat_dir_next(char *name, u8 *is_folder, u32 *sectors);    /* 0: no more */
+void plat_dir_close(void);
+u32  plat_free_kb(void);           /* as the last whole listing found it; 0 = not known */
+
+#endif

@@ -1,0 +1,53 @@
+# Roadmap
+
+In order. Each step can be used on its own.
+
+## 1. Foundations: part done
+
+- [x] Start a `.pgz` and SuperBASIC from Forge, on a real K2
+- [x] Load Forge over the USB cable, with keys pressed by itself for tests
+- [x] Start from the flash cartridge at power-on, on a real K2
+- [ ] A folder without a name shows after a cartridge start, but not when loaded over the cable: find out why
+- [ ] Swap a module in and out from the cartridge
+- [ ] Come back to the same folder after a program (needs the settings file)
+- [ ] Try a folder name with a space in it, such as `Piano Coach`, with the K2's loader
+
+## 2. Desktop: done, but for hands
+
+- [x] Menu bar, menus and submenus
+- [x] Folder window from the real card
+- [x] Applications menu made from the card
+- [x] Row of programs, with Piano Coach and SuperBASIC
+- [ ] Try the keyboard and a PS/2 mouse by hand
+- [ ] Set the clock
+
+## 3. File commander and terminal
+
+- [ ] Copy, move, rename, delete, make folder, with every error shown
+- [ ] Settings file, which also finishes step 1
+- [ ] Terminal, with zshell's history and script code
+
+## 4. Editor, and SuperBASIC with F5
+
+- [ ] Edit, save, large and small letters, colours, procedure list
+- [ ] BASIC without line numbers
+- [ ] Our own small SuperBASIC, which runs the program it is given
+- [ ] Help on a word, and the examples
+
+This is the first version a child can program with.
+
+## 5. Pascal compiler, first stage
+
+- [ ] On the Mac first, with a test for every language feature
+- [ ] Then on the K2
+
+## 6. Edit, compile and run
+
+- [ ] F5 for Pascal; errors at the right line
+
+Version 1 ends here: hello worlds, sorting programs and short games for ages 8 to 10.
+
+## 7. Later: the rest of Pascal
+
+- [ ] Records, sets, pointers and files, then real numbers
+- [ ] A wider set of original Turbo Pascal 3 programs

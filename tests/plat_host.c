@@ -1,0 +1,155 @@
+/* The machine, pretended: characters in an array, a card in a list, and a picture of it all. */
+#include "plat_host.h"
+#include "../src/gen_assets.h"
+#include "../src/palette.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <strings.h>
+
+struct icon { u8 on, kind, x, y, ground; };
+
+const struct host_file *host_card;
+u8  host_char[60][80], host_colour[60][80];
+int host_wild;
+static struct icon icons[ICON_SLOTS];
+static const struct host_file *next_file;
+static char open_path[PATH_MAX_LEN + 2];
+static int  streams;
+
+void host_clear(void)
+{
+	memset(host_char, ' ', sizeof host_char);
+	memset(host_colour, 0, sizeof host_colour);
+	memset(icons, 0, sizeof icons);
+	host_wild = 0;
+}
+
+void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour)
+{
+	for (; length; length--, x++, text++) {
+		if (x >= 80 || y >= 60) {
+			host_wild++;
+			return;
+		}
+		host_char[y][x] = (u8)*text;
+		host_colour[y][x] = colour;
+	}
+}
+
+void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour)
+{
+	char c = (char)glyph;
+
+	for (; length; length--, x++)
+		plat_put(x, y, &c, 1, colour);
+}
+
+u8 plat_colour_at(u8 x, u8 y)
+{
+	return host_colour[y][x];
+}
+
+void plat_icon(u8 slot, u8 kind, u8 x, u8 y, u8 on)
+{
+	struct icon i = { 1, kind, x, y, on == ON_GROUND };
+
+	if (slot >= ICON_SLOTS || kind >= ICONS || x > 74 || y > 54)
+		host_wild++;
+	else
+		icons[slot] = i;
+}
+
+void plat_icon_off(u8 slot)
+{
+	icons[slot].on = 0;
+}
+
+u8 plat_dir_open(const char *path)
+{
+	const struct host_file *f;
+	int found = !strcmp(path, "/");
+
+	if (!host_card || streams)              /* the kernel has one listing at a time for a drive */
+		return 0;
+	for (f = host_card; f->path; f++)
+		if (f->folder && !strcasecmp(f->path, path))
+			found = 1;
+	if (!found)
+		return 0;
+	snprintf(open_path, sizeof open_path, "%s%s", path, path[1] ? "/" : "");
+	next_file = host_card;
+	streams++;
+	return 1;
+}
+
+u8 plat_dir_next(char *name, u8 *is_folder, u32 *sectors)
+{
+	size_t n = strlen(open_path);
+
+	for (; next_file->path; next_file++)
+		if (!strncasecmp(next_file->path, open_path, n) && next_file->path[n] && !strchr(next_file->path + n, '/')
+		 && strlen(next_file->path + n) <= NAME_MAX_LEN) {
+			strcpy(name, next_file->path + n);
+			*is_folder = next_file->folder;
+			*sectors = next_file->sectors;
+			next_file++;
+			return 1;
+		}
+	return 0;
+}
+
+void plat_dir_close(void)
+{
+	streams--;
+}
+
+u32 plat_free_kb(void)
+{
+	return host_card ? 31247360ul : 0;
+}
+
+int host_sees(const char *words)
+{
+	int x, y, n = (int)strlen(words);
+
+	for (y = 0; y < 60; y++)
+		for (x = 0; x + n <= 80; x++)
+			if (!memcmp(&host_char[y][x], words, (size_t)n))
+				return 1;
+	return 0;
+}
+
+int host_picture(const char *file)
+{
+	FILE *f = fopen(file, "wb");
+	const unsigned char *c;
+	int x, y, i, dot, colour;
+
+	if (!f)
+		return 0;
+	fprintf(f, "P6 640 480 255\n");
+	for (y = 0; y < 480; y++)
+		for (x = 0; x < 640; x++) {
+			dot = gen_font[host_char[y / 8][x / 8] * 8 + y % 8] >> (7 - x % 8) & 1;
+			colour = host_colour[y / 8][x / 8];
+			c = ground_colour;
+			for (i = ICON_SLOTS - 1; i >= 0; i--)           /* the first is in front */
+				if (icons[i].on) {
+					int across = x / 2 - icons[i].x * 4 + ICON_EDGE, down = y / 2 - icons[i].y * 4 + ICON_EDGE, p;
+
+					if (across < 0 || across >= ICON_SIZE || down < 0 || down >= ICON_SIZE)
+						continue;
+					p = gen_icons[icons[i].kind][down * ICON_SIZE + across];
+					if (p)
+						c = p == 1 && icons[i].ground ? ground_colour : icon_colour[p];
+				}
+			if (dot)
+				c = text_colour[colour >> 4];
+			else if (colour & 15)
+				c = text_colour[colour & 15];
+			fwrite(c, 1, 3, f);
+		}
+	fclose(f);
+	return 1;
+}

@@ -1,0 +1,21 @@
+#ifndef PLAT_HOST_H
+#define PLAT_HOST_H
+
+#include "../src/plat.h"
+
+struct host_file
+{
+	const char *path;
+	u8          folder;
+	u32         sectors;
+};
+
+extern const struct host_file *host_card;       /* ends with a path of 0; 0 itself = no card */
+extern u8  host_char[60][80], host_colour[60][80];
+extern int host_wild;                           /* how often something was drawn off the screen */
+
+void host_clear(void);
+int  host_sees(const char *words);              /* are they on the screen, in one row? */
+int  host_picture(const char *file);            /* what the K2 would show, as a .ppm of 640 x 480 */
+
+#endif

@@ -1,0 +1,241 @@
+/* The machine: the F256K2's screen, icons, card, keys and mouse.  The kernel does the reading;
+ * this file asks it and waits for its answers, which come as events. */
+#include "plat.h"
+#include "ui.h"
+#include "gen_assets.h"
+#include "palette.h"
+
+#define VIDEO_MODE      (VKY_TEXT | VKY_OVRLY | VKY_GRAPH | VKY_SPRITE)
+#define FONT_SET_1      0xc800          /* font set 0 stays as the kernel left it, for other programs */
+#define ROW_AT(y)       ((volatile byte *)(TEXT_MATRIX + mathUnsignedMultiply(COLS, y)))
+
+#define ARGS_WORDS      0x0200          /* what the next program is told: a page no program loads into */
+#define ARGS_PATH       0x0202
+#define ARGS_LIST       0x0278          /* (PATH_MAX_LEN keeps the path below this) */
+
+static u32  free_kb;             /* (the kernel's documents say sectors, but it is kilobytes) */
+static volatile u8 answer[4];    /* the kernel writes here behind the compiler's back */
+static u8   stream;
+
+/* ---- the screen ---- */
+void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour)
+{
+	volatile byte *at = ROW_AT(y) + x;
+	u8 i;
+
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_TEXT);
+	for (i = 0; i < length; i++)
+		at[i] = (byte)text[i];
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_COLOR);
+	for (i = 0; i < length; i++)
+		at[i] = colour;
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
+}
+
+void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour)
+{
+	volatile byte *at = ROW_AT(y) + x;
+	u8 i;
+
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_TEXT);
+	for (i = 0; i < length; i++)
+		at[i] = glyph;
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_COLOR);
+	for (i = 0; i < length; i++)
+		at[i] = colour;
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
+}
+
+u8 plat_colour_at(u8 x, u8 y)
+{
+	volatile byte *at = ROW_AT(y) + x;
+	u8 colour;
+
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_COLOR);
+	colour = *at;
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
+	return colour;
+}
+
+/* An icon is a sprite of 32 x 32 dots, two screen dots each; its edge of 4 is what it stands on.  The program's
+ * memory is the same RAM at the same addresses for the graphics chip. */
+void plat_icon(u8 slot, u8 kind, u8 x, u8 y, u8 on)
+{
+	uint16_t sprite = VKY_SP0_CTRL + slot * 8;
+
+	POKE(sprite, 0);
+	POKEA(sprite + 1, (uint32_t)(uint16_t)gen_icons[kind]);
+	POKEW(sprite + 4, (uint16_t)x * 4 + 32 - ICON_EDGE);
+	POKEW(sprite + 6, (uint16_t)y * 4 + 32 - ICON_EDGE);
+	POKE(sprite, on << 1 | 1);                      /* 32 x 32; its colours; shown */
+}
+
+void plat_icon_off(u8 slot)
+{
+	POKE(VKY_SP0_CTRL + slot * 8, 0);
+}
+
+static void set_colour(uint16_t at, const unsigned char *rgb)
+{
+	POKE(at, rgb[2]);
+	POKE(at + 1, rgb[1]);
+	POKE(at + 2, rgb[0]);
+	POKE(at + 3, 0xff);
+}
+
+static void screen_start(void)
+{
+	uint16_t i;
+	u8 y;
+
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
+	POKE(VKY_BRDR_CTRL, 0);
+	POKE(VKY_CRSR_CTRL, 0);
+	for (i = 0; i < 64; i++)
+		POKE(VKY_SP0_CTRL + i * 8, 0);
+	for (i = 0; i < TEXT_COLOURS; i++) {
+		set_colour(VKY_TXT_FGLUT + i * 4, text_colour[i]);
+		set_colour(VKY_TXT_BGLUT + i * 4, i ? text_colour[i] : ground_colour);    /* 0 shows for a dot, at edges */
+	}
+	POKE(VKY_BKG_COL_B, ground_colour[2]);
+	POKE(VKY_BKG_COL_G, ground_colour[1]);
+	POKE(VKY_BKG_COL_R, ground_colour[0]);
+	POKE(PS2_M_MODE_EN, 0);
+
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_1);
+	for (i = 0; i < 2048; i++)
+		POKE(FONT_SET_1 + i, gen_font[i]);
+	for (i = 0; i < ICON_COLOURS; i++) {
+		set_colour(VKY_GR_CLUT_0 + i * 4, i == 1 ? ground_colour : icon_colour[i]);
+		set_colour(VKY_GR_CLUT_1 + i * 4, icon_colour[i]);
+	}
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
+
+	for (y = 0; y < ROWS; y++)
+		plat_fill(0, y, ' ', COLS, INK(C_INK, C_CLEAR));
+	POKE(VKY_MSTR_CTRL_1, VKY_FON_OVLY | VKY_FON_SET);      /* 80 x 60; paper covers icons, but for paper 0 */
+	POKE(VKY_MSTR_CTRL_0, VIDEO_MODE);
+}
+
+/* As other programs expect to find it. */
+static void screen_end(void)
+{
+	u8 i;
+
+	for (i = 0; i < ICON_SLOTS; i++)
+		plat_icon_off(i);
+	POKE(PS2_M_MODE_EN, 0);
+	for (i = 0; i < ROWS; i++)
+		plat_fill(0, i, ' ', COLS, INK(C_WHITE, C_INK));
+	POKE(VKY_BKG_COL_B, 0);
+	POKE(VKY_BKG_COL_G, 0);
+	POKE(VKY_BKG_COL_R, 0);
+	POKE(VKY_MSTR_CTRL_1, 0);
+	POKE(VKY_MSTR_CTRL_0, VKY_TEXT);
+}
+
+/* ---- the card ---- */
+#undef EOF
+#undef FILE
+
+/* Wait for the answer to a question about a folder.  Keys pressed meanwhile are lost. */
+static u8 folder_event(void)
+{
+	for (;;) {
+		kernelNextEvent();
+		if (kernelError)
+			kernelCall(Yield);
+		else if (kernelEventData.type >= (byte)kernelEvent(directory.OPENED)
+		      && kernelEventData.type <= (byte)kernelEvent(directory.DELETED))
+			return kernelEventData.type;
+	}
+}
+
+u8 plat_dir_open(const char *path)
+{
+	path++;                                         /* the kernel's paths have no "/" in front */
+	kernelArgs->u.directory.open.drive = 0;
+	kernelArgs->u.common.buf = (const uint8_t *)path;
+	kernelArgs->u.common.buflen = text_length(path);
+	stream = kernelCall(Directory.Open);
+	return !kernelError && folder_event() == (byte)kernelEvent(directory.OPENED);
+}
+
+static void read_details(u8 length)
+{
+	kernelArgs->u.common.buf = (const uint8_t *)answer;
+	kernelArgs->u.common.buflen = length;
+	kernelCall(ReadExt);
+}
+
+u8 plat_dir_next(char *name, u8 *is_folder, u32 *sectors)
+{
+	u8 type, length;
+
+	for (;;) {
+		kernelArgs->u.directory.read.stream = stream;
+		kernelCall(Directory.Read);
+		if (kernelError)
+			return 0;
+		type = folder_event();
+		if (type == (byte)kernelEvent(directory.FREE)) {
+			read_details(4);
+			free_kb = (u32)answer[3] << 24 | (u32)answer[2] << 16 | (u16)(answer[1] << 8 | answer[0]);
+		} else if (type == (byte)kernelEvent(directory.FILE)) {
+			length = kernelEventData.u.directory.u.file.len;
+			read_details(3);
+			*sectors = (u32)answer[2] << 16 | (u16)(answer[1] << 8 | answer[0]);
+			if (!length || length > NAME_MAX_LEN)
+				continue;
+			kernelArgs->u.common.buf = (const uint8_t *)name;
+			kernelArgs->u.common.buflen = length;
+			kernelCall(ReadData);
+			name[length] = 0;
+			*is_folder = *sectors == 0;     /* the kernel says no more than this: an empty file looks the same */
+			return 1;
+		} else if (type != (byte)kernelEvent(directory.VOLUME))
+			return 0;                       /* the end, or trouble */
+	}
+}
+
+void plat_dir_close(void)
+{
+	kernelArgs->u.directory.close.stream = stream;
+	kernelCall(Directory.Close);
+	if (!kernelError)
+		while (folder_event() != (byte)kernelEvent(directory.CLOSED))
+			;
+}
+
+#define EOF (-1)
+
+u32 plat_free_kb(void)
+{
+	return free_kb;
+}
+
+/* ---- other programs: neither comes back, but when there is no such program ---- */
+static void run_named(const char *name)
+{
+	kernelArgs->u.common.buf = (const uint8_t *)name;
+	kernelArgs->u.common.buflen = text_length(name);
+	kernelCall(RunNamed);
+}
+
+static void run_program(const char *path)       /* a .pgz, by the K2's own loader, which is called "-" */
+{
+	u8 i = 0;
+
+	POKE(ARGS_WORDS, '-');
+	POKE(ARGS_WORDS + 1, 0);
+	path++;
+	do
+		POKE(ARGS_PATH + i, path[i]);
+	while (path[i++]);
+	POKEW(ARGS_LIST, ARGS_WORDS);
+	POKEW(ARGS_LIST + 2, ARGS_PATH);
+	POKEW(ARGS_LIST + 4, 0);
+	kernelArgs->u.common.ext = (const uint8_t *)ARGS_LIST;
+	kernelArgs->u.common.extlen = 4;
+	run_named("-");
+}

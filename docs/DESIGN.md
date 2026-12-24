@@ -1,0 +1,72 @@
+# Design
+
+The look sits between the Atari desktop and the Mac: one menu bar, drives on the desktop and flat
+blocks of colour, with the running program's name in the bar and folders that open in a window. All
+the artwork, the font included, is drawn for this project (`assets/`).
+
+## Desktop
+
+Built. This picture is made by the program itself (`make pictures`).
+
+![The desktop: a menu bar, a window with folders, the SD card and three programs](images/desktop.png)
+
+- **The bar** has the K2 menu first, then the running program's name and its own menus.
+- **The window** shows one folder. Its last row gives the whole name of what is chosen, and its size.
+- **The row of programs** is the first four in the Applications folder, and SuperBASIC.
+
+![The K2 menu open on Applications, then Games](images/menus.png)
+
+The Applications menu is made from the card. A folder with a `.pgz` in it is a program. A folder with
+only folders in it becomes a submenu. Things not built yet are grey.
+
+| Key | On the desktop | In a menu |
+| --- | --- | --- |
+| Arrows | Move the choice | Move; right opens a submenu |
+| Enter | Open or start it | Choose it |
+| Backspace | Up a folder | Close the menu |
+| Break or Esc | Open the K2 menu | Close the menu |
+| Tab | Window, programs, drive | |
+| A letter | The next name that starts with it | |
+
+With a mouse, a click chooses and a second click opens.
+
+## File commander
+
+Not built yet: this is the design.
+
+![Two panels side by side, with keys F1 to F8 along the bottom](images/design-files.png)
+
+F2, F4, F6 and F8 are typed with Shift on the K2, so deleting takes two fingers.
+
+## Editor
+
+Not built yet: this is the design.
+
+![The editor with a short SuperBASIC program in large letters](images/design-editor.png)
+
+- One editor for SuperBASIC, Pascal and plain text.
+- BASIC is shown without line numbers; saving adds them (see the PRD).
+- Four keys are enough: Help on a word, Save, Run and Examples.
+
+## Terminal
+
+Not built yet: this is the design. It follows [zshell](https://github.com/zoul0813/zeal-zshell).
+
+![The terminal, with a failed command and a red prompt](images/design-terminal.png)
+
+## Colours
+
+| Name | Value | Used for |
+| --- | --- | --- |
+| Ground | `#9cc3b2` | The desktop |
+| Ink | `#101820` | Letters, outlines |
+| White | `#ffffff` | Windows, menus, labels |
+| Blue | `#1b3fa0` | What is chosen |
+| Amber | `#ffc247` | Folders, key names |
+| Red | `#b3261e` | Trouble |
+| Pale | `#dcebe4` | Title bars |
+
+## Words
+
+Written for a ten-year-old: whole sentences, no codes, and what to do next when there is something to do.
+"No file called numbers.pas", not "Error 4".

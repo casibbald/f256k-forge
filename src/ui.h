@@ -1,0 +1,52 @@
+/* Drawing: boxes, windows and labels made of characters. */
+#ifndef UI_H
+#define UI_H
+
+#include "plat.h"
+
+#define COLS            80
+#define ROWS            60
+
+/* Colours.  A cell's colour is INK(letters, paper).  Paper 0 is see-through: the ground and icons show. */
+#define C_SHADOW        0       /* as letters */
+#define C_CLEAR         0       /* as paper */
+#define C_INK           1
+#define C_WHITE         2
+#define C_BLUE          3
+#define C_DIM           4
+#define C_AMBER         5
+#define C_RED           6
+#define C_PALE          7
+#define INK(fore, back) ((u8)((fore) << 4 | (back)))
+
+/* The font's own characters (assets/font.txt) */
+#define G_FULL          128
+#define G_UPPER         129     /* the upper half */
+#define G_LOWER         130
+#define G_LINE_TOP      131
+#define G_LINE_BOTTOM   132
+#define G_LINE_LEFT     133
+#define G_LINE_RIGHT    134
+#define G_TOP_LEFT      135
+#define G_TOP_RIGHT     136
+#define G_BOTTOM_LEFT   137
+#define G_BOTTOM_RIGHT  138
+#define G_RULE          139
+#define G_MORE          140     /* a menu item that opens another menu */
+#define G_CLOSE         141
+#define G_LEFT          142     /* the left half */
+#define G_CORNER        143     /* the upper left quarter */
+#define G_UP            144
+#define G_DOWN          145
+#define G_RULE_LEFT     146     /* a box's left side, with a rule running from it */
+#define G_RULE_RIGHT    147
+
+u8   text_length(const char *text);
+void ui_text(u8 x, u8 y, const char *text, u8 colour);
+void ui_box(u8 x, u8 y, u8 width, u8 height, u8 paper);
+void ui_shadow(u8 x, u8 y, u8 width, u8 height);
+void ui_rule(u8 x, u8 y, u8 width, u8 paper);
+void ui_bar(u8 x, u8 y, u8 width, u8 paper, u8 outside);
+void ui_label(u8 centre, u8 y, const char *text, u8 paper, u8 letters, u8 outside);
+
+#endif
