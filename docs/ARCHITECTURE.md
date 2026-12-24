@@ -24,12 +24,25 @@ restart). Only `main.c` does it.
 
 | Addresses | Used for |
 | --- | --- |
-| `$0100`-`$0177` | What the next program is told: its loader's name, its path, and pointers to both. Below the stack, where no program loads |
+| `$0100`-`$0177` | What the next program is told: its loader's name, its path, a file to open, and pointers to them. Below the stack, where no program loads |
 | `$0280`-`$9FFF` | The program: code, font, icons, variables and stack. About 26 KB of 40 KB is used |
 | `$A000`-`$BFFF` | The large tables: the open folder, the programs, the open menus |
 | `$C000` up | The K2's registers and kernel |
 
-Later parts (commander, editor, compiler) will be modules swapped in from the cartridge.
+Later parts (commander, compiler) will be modules swapped in from the cartridge.
+
+The Editor needs more, and sees it through the 8 KB at `$A000` (`programs/kit/sheet_k2.c`):
+
+| Addresses in the whole memory | Used for |
+| --- | --- |
+| `$014000` | The paper: 42 x 32 letters, as a tile map. The chip begins with the second column when tiles are 8 x 8 |
+| `$020000`-`$03FFFF` | The large letters, eight sets: with bold, italic and a line, or in eight colours |
+| `$040000`-`$05FFFF` | The text, and how each letter looks. The gap in it is where the caret is, so typing moves nothing |
+| `$060000`-`$06FFFF` | What was copied |
+| `$070000`-`$07FFFF` | What undo needs |
+
+- What is in the tables at `$A000` must not be given to anything that looks through there.
+- It is made with `-Os`, or it would not fit: a few hundred bytes are left. The next thing for it must be a program of its own.
 
 ## The cartridge
 
@@ -55,7 +68,10 @@ flowchart LR
   waits for an answer about its first file must skip it.
 - **No DMA for small copies.** Many small transfers by Vicky's DMA can stop a real K2 for good; emulators do not show
   it. Piano Coach and Xenon 2 draw with the CPU instead (`src/f256k_draw.c` in Piano Coach).
+- **A file to open.** `argv[1]`, when it was started by opening a file. Only the Editor is, so far.
 - **Its own folder.** `argv[0]` is the program's path, so its files are beside it.
+- **Keys while the card is busy.** They are lost, and a CTRL let go of then seems to be held for ever. Programs with
+  `PROG_KEYS` keep them for later (`programs/kit/kit_k2.c`).
 - **Its files.** `plat_open()`, `plat_read()` and `plat_shut()` read a file of any length, a piece at a time.
 - **Who is playing.** `src/names.h`: `names_load()` gives the children and who is here now; `names_file()` the path of
   that child's results for a program. Forge throws those files away with the name.
@@ -94,6 +110,7 @@ oscar64, built from the `f256k-support` branch. It has quirks:
 
 - It crashes on a variable or a function named like a struct (`struct menu menu`), also one in a library: the kernel's
   has a `struct call`.
+- A macro with empty brackets (`#define nothing() 0`) spoils the line it is used in.
 - `sizeof` needs brackets, and `x ? pointer : 0` needs `NULL`.
 - It works out what values a number can have, and has got that wrong: a comparison that is sometimes true became "never".
   A small table instead of the comparison helped.
@@ -108,7 +125,11 @@ oscar64, built from the `f256k-support` branch. It has quirks:
 - It has left out what does not change in the first of two loops that call the same function. One loop for both helped.
 - It has never finished with a function, saying "locked in infinite loop". The Makefile stops it after two minutes; a loop
   put into a function of its own helped.
-- Use its default optimisation; other programs found `-O2` and `-Os` making wrong code.
+- It has made a constant 0 of `return ROOM - used >= n` after an `if` with the same sum.
+- It moves reads of the K2's registers past a change of what is seen at `$C000`: the answer of the hardware's multiplier
+  was read when it was no longer there. Do such things in a function of their own.
+- Use its default optimisation; other programs found `-O2` and `-Os` making wrong code. The Editor uses `-Os`, and is
+  held to `make test-k2` and `make test-random`.
 
 `scripts/deps.sh` fetches it, the hardware library and the uploader at fixed versions.
 

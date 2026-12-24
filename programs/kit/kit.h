@@ -26,6 +26,14 @@ void prog_tick(void);
 void prog_frame(u8 held);                       /* 60 times a second, or as often as there is time */
 void prog_mouse(u16 x, u16 y, u8 buttons);      /* it has moved, or a button has: 640 x 480 */
 #endif
+#define KEY_DELETE      127                     /* INST DEL */
+#ifdef PROG_KEYS                                        /* more keys, and they go on while they are held */
+#define KEY_CTRL        0x80                    /* + 1 to 26: CTRL and a letter */
+#define KEY_SHIFTED     0xa0                    /* + an arrow or KEY_HOME, with SHIFT */
+#define KEY_F1          0xc1                    /* to F8 */
+#define KEY_WITH_CTRL   0xd0                    /* + an arrow or KEY_HOME */
+#endif
+extern char kit_told[];                         /* the file it was started with, or "" */
 #ifdef PROG_IDLE
 u8   prog_idle(void);                            /* a little work when there are no keys; 0: there is none */
 #endif
@@ -47,6 +55,7 @@ u8   same(const char *a, const char *b);
 const char *digits(u16 n);                      /* good until the next one */
 u8   small_letter(u8 key);                      /* never a capital */
 u8   letter_typed(u8 key, u8 bulgarian);        /* the letter in the font; 0: it is none */
+u8   letter_bds(u8 key);                         /* the same on the Bulgarian typewriter's keys */
 u8   leaves(u8 key);                            /* RUN STOP, or ESC */
 
 /* ---- drawing ---- */

@@ -59,6 +59,11 @@ static void find_home(int argc, char *argv[])
 	const char *path = argc > 0 && argc < 16 ? argv[0] : "";
 	u8 i, folder = 0;
 
+	if (argc > 1 && argc < 16)
+		for (i = 0; argv[1][i] >= ' ' && argv[1][i] <= '~' && i < PATH_MAX_LEN - 1; i++) {
+			kit_told[i] = argv[1][i];
+			kit_told[i + 1] = 0;
+		}
 	started_from[0] = '/';
 	for (i = 0; path[i] >= ' ' && path[i] <= '~' && i < PATH_MAX_LEN - 2; i++) {
 		started_from[i + 1] = path[i];
@@ -112,6 +117,113 @@ static void mouse_event(void)
 }
 #endif
 
+#ifdef PROG_KEYS
+/* The kernel tells of every key when it goes down and when it comes up, and no more. */
+/* Its numbers for the keys that change others: 0 and 1 SHIFT, 2 and 3 CTRL, 4 and 5 ALT, 6 and 7 the Foenix key. */
+static u8 key_mods, key_held, key_since, key_again, key_times;     /* key_mods: 1 SHIFT, 2 CTRL */
+
+/* What was typed waits here: the kernel's own queue is short, and when a key's coming up is lost, the key seems to be held
+ * for ever.  So it is emptied before each key is worked on, and also while the card is busy (src/plat_k2.c). */
+#define KEYS_KEPT       32
+static u8 kept_type[KEYS_KEPT], kept_raw[KEYS_KEPT], kept_ascii[KEYS_KEPT], kept_flags[KEYS_KEPT], kept_in, kept_out, kept_lost;
+
+static __noinline u8 key_room(void)
+{
+	return ((u8)(kept_in + 1) & (KEYS_KEPT - 1)) != kept_out;
+}
+
+static void key_meanwhile(void)
+{
+	u8 type = kernelEventData.type;
+
+	if (type != (byte)kernelEvent(key.PRESSED) && type != (byte)kernelEvent(key.RELEASED))
+		return;
+	if (!key_room()) {
+		kept_lost = 1;
+		return;
+	}
+	kept_type[kept_in] = type;
+	kept_raw[kept_in] = kernelEventData.u.key.raw;
+	kept_ascii[kept_in] = kernelEventData.u.key.ascii;
+	kept_flags[kept_in] = kernelEventData.u.key.flags;
+	kept_in = (u8)(kept_in + 1) & (KEYS_KEPT - 1);
+}
+
+static void next_event(void)                    /* only keys: as kernelNextEvent() would give them */
+{
+	while (key_room()) {
+		kernelNextEvent();
+		if (kernelError)
+			break;
+		key_meanwhile();
+	}
+	kernelError = kept_in == kept_out;
+	if (kernelError) {
+		if (kept_lost)
+			key_mods = key_held = kept_lost = 0;
+		return;
+	}
+	kernelEventData.type = kept_type[kept_out];
+	kernelEventData.u.key.raw = kept_raw[kept_out];
+	kernelEventData.u.key.ascii = kept_ascii[kept_out];
+	kernelEventData.u.key.flags = kept_flags[kept_out];
+	kept_out = (u8)(kept_out + 1) & (KEYS_KEPT - 1);
+}
+
+static u8 key_came_up(void)                     /* the key that was the last to be worked on */
+{
+	while (kept_out != kept_in) {
+		if (kept_type[kept_out] == (byte)kernelEvent(key.RELEASED))
+			return 1;
+		kept_out = (u8)(kept_out + 1) & (KEYS_KEPT - 1);
+	}
+	return 0;
+}
+
+static u8 mod_of(u8 raw)
+{
+	return raw < 2 ? 1 : raw < 4 ? 2 : 0;
+}
+
+static u8 wide_key(void)
+{
+	u8 raw = kernelEventData.u.key.raw, key = 0;
+
+	if (raw == 0x91)
+		key = KEY_DELETE;
+	else if (raw >= 0x81 && raw <= 0x88)
+		return (u8)(KEY_F1 + raw - 0x81);
+	else if (raw == 0xb1)                           /* PAGE UP and DOWN, on a keyboard that has them */
+		return KEY_WITH_CTRL + KEY_UP;
+	else if (raw == 0xb2)
+		return KEY_WITH_CTRL + KEY_DOWN;
+	if (key_mods & 2 && (raw | 32) >= 'a' && (raw | 32) <= 'z')
+		return (u8)(KEY_CTRL + (raw & 31));
+	if (!key)
+		key = key_of();
+	if (key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN || key == KEY_HOME || key == KEY_END) {
+		if (key_mods & 2)
+			return (u8)(KEY_WITH_CTRL + key);
+		if (key_mods & 1)
+			return (u8)(KEY_SHIFTED + key);
+	}
+	return key;
+}
+
+static void key_goes_on(u8 now)                 /* once for each frame */
+{
+	if (!key_held || (u8)(now - key_since) < key_again)
+		return;
+	key_times++;
+	if (key_times == 250 || (key_times == 40 && key_held >= ' '))
+		key_held = 0;                           /* nobody means that many */
+	key_since = now;
+	key_again = 3;
+	if (key_held)
+		prog_key(key_held);
+}
+#endif
+
 int main(int argc, char *argv[])
 {
 	u8 key, frames, now;
@@ -125,6 +237,9 @@ int main(int argc, char *argv[])
 	for (key = 0x9f; key != 0x1f; key += 0x20)
 		psg(key);
 	frames = kernelGetTimerAbsolute(TIMER_FRAMES);
+#ifdef PROG_KEYS
+	key_mods = key_held = kept_in = kept_out = kept_lost = 0;
+#endif
 	prog_start(started_from, (u16)(kernelGetTimerAbsolute(TIMER_SECONDS) << 8 | frames));
 #ifdef PROG_FRAME
 	seen = frames;
@@ -142,14 +257,34 @@ int main(int argc, char *argv[])
 			prog_tick();
 			tune_tick();
 		}
+#ifdef PROG_KEYS
+		next_event();
+#else
 		kernelNextEvent();
+#endif
 		if (kernelError) {
 #ifdef PROG_IDLE
 			if (!prog_idle())
 #endif
 				kernelCall(Yield);
+#ifdef PROG_KEYS
+			key_goes_on(now);
+#endif
 		} else if (kernelEventData.type == (byte)kernelEvent(key.PRESSED)) {
+#ifdef PROG_KEYS
+			key = kernelEventData.u.key.raw;
+			if (key < 6 && kernelEventData.u.key.flags) {
+				key_mods |= mod_of(key);
+				continue;
+			}
+			key = wide_key();
+			key_held = leaves(key) || key == KEY_ENTER || (key > KEY_CTRL && key <= KEY_CTRL + 26) ? 0 : key;
+			key_since = now;
+			key_again = 24;
+			key_times = 0;
+#else
 			key = key_of();
+#endif
 #ifdef PROG_FRAME
 			held |= held_key(key);
 #endif
@@ -159,6 +294,15 @@ int main(int argc, char *argv[])
 				restart();
 			}
 		}
+#ifdef PROG_KEYS
+		else if (kernelEventData.type == (byte)kernelEvent(key.RELEASED)) {
+			key = kernelEventData.u.key.raw;
+			if (key < 6 && kernelEventData.u.key.flags)
+				key_mods &= (u8)~mod_of(key);
+			else
+				key_held = 0;
+		}
+#endif
 #ifdef PROG_FRAME
 		else if (kernelEventData.type == (byte)kernelEvent(key.RELEASED))
 			held &= (u8)~held_key(key_of());

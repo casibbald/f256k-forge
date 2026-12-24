@@ -18,6 +18,8 @@
 #define C_RED           6
 #define C_PALE          7
 #define C_GREEN         8
+#define C_BROWN         9
+#define C_PURPLE        10
 #define INK(fore, back) ((u8)((fore) << 4 | (back)))
 
 /* The font's own characters (assets/font.txt) */

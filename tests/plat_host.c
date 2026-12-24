@@ -6,6 +6,8 @@
 #include HOST_ASSETS
 #include "../src/palette.h"
 #include "../programs/kit/page.h"
+#include "../programs/kit/sheet.h"
+#include "../src/ui.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -16,6 +18,8 @@ struct icon { u8 on, kind, ground; int x, y; };                  /* in dots of t
 const struct host_file *host_card;
 u8  host_char[60][80], host_colour[60][80];
 int host_wild;
+static int sheet_is, sheet_small, sheet_coloured;
+static const u8 *sheet_dot(int x, int y);
 static struct icon icons[ICON_SLOTS];
 static const struct host_file *next_file;
 static char open_path[PATH_MAX_LEN + 2];
@@ -364,7 +368,7 @@ u8 plat_dir_next(char *name, u8 *is_folder, u32 *sectors)
 			return 1;
 		}
 	for (; next_saved < SAVED_MAX; next_saved++)
-		if (saved[next_saved].used && !strncasecmp(saved[next_saved].path, open_path, n)) {
+		if (saved[next_saved].used && !strncasecmp(saved[next_saved].path, open_path, n) && !strchr(saved[next_saved].path + n, '/')) {
 			strcpy(name, saved[next_saved++].path + n);
 			*is_folder = 0;
 			*sectors = 1;
@@ -400,6 +404,133 @@ int host_row(const char *words)
 	return -1;
 }
 
+/* ---- the sheet, and far memory ---- */
+#ifdef ICON_CARET
+u8 host_sheet[30][40], host_look[30][40];
+static u8 far_memory[FAR_PARTS][65536];
+
+void sheet_open(u8 coloured, u8 small)
+{
+	int x, y;
+
+	sheet_is = small ? 0 : 1;
+	sheet_small = small;
+	sheet_coloured = coloured;
+	for (y = 4; y < 56; y++)
+		plat_fill(0, (u8)y, ' ', 80, INK(C_INK, small ? C_WHITE : C_CLEAR));
+	for (y = 0; y < 30; y++)
+		for (x = 0; x < 40; x++) {
+			host_sheet[y][x] = y < SHEET_Y / 2 + SHEET_HIGH ? 32 : 0;
+			host_look[y][x] = 0;
+		}
+}
+
+void sheet_close(void)
+{
+	sheet_is = 0;
+}
+
+void sheet_row(u8 x, u8 y, const u8 *letters, const u8 *looks, u8 n)
+{
+	static const u8 ink[8] = { C_INK, C_BLUE, C_BROWN, C_GREEN, C_DIM, C_PURPLE, C_INK, C_INK };
+	int i;
+
+	for (i = 0; i < n; i++) {
+		if (letters[i] < 32 || (letters[i] > 126 && letters[i] < 192))
+			host_wild++;
+		if (sheet_small) {
+			if (y >= SHEET_HIGH_SMALL || x + i >= SHEET_WIDE_SMALL)
+				host_wild++;
+			plat_fill((u8)(SHEET_X + x + i), (u8)(SHEET_Y + y), letters[i], 1, looks[i] & LOOK_CARET ? INK(C_INK, C_AMBER)
+				: looks[i] & LOOK_CHOSEN ? INK(C_WHITE, C_BLUE) : INK(sheet_coloured ? ink[looks[i] & 7] : C_INK, C_WHITE));
+		} else if (y >= SHEET_HIGH || x + i >= SHEET_WIDE)
+			host_wild++;
+		else {
+			host_sheet[y + SHEET_Y / 2][x + i + SHEET_X / 2] = letters[i];
+			host_look[y + SHEET_Y / 2][x + i + SHEET_X / 2] = looks[i] & 15;
+		}
+	}
+}
+
+void sheet_caret(u8 x, u8 y, u8 on)
+{
+	struct icon i = { 1, ICON_CARET, 1, (x + SHEET_X / 2) * 8 - 1, (y + SHEET_Y / 2) * 8 - 1 };
+
+	i.on = on;
+	icons[0] = i;
+}
+
+void far_read(u8 part, u16 at, u8 *to, u8 n)
+{
+	if (at + n > 65536 || part >= FAR_PARTS)
+		host_wild++;
+	else
+		memcpy(to, far_memory[part] + at, n);
+}
+
+void far_write(u8 part, u16 at, const u8 *from, u8 n)
+{
+	if (at + n > 65536 || part >= FAR_PARTS)
+		host_wild++;
+	else
+		memcpy(far_memory[part] + at, from, n);
+}
+
+void far_move(u8 part, u16 from, u16 to, u16 n)
+{
+	if ((u32)from + n > 65536 || (u32)to + n > 65536)
+		host_wild++;
+	else
+		memmove(far_memory[part] + to, far_memory[part] + from, n);
+}
+
+u16 far_count(u8 part, u16 at, u16 n, u8 letter)
+{
+	u16 many = 0;
+
+	while (n--)
+		many += far_memory[part][at++] == letter;
+	return many;
+}
+
+static const u8 *sheet_dot(int x, int y)        /* its colour; NULL: there is no sheet */
+{
+	static const u8 colour[8][3] = {
+		{ 0x10, 0x18, 0x20 }, { 0x1b, 0x3f, 0xa0 }, { 0x8a, 0x4a, 0x00 }, { 0x1e, 0x72, 0x4c },
+		{ 0x66, 0x70, 0x6d }, { 0x7a, 0x2c, 0x8c }, { 0x10, 0x18, 0x20 }, { 0x10, 0x18, 0x20 }
+	};
+	static const u8 white[3] = { 0xff, 0xff, 0xff };
+	int row = y & 7, look, dots;
+
+	if (!sheet_is || y / 8 >= SHEET_Y / 2 + SHEET_HIGH)     /* the keys are told on the ground */
+		return NULL;
+	look = host_look[y / 8][x / 8];
+	dots = gen_font[host_sheet[y / 8][x / 8] * 8 + row];
+	if (!sheet_coloured) {
+		if (look & LOOK_BOLD)
+			dots |= dots >> 1 & ~(dots << 1) & 0xfe;
+		if (look & LOOK_ITALIC)
+			dots = row < 3 ? dots >> 1 : row > 5 ? dots << 1 & 255 : dots;
+		if (look & LOOK_LINE && row == 7)
+			dots = 255;
+	}
+	if (look & LOOK_CHOSEN)
+		return dots >> (7 - (x & 7)) & 1 ? white : colour[1];
+	return dots >> (7 - (x & 7)) & 1 ? colour[sheet_coloured ? look & 7 : 0] : white;
+}
+#endif
+#ifndef ICON_CARET
+static const u8 *sheet_dot(int x, int y)
+{
+	(void)x;
+	(void)y;
+	(void)sheet_is;
+	(void)sheet_small;
+	(void)sheet_coloured;
+	return NULL;
+}
+#endif
+
 void host_dump(FILE *to)
 {
 	int i;
@@ -413,6 +544,13 @@ void host_dump(FILE *to)
 		fprintf(to, "page\n");
 		fwrite(host_page, 1, sizeof host_page, to);
 	}
+#ifdef ICON_CARET
+	if (sheet_is) {
+		fprintf(to, "sheet\n");
+		fwrite(host_sheet, 1, sizeof host_sheet, to);
+		fwrite(host_look, 1, sizeof host_look, to);
+	}
+#endif
 	fprintf(to, "\n--\n");
 }
 
@@ -430,6 +568,8 @@ int host_picture(const char *file)
 			dot = gen_font[host_char[y / 8][x / 8] * 8 + y % 8] >> (7 - x % 8) & 1;
 			colour = host_colour[y / 8][x / 8];
 			c = host_page_on && host_page[y / 2][x / 2] ? (mixed_any ? (const u8 (*)[3])host_page_mixed : page_colour)[host_page[y / 2][x / 2]] : ground_colour;
+			if (sheet_dot(x / 2, y / 2))
+				c = sheet_dot(x / 2, y / 2);
 			for (i = ICON_SLOTS - 1; i >= 0; i--)           /* the first is in front */
 				if (icons[i].on) {
 					int across = x / 2 - icons[i].x + ICON_EDGE, down = y / 2 - icons[i].y + ICON_EDGE, p;

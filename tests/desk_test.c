@@ -50,8 +50,16 @@ static const struct host_file full_card[] = {
 	{ "/Applications/Turtle", 1, 0 }, { "/Applications/Turtle/p.pgz", 0, 9 },
 	{ "/Applications/Typing", 1, 0 }, { "/Applications/Typing/p.pgz", 0, 9 },
 	{ "/Applications/Xenon 2", 1, 0 }, { "/Applications/Xenon 2/p.pgz", 0, 9 },
+	{ "/Applications/Editor", 1, 0 }, { "/Applications/Editor/p.pgz", 0, 9 },
 	{ 0, 0, 0 }
 };
+
+static const struct host_file editor_card[] = {
+	{ "/Applications", 1, 0 }, { "/Applications/Editor", 1, 0 }, { "/Applications/Editor/editor.pgz", 0, 9 },
+	{ "/Projects", 1, 0 }, { "/Projects/play.bas", 0, 1 },
+	{ 0, 0, 0 }
+};
+static const struct host_file no_editor_card[] = { { "/Projects", 1, 0 }, { "/Projects/play.rtf", 0, 1 }, { 0, 0, 0 } };
 
 int main(int argc, char **argv)
 {
@@ -145,12 +153,27 @@ int main(int argc, char **argv)
 	press(TAB ENTER);
 	CHECK(host_sees("C:/ "));
 
+	/* a page or a program opens in the Editor */
+	bare_start(no_editor_card);
+	press(BREAK LEFT LEFT ENTER);
+	press("p" ENTER ENTER);
+	CHECK(host_sees("There is no Editor on this card"));
+	bare_start(editor_card);
+	press(BREAK RIGHT);
+	CHECK(host_sees("Editor") && host_sees("Terminal"));
+	press(BREAK);
+	press(BREAK LEFT LEFT ENTER);
+	press("p" ENTER);
+	CHECK(press("p" ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Editor/editor.pgz") && !strcmp(desk_told_path(), "/Projects/play.bas"));
+	bare_start(editor_card);
+	CHECK(press(ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Editor/editor.pgz") && !*desk_told_path());
+
 	/* three rows of programs: up and down go from one to the next, and BASIC is the last */
 	bare_start(full_card);
 	CHECK(host_sees("Xenon 2") && host_sees("Four in a Row") && host_sees("BASIC"));
-	CHECK(press(DOWN ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/p.pgz"));
+	CHECK(press(DOWN RIGHT ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/p.pgz"));
 	bare_start(full_card);
-	CHECK(press(RIGHT DOWN DOWN UP RIGHT ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Sums/p.pgz"));
+	CHECK(press(RIGHT DOWN DOWN UP RIGHT RIGHT ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Sums/p.pgz"));
 	bare_start(full_card);
 	press(UP LEFT RIGHT RIGHT RIGHT DOWN DOWN DOWN RIGHT ENTER);
 	CHECK(press(" ") == DO_BASIC);

@@ -32,8 +32,11 @@ them.
 
 ## 4. Editor, and SuperBASIC with F5
 
-- [ ] Edit, save, large and small letters, colours, procedure list
-- [ ] BASIC without line numbers
+- [x] Edit, save, large and small letters, colours
+- [x] Pages with bold, italic and underlined letters
+- [x] BASIC without line numbers
+- [x] RETURN on a file in Forge opens it
+- [ ] List of the procedures
 - [ ] Our own small SuperBASIC, which runs the program it is given
 - [ ] Help on a word, and the examples
 

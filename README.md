@@ -1,12 +1,12 @@
 # Forge for the F256K2
 
 A small desktop for the Foenix F256K2, for children from about 8 to 10 and anyone learning to program.
-It starts when the K2 is switched on, and replaces the BASIC prompt with folders, menus and, later, an editor for SuperBASIC and Pascal.
+It starts when the K2 is switched on, and replaces the BASIC prompt with folders, menus and programs, among them an editor for stories, SuperBASIC and Pascal.
 
 ![The desktop](docs/images/desktop-full.png)
 
 **Now:** the desktop works on a real K2. It shows the SD card, makes its menus from it, and starts any
-`.pgz` program and SuperBASIC. Programs for children come first; the file commander, terminal, editor
+`.pgz` program and SuperBASIC. Programs for children come first; the file commander, terminal
 and compiler come after them.
 
 ## Try it
@@ -25,7 +25,8 @@ the keys. All of them are in [the design](docs/DESIGN.md).
 
 `make` also builds programs for children, in English and Bulgarian: **Paint**, **Spelling B**, **Sums**,
 **Memory**, **Four in a Row**, **Typing**, **Drafts**, **Chess**, and **Turtle**, which draws what it is
-told. Copy their folders from `build/card/Applications` to `Applications` on the card.
+told. The **[Editor](docs/programs/13-editor.md)** writes pages with bold and italic letters, and programs in colour.
+Copy their folders from `build/card/Applications` to `Applications` on the card.
 
 Programs go in a folder of their own in `Applications` on the card, such as `Applications/Snake/snake.pgz`.
 

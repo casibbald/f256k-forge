@@ -6,7 +6,7 @@
 
 #define KIND_FOLDER     0       /* folders sort first */
 #define KIND_PROGRAM    1       /* .pgz */
-#define KIND_TEXT       2       /* .txt .bas .pas */
+#define KIND_TEXT       2       /* .txt .rtf .bas .pas: for the Editor */
 #define KIND_OTHER      3
 
 #define LIST_MAX        96

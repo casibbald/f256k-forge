@@ -17,7 +17,7 @@ and the numbers are those of its page. Piano Coach and Xenon 2 are projects of t
 | 10 | [PETSCII editor](programs/10-petscii.md) | Pictures from characters, as on old home computers. |  |
 | 11 | [Solitaire](programs/11-solitaire.md) | Klondike, the one most people know. |  |
 | 12 | [Typing](programs/12-typing.md) | Finding the letters without looking, and a game with falling letters. | Works in the emulator |
-| 13 | [Writer](programs/13-writer.md) | Stories and letters, in large type. |  |
+| 13 | [Editor](programs/13-editor.md) | Stories and book reports, and programs in SuperBASIC and Pascal. | Works in the emulator |
 | 14 | [Memory and Four in a Row](programs/14-two-games.md) | Two small games for two at one keyboard, and for the youngest. | Work in the emulator |
 | 15 | [World](programs/15-world.md) | Where things are: countries, capitals and flags. |  |
 | 16 | [Story](programs/16-story.md) | Adventures where the reader chooses, and which a child can also write. |  |
@@ -26,18 +26,19 @@ and the numbers are those of its page. Piano Coach and Xenon 2 are projects of t
 
 The first six were put in order on 24 December 2026; Drafts came before Chess because Chess uses its board, its keys
 and its way of searching. After them, on the same day: first what the children will use right away, and what is for
-programming last.
+programming last. Then the Editor moved up, because one program serves both book reports and programming.
 
 1. Paint
 2. Memory and Four in a Row
 3. Typing
-4. Solitaire
-5. Calculator
-6. Writer
-7. World
-8. Story
-9. Pixels and the PETSCII editor
-10. The tools for programming, which are milestones 3 to 7 of the [roadmap](ROADMAP.md)
+4. Editor
+5. Running programs from the Editor
+6. Solitaire
+7. Calculator
+8. World
+9. Story
+10. Pixels and the PETSCII editor
+11. The other tools for programming, which are milestones 3 to 7 of the [roadmap](ROADMAP.md)
 
 ## What others have made
 

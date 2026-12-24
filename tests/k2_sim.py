@@ -18,7 +18,7 @@ from py65.devices.mpu65c02 import MPU
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "tools"))
 from make_cart import segments  # noqa: E402
 
-NAMED = {"up": 16, "down": 14, "left": 2, "tab": 9, "right": 6, "enter": 13, "stop": 3, "bs": 8, "space": 32}
+NAMED = {"up": 16, "down": 14, "left": 2, "tab": 9, "right": 6, "enter": 13, "stop": 3, "bs": 8, "space": 32, "home": 1, "end": 5, "del": 127}
 FRAMES_A_TICK, FIRST_FRAME = 4, 21
 SPRITES = 0x1900                # $D900 in page 0
 
@@ -207,10 +207,27 @@ class K2:
                 address, x, y = int.from_bytes(s[1:4], "little"), s[4] | s[5] << 8, s[6] | s[7] << 8
                 sprites.append(f"{i} {(address - 0x10000) >> 10} {x - 28} {y - 28}")
         page = bytes(self.m.ram[0x20000:0x20000 + 320 * 240]) if self.m.pages[0][0x1000] & 8 else b""
+        if self.m.pages[0][0x1200] & 1:                 # the sheet: a tile map, letters and their looks (kit/sheet_k2.c)
+            tiles = b"".join(bytes(self.m.ram[at + 2:at + 82]) for at in range(0x14000, 0x14000 + 30 * 84, 84))   # 42 in a row; the first is not shown
+            page += bytes(tiles[::2]) + bytes(b & 7 | (8 if b >> 3 == 3 else 0) for b in tiles[1::2])
         return bytes(chars[:4800]), bytes(colours[:4800]), sprites, page
 
 
 def steps_of(text):
+    """CTRL and SHIFT keys are what programs/kit/kit.h makes of them."""
+    for one in re.findall(r"<[csf]-?\w+>|<[+-]?\w+>|.", text):
+        m = re.fullmatch(r"<([csf])-?(\w+)>", one)
+        if m and m[1] == "c" and "-" in one and len(m[2]) == 1:
+            yield "key", 0x80 + (ord(m[2]) & 31)
+        elif m and "-" in one and m[2] in NAMED:
+            yield "key", (0xD0 if m[1] == "c" else 0xA0) + NAMED[m[2]]
+        elif m and m[1] == "f" and m[2].isdigit():
+            yield "key", 0xC0 + int(m[2])
+        else:
+            yield from simple_steps(one)
+
+
+def simple_steps(text):
     for hold, name, key in re.findall(r"<([+-]?)(\w+)>|(.)", text):
         if hold:
             yield "down" if hold == "+" else "up", NAMED[name]
@@ -249,6 +266,8 @@ def main():
         chars, colours, sprites, page = k2.screen()
         w_chars, w_colours, w_sprites = want[n][:4800], want[n][4800:9600], want[n][9600:]
         w_sprites, _, w_page = w_sprites.partition(b"page\n")
+        if b"sheet\n" in w_sprites:
+            w_sprites, _, w_page = w_sprites.partition(b"sheet\n")
         w_sprites = w_sprites.decode().split("\n")
         if "--show" in sys.argv and n == len(steps):
             print("\n".join(shown(chars[y * 80:y * 80 + 80]) for y in range(60) if chars[y * 80:y * 80 + 80].strip()))
@@ -259,6 +278,12 @@ def main():
                          f"  colours {colours[a:b].hex()}\n  wanted  {w_colours[a:b].hex()}")
         if sprites != [s for s in w_sprites if s]:
             sys.exit(f"{pgz}: {done}, the pictures are {sprites}, not {w_sprites}")
+        if page != w_page and len(w_page) == 2400:
+            at = next(i for i in range(2400) if page[i:i + 1] != w_page[i:i + 1])
+            row = at % 1200 // 40 * 40 + at // 1200 * 1200
+            sys.exit(f"{pgz}: {done}, the sheet differs at {at % 40}, {at % 1200 // 40}{' in looks' if at >= 1200 else ''}\n  K2:     "
+                     f"{shown(page[row:row + 40]) if at < 1200 else page[row:row + 40].hex()}\n"
+                     f"  wanted: {shown(w_page[row:row + 40]) if at < 1200 else w_page[row:row + 40].hex()}")
         if page != w_page:
             at = next((i for i in range(len(w_page)) if page[i:i + 1] != w_page[i:i + 1]), 0)
             many = [i for i in range(len(w_page)) if page[i] != w_page[i]] if len(page) == len(w_page) else []
@@ -268,10 +293,26 @@ def main():
             kind, value = steps[n]
             began = k2.cpu.processorCycles
             if kind != "tick":
+                raw, mod = value, None
+                if value == 127:
+                    raw = 0x91
+                elif 0x80 < value < 0x9B:                       # CTRL and a letter
+                    raw, mod = value - 0x80 + 96, 2
+                elif 0xA0 < value < 0xB8:                       # SHIFT and an arrow
+                    raw, mod = value - 0xA0, 0
+                elif 0xC0 < value < 0xC9:
+                    raw = value - 0xC0 + 0x80
+                elif value > 0xD0:                              # CTRL and an arrow
+                    raw, mod = value - 0xD0, 2
+                put = k2.kernel.events.append
+                if mod is not None:
+                    put((bytes([KEY, 0, 0, 0, mod, 0, 0x80]), b"", b""))
                 if kind != "up":
-                    k2.kernel.events.append((bytes([KEY, 0, 0, 0, value, value, 0]), b"", b""))
+                    put((bytes([KEY, 0, 0, 0, raw, raw & 0x7F if value < 0x100 else 0, 0]), b"", b""))
                 if kind != "down":
-                    k2.kernel.events.append((bytes([RELEASED, 0, 0, 0, value, value, 0]), b"", b""))
+                    put((bytes([RELEASED, 0, 0, 0, raw, raw & 0x7F, 0]), b"", b""))
+                if mod is not None:
+                    put((bytes([RELEASED, 0, 0, 0, mod, 0, 0x80]), b"", b""))
                 try:
                     k2.settle()
                 except Left:

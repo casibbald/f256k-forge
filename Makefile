@@ -33,7 +33,7 @@ help:
 # The programs for children.  Each has a folder in programs/, a test, and a folder as it goes on a card, in
 # build/card/Applications.  They share programs/kit.
 KIT       := $(wildcard programs/kit/*.[ch])
-PROGRAMS  := spelling sums drafts turtle chess paint memory four typing
+PROGRAMS  := spelling sums drafts turtle chess paint memory four typing editor
 DIR_spelling := programs/spelling-b
 DIR_sums     := programs/sums
 DIR_drafts   := programs/drafts
@@ -43,6 +43,8 @@ DIR_paint    := programs/paint
 DIR_memory   := programs/memory
 DIR_four     := programs/four
 DIR_typing   := programs/typing
+DIR_editor   := programs/editor
+FLAGS_editor := -Os
 ON_CARD   := build/card/Applications
 
 programs/%/gen_assets.h: programs/%/icons.txt assets/font.txt assets/icons.txt tools/make_assets.py
@@ -61,7 +63,7 @@ build/$(1)_prog_test: tests/$(1)_test.c tests/plat_host.c src/names.c src/ui.c $
 
 build/$(1).pgz: $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(SOURCES) tools/pgz_split.py
 	@mkdir -p build
-	$(IN_TIME) $$(OSCAR64) -tm=f256k -n -i=$$(F256LIB) -i=src -i=programs/kit -o=build/$(1).raw.pgz $(2)/main.c
+	$(IN_TIME) $$(OSCAR64) -tm=f256k -n $(FLAGS_$(1)) -i=$$(F256LIB) -i=src -i=programs/kit -o=build/$(1).raw.pgz $(2)/main.c
 	$$(PYTHON) tools/pgz_split.py build/$(1).raw.pgz $$@
 endef
 $(eval $(call PROGRAM,spelling,$(DIR_spelling),))
@@ -73,10 +75,11 @@ $(eval $(call PROGRAM,paint,$(DIR_paint),$(DIR_paint)/gen_says.h))
 $(eval $(call PROGRAM,memory,$(DIR_memory),$(DIR_memory)/gen_says.h))
 $(eval $(call PROGRAM,four,$(DIR_four),$(DIR_four)/gen_says.h))
 $(eval $(call PROGRAM,typing,$(DIR_typing),$(DIR_typing)/gen_says.h $(DIR_typing)/gen_words.h))
+$(eval $(call PROGRAM,editor,$(DIR_editor),$(DIR_editor)/gen_says.h))
 
 programs: $(PROGRAMS:%=build/%.pgz)
 	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts $(ON_CARD)/Turtle $(ON_CARD)/Chess $(ON_CARD)/Paint \
-		$(ON_CARD)/Memory $(ON_CARD)/Four\ in\ a\ Row $(ON_CARD)/Typing
+		$(ON_CARD)/Memory $(ON_CARD)/Four\ in\ a\ Row $(ON_CARD)/Typing $(ON_CARD)/Editor
 	cp build/spelling.pgz $(ON_CARD)/Spelling\ B/
 	cp -R $(DIR_spelling)/languages/. $(ON_CARD)/Spelling\ B/
 	cp build/sums.pgz $(ON_CARD)/Sums/
@@ -87,12 +90,14 @@ programs: $(PROGRAMS:%=build/%.pgz)
 	cp build/memory.pgz $(ON_CARD)/Memory/
 	cp build/four.pgz $(ON_CARD)/Four\ in\ a\ Row/
 	cp build/typing.pgz $(ON_CARD)/Typing/
+	cp build/editor.pgz $(ON_CARD)/Editor/
 
 # The programs as the K2 gets them, on a simulated 6502: is every screen what this computer's tests make of it?
 SIM       := .venv/bin/python tests/k2_sim.py
 PAINT_SIM := $(SIM) build/paint.pgz build/paint_prog_test
 MEMORY_SIM := $(SIM) build/memory.pgz build/memory_prog_test
 TYPING_SIM := $(SIM) build/typing.pgz build/typing_prog_test
+EDITOR_SIM := $(SIM) build/editor.pgz build/editor_prog_test
 FOUR_SIM  := $(SIM) build/four.pgz build/four_prog_test
 CHESS_SIM := $(SIM) build/chess.pgz build/chess_prog_test
 TURTLE_SIM := $(SIM) build/turtle.pgz build/turtle_prog_test
@@ -107,6 +112,9 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(SUMS_SIM) "<up><up><up><up><up><right><right><left><up><right><up><right><right><right><down><down><right><up><up><up><down><enter><enter><down><down><enter><down><enter><enter><up><up><up><enter><up><up><enter>12<40><enter><enter><stop><stop>"
 	for k in "" "<right>" "<right><right>" "<right><right><right>" "<right><right><right><right>"; do for l in "" "<right>" "<right><right>" "<left>"; do \
 		$(SUMS_SIM) "<down><down>$$k<down>$$l<up><up><up><enter>$(SUMS_KEYS)" || exit 1; done; done
+	$(EDITOR_SIM) "<enter>My book<c-b> is good<c-b>.<enter><tab>It has <c-i>pages<c-i>.<c-z><c-z><s-home><c-c><right><c-v><c-s>Whales<enter><s-left><s-left><c-x><c-up><c-v><c-a><c-u><right><c-s><stop><down><right><stop><stop><up><enter><stop>"
+	$(EDITOR_SIM) "<down><down><enter>for i=1 to 3<enter><tab>print \"a\"; i<enter><bs>next<enter>rem end<c-k><up><up><c-k><c-r><c-f>print<enter>cls<c-s>count<enter><c-l>1<enter><del><del><stop><up><enter><stop>"
+	$(EDITOR_SIM) "<down><down><down><enter>begin<enter>  x:=1; {no}<enter><stop><right><right><right><enter><stop><down><enter><down><down><enter><up><enter><stop><up><enter><down><enter><stop>" $(CHILD) /Documents/whales.rtf=tests/child/whales.rtf /Projects/hello.bas=tests/child/hello.bas
 	$(TYPING_SIM) "<enter>fff jjj ffjf fjf <4>q<enter><stop><up><enter><31><31>fjfjfj<31><31>jf<31><31><31><31><31><31><31><31><31><31><31><31><enter><stop><stop>"
 	$(TYPING_SIM) "<enter>AaKkRr <stop><up><up><up><left><left><left><down><down><down><enter>asdfjkl; <stop><up><up><up><up><right><up><enter><stop>" $(CHILD) /System/1-typing.txt=tests/child/1-typing.txt
 	$(FOUR_SIM) "<enter><enter><30><left><enter><30>h<enter><30>tt<30>1<enter><stop><enter><30><stop><stop>"
@@ -131,7 +139,7 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 
 # The same with random keys.
 test-random: programs $(PROGRAMS:%=build/%_prog_test) .venv
-	for p in $(PROGRAMS) chess-lessons chess-promotes memory-letters memory-sums four-two typing-bds typing-rain; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
+	for p in $(PROGRAMS) chess-lessons chess-promotes memory-letters memory-sums four-two typing-bds typing-rain editor-basic editor-pascal editor-open; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
 
 deps:
 	scripts/deps.sh
@@ -165,6 +173,7 @@ pictures: build/pictures build/desk_test $(PROGRAMS:%=build/%_prog_test)
 	build/memory_prog_test pictures
 	build/four_prog_test pictures
 	build/typing_prog_test pictures
+	build/editor_prog_test pictures
 	@mkdir -p docs/images
 	$(PYTHON) tools/ppm2png.py docs/images build/*.ppm
 

@@ -7,13 +7,12 @@
 
 #define VIDEO_MODE      (VKY_TEXT | VKY_OVRLY | VKY_GRAPH | VKY_SPRITE)
 #define FONT_SET_1      0xc800          /* font set 0 stays as the kernel left it, for other programs */
-#define ROW_AT(y)       ((volatile byte *)(TEXT_MATRIX + mathUnsignedMultiply(COLS, y)))
 
 /* What the next program is told: the bottom of the stack page, which no program loads into and the stack
  * does not reach.  (Not $0200: programs made with oscar64 start there.) */
 #define ARGS_WORDS      0x0100
-#define ARGS_PATH       0x0102
-#define ARGS_LIST       0x0174          /* (PATH_MAX_LEN keeps the path below this) */
+#define ARGS_LIST       0x0102
+#define ARGS_PATH       0x010a          /* and a file after it: together no longer than PATH_MAX_LEN (src/desk.c) */
 
 #define ICONS_AT        0x010000ul      /* the pictures, unpacked: 1 KB each, for the graphics chip */
 #define ICONS_BLOCK     8               /* the same, as a block of 8 KB */
@@ -23,9 +22,18 @@ static volatile u8 answer[4];    /* the kernel writes here behind the compiler's
 static u8   stream;
 
 /* ---- the screen ---- */
+/* Not with the machine's own multiplier: its answer is in the page that is about to be put away, and the compiler may
+ * read it only when it needs it, which is after that. */
+static __noinline u16 cells_at(u8 y)
+{
+	u16 sixteen = (u16)y << 4;
+
+	return TEXT_MATRIX + sixteen + (sixteen << 2);
+}
+
 void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour)
 {
-	volatile byte *at = ROW_AT(y) + x;
+	volatile byte *at = (volatile byte *)cells_at(y) + x;
 	u8 i;
 
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_TEXT);
@@ -39,7 +47,7 @@ void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour)
 
 void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour)
 {
-	volatile byte *at = ROW_AT(y) + x;
+	volatile byte *at = (volatile byte *)cells_at(y) + x;
 	u8 i;
 
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_TEXT);
@@ -53,7 +61,7 @@ void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour)
 
 u8 plat_colour_at(u8 x, u8 y)
 {
-	volatile byte *at = ROW_AT(y) + x;
+	volatile byte *at = (volatile byte *)cells_at(y) + x;
 	u8 colour;
 
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_COLOR);
@@ -168,7 +176,8 @@ static void screen_end(void)
 #undef EOF
 #undef FILE
 
-/* Wait for the answer to a question about a folder.  Keys pressed meanwhile are lost. */
+/* Wait for the answer to a question about a folder.  Keys pressed meanwhile are lost, but in
+ * programs with PROG_KEYS (kit_k2.c). */
 static u8 folder_event(void)
 {
 	for (;;) {
@@ -178,6 +187,10 @@ static u8 folder_event(void)
 		else if (kernelEventData.type >= (byte)kernelEvent(directory.OPENED)
 		      && kernelEventData.type <= (byte)kernelEvent(directory.DELETED))
 			return kernelEventData.type;
+#ifdef PROG_KEYS
+		else
+			key_meanwhile();
+#endif
 	}
 }
 
@@ -247,6 +260,10 @@ static u8 file_event(void)
 		else if (kernelEventData.type >= (byte)kernelEvent(file.NOT_FOUND)
 		      && kernelEventData.type <= (byte)kernelEvent(file.ERROR))
 			return kernelEventData.type;
+#ifdef PROG_KEYS
+		else
+			key_meanwhile();
+#endif
 	}
 }
 
@@ -415,20 +432,32 @@ static void run_named(const char *name)
 	kernelCall(RunNamed);
 }
 
-static void run_program(const char *path)       /* a .pgz, by the K2's own loader, which is called "-" */
+/* A .pgz, by the K2's own loader, which is called "-"; and a file for it to open, or "". */
+static void run_program(const char *path, const char *file)
 {
-	u8 i = 0;
+	u8 at = 0, i = 0;
 
 	POKE(ARGS_WORDS, '-');
 	POKE(ARGS_WORDS + 1, 0);
 	path++;
-	do
-		POKE(ARGS_PATH + i, path[i]);
-	while (path[i++]);
+	do {
+		POKE(ARGS_PATH + at, path[i]);
+		at++;
+	} while (path[i++]);
 	POKEW(ARGS_LIST, ARGS_WORDS);
 	POKEW(ARGS_LIST + 2, ARGS_PATH);
 	POKEW(ARGS_LIST + 4, 0);
-	kernelArgs->u.common.ext = (const uint8_t *)ARGS_LIST;
 	kernelArgs->u.common.extlen = 4;
+	if (*file) {
+		POKEW(ARGS_LIST + 4, ARGS_PATH + at);
+		POKEW(ARGS_LIST + 6, 0);
+		kernelArgs->u.common.extlen = 6;
+		i = 0;
+		do {
+			POKE(ARGS_PATH + at, file[i]);
+			at++;
+		} while (file[i++]);
+	}
+	kernelArgs->u.common.ext = (const uint8_t *)ARGS_LIST;
 	run_named("-");
 }

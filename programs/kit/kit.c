@@ -2,6 +2,7 @@
 #include "gen_assets.h"
 
 u8 quiet;
+char kit_told[PATH_MAX_LEN];
 struct kids family;
 static u16 dice;
 
@@ -72,6 +73,28 @@ u8 letter_typed(u8 key, u8 bulgarian)
 			small = (u8)(224 + (i < 27 ? i : i == 27 ? 28 : i + 2));
 			return key >= 'A' && key <= 'Z' ? (u8)(small - 32) : small;
 		}
+	return key;
+}
+
+u8 letter_bds(u8 key)
+{
+	static const char keys[] = "qwertyuiop[]asdfghjkl;'zxcvbnm,./";
+	static const char there[] =
+		",\363\345\350\370\371\352\361\344\347\366;" "\374\377\340\356\346\343\362\355\342\354\367" "\376\351\372\375\364\365\357\360\353\341";
+	static const char with_shift[] = "QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>?";
+	u8 i, letter;
+
+	if (key == '=')                                 /* where the typewriter has them */
+		return '.';
+	if (key == '+')
+		return '!';
+	for (i = 0; keys[i]; i++) {
+		letter = (u8)there[i];
+		if ((u8)keys[i] == key)
+			return letter;
+		if ((u8)with_shift[i] == key)
+			return letter >= 224 ? (u8)(letter - 32) : letter == ';' ? ':' : letter;
+	}
 	return key;
 }
 

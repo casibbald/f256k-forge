@@ -49,7 +49,7 @@ Everything works from the keyboard, and a PS/2 mouse makes it nicer.
 
 1. **Switch on.** The desktop appears: a menu bar on top, an icon for each drive, and shortcuts to your programs.
 2. **Open a drive or folder.** The file commander opens there, with a second panel beside it.
-3. **Press Enter on a file.** A `.pgz` runs, a folder opens, and a `.pas`, BASIC or text file opens in the editor.
+3. **Press Enter on a file.** A `.pgz` runs, a folder opens, and a `.pas`, BASIC, text or `.rtf` file opens in the editor.
 4. **Write a program.** F5 runs it, in either language.
 5. **Leave a program.** The desktop returns to the folder and file you left.
 
@@ -78,7 +78,7 @@ The look sits between Atari and Mac, as the [screen designs](DESIGN.md) show.
 
 - The SD card is C:. Floppy drives are A: and B:, shown only when connected.
 - The kernel reads one SD card, and only its first partition. The K2’s internal card and any further partitions need extra driver work, so they are not in version 1.
-- Files, Editor and Terminal are built in, so they appear in the menus even with no card.
+- Files and Terminal are built in, so they appear in the menus even with no card. The Editor is a program on the card.
 - Folder names may contain spaces, which must be tested with pexec in milestone 1.
 - Deleting has no undo. A trash folder would need a full copy of every file, because the kernel cannot move files between folders.
 
@@ -128,16 +128,16 @@ A program takes over the whole K2, so the terminal saves its history and current
 
 ### Editor
 
-- Edits SuperBASIC (`.bas`), Pascal (`.pas`) and plain text; the file’s ending decides which
+- Edits SuperBASIC (`.bas`), Pascal (`.pas`), plain text (`.txt`) and pages with bold, italic and underlined letters (`.rtf`); the file’s ending decides which
 - Four main keys: F1 Help, F3 Save, F5 Run and F7 Examples
-- Large text by default, 40 letters across, with a switch to 80
+- Large text by default, 38 letters across, with a switch to 76
 - Colours for keywords, words in quotes and numbers
 - F1 explains the word at the cursor in one sentence, with an example
 - Errors are plain sentences, and the faulty line is highlighted
 - BASIC line numbers are hidden, and added when saving (see below)
 - Examples open as copies, so the originals cannot be spoiled
 - Copy, cut, paste, undo, and find and replace; Turbo Pascal’s WordStar keys also work
-- A list of the program’s procedures and functions, to jump to one, in both languages. Files are up to 64 KB, saved through a temporary file so a failed save keeps the old version
+- A list of the program’s procedures and functions, to jump to one, in both languages. Files are up to 60,000 letters, saved through a temporary file so a failed save keeps the old version
 
 ### BASIC without line numbers
 

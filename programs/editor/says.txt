@@ -1,0 +1,68 @@
+# What the Editor says.  English | Bulgarian.  tools/make_says.py makes gen_says.h from it.
+# A native speaker has still to read the Bulgarian.
+NAME        | English                  | Български
+TITLE       | Editor                   | Редактор
+GO_ON       | Go on with               | Продължи с
+NEW_PAGE    | A new page               | Нова страница
+NEW_TEXT    | A plain text             | Обикновен текст
+NEW_BASIC   | A new BASIC program      | Нова програма на BASIC
+NEW_PASCAL  | A new Pascal program     | Нова програма на Pascal
+OPEN_ONE    | Open a file              | Отвори файл
+LANGUAGE    | Language                 | Език
+FILE        | File                     | Файл
+EDIT        | Edit                     | Редакция
+LETTERS     | Letters                  | Букви
+PROGRAM     | Program                  | Програма
+NEW         | New                      | Нов
+OPEN        | Open                     | Отвори
+SAVE        | Save                     | Запиши
+SAVE_AS     | Save with another name   | Запиши с друго име
+LEAVE       | Leave                    | Изход
+UNDO        | Undo                     | Върни
+CUT         | Cut                      | Изрежи
+COPY        | Copy                     | Копирай
+PASTE       | Paste                    | Постави
+ALL         | Choose everything        | Избери всичко
+FIND        | Find                     | Търси
+FIND_NEXT   | Find the next one        | Търси следващото
+TO_LINE     | Go to a line             | Отиди на ред
+BOLD        | Bold                     | Удебелен
+ITALIC      | Italic                   | Наклонен
+UNDERLINE   | Underlined               | Подчертан
+SIZE        | Large or small           | Големи или малки
+TYPING      | Type Bulgarian           | Пиши на български
+RUN         | Run                      | Стартирай
+SOON        | Programs cannot be run from here yet: that comes next   | Оттук още не може да се стартира: това е следващото
+ASK_NAME    | What is it called?       | Как се казва?
+ASK_FIND    | What are you looking for?               | Какво търсиш?
+ASK_LINE    | Which line?              | Кой ред?
+ASK_KEEP    | This is not on the card yet             | Това още не е записано на картата
+KEEP        | Save it                  | Запиши го
+THROW       | Throw it away            | Изхвърли го
+ASK_OVER    | There is one with this name already     | Вече има файл с това име
+OVER        | Write over it            | Запиши върху него
+OTHER_NAME  | Another name             | Друго име
+ASK_KIND    | What do you want to write?              | Какво искаш да пишеш?
+SAVED       | It is on the card        | Записано на картата
+READING     | One moment ...           | Един момент ...
+E_SAVE      | It could not be written on the card     | Не може да се запише на картата
+E_NONE      | There is no such file    | Няма такъв файл
+E_LONG      | It is too long for this Editor          | Твърде дълъг е за този редактор
+E_READ      | It cannot be read        | Не може да се прочете
+E_FULL      | There is no more room    | Няма повече място
+E_STRANGE   | Some of it cannot be kept here: save it with another name | Част от него не може да се запази: запиши го с друго име
+NOT_FOUND   | It is not there          | Няма го
+FOUND       | Here                     | Ето
+NOTHING     | There is nothing here    | Тук няма нищо
+LINE        | Line                     | Ред
+OF          | of                       | от
+WORDS       | words                    | думи
+IN_ABC      | Letters: ABC             | Букви: ABC
+IN_PHONETIC | Letters: Bulgarian, phonetic            | Букви: български, фонетични
+IN_BDS      | Letters: Bulgarian, as on a typewriter  | Букви: български, БДС
+MENU        | Menu                     | Меню
+ARROWS      | Arrows                   | Стрелки
+MOVE        | Move                     | Движи
+CHOOSE      | Choose                   | Избери
+BACK        | Back                     | Назад
+READY       | Ready                    | Готово

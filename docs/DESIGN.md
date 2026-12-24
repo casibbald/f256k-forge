@@ -58,13 +58,12 @@ F2, F4, F6 and F8 are typed with Shift on the K2, so deleting takes two fingers.
 
 ## Editor
 
-Not built yet: this is the design.
+![The Editor with a short SuperBASIC program in large letters](images/editor-basic.png)
 
-![The editor with a short SuperBASIC program in large letters](images/design-editor.png)
-
-- One editor for SuperBASIC, Pascal and plain text.
+- One editor for pages, SuperBASIC, Pascal and plain text: [its own page](programs/13-editor.md) has the keys.
+- Pages have bold, italic and underlined letters, and are RTF files.
 - BASIC is shown without line numbers; saving adds them (see the PRD).
-- Four keys are enough: Help on a word, Save, Run and Examples.
+- Still to come: Help on a word, Run and Examples. This was [the first drawing](images/design-editor.png).
 
 ## Terminal
 

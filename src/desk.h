@@ -19,5 +19,6 @@ void desk_drop(void);
 void desk_clock(u8 hours, u8 minutes);
 void desk_trouble(const char *title, const char *line);
 const char *desk_run_path(void);
+const char *desk_told_path(void);       /* the file it is to open, or nothing */
 
 #endif

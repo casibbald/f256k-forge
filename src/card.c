@@ -150,7 +150,7 @@ static u8 kind_of(const char *name, u8 is_folder)
 		return KIND_FOLDER;
 	if (ends_with(name, ".pgz"))
 		return KIND_PROGRAM;
-	if (ends_with(name, ".txt") || ends_with(name, ".bas") || ends_with(name, ".pas"))
+	if (ends_with(name, ".txt") || ends_with(name, ".bas") || ends_with(name, ".pas") || ends_with(name, ".rtf"))
 		return KIND_TEXT;
 	return KIND_OTHER;
 }

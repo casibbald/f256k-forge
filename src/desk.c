@@ -108,7 +108,7 @@ static struct menu    open_menu[DEEPEST];
 #endif
 static u8   depth;                      /* menus open; 0 = none */
 static char folder[PATH_MAX_LEN];       /* what the window shows */
-static char run_path[PATH_MAX_LEN];
+static char run_path[PATH_MAX_LEN], told_path[PATH_MAX_LEN];   /* the program, and a file for it to open */
 static u8   window_open, card_in;
 static u8   win_x = WIN_HOME_X, win_y = WIN_HOME_Y;
 static u8   moving;                     /* the arrow keys move the window */
@@ -184,11 +184,11 @@ static void icon_label(u8 x, u8 y, const char *name, u8 is_chosen, u8 paper)
 static u8 app_icon(const char *name)
 {
 	static const char *const names[] = {
-		"Piano Coach", "Coach", "Spelling B", "Xenon 2", "Chess", "Drafts", "Turtle", "Four in a Row", "Memory", "Paint", "Sums", "Typing"
+		"Piano Coach", "Coach", "Spelling B", "Xenon 2", "Chess", "Drafts", "Turtle", "Four in a Row", "Memory", "Paint", "Sums", "Typing", "Editor"
 	};
 	static const u8 icons[] = {
 		ICON_PIANO, ICON_PIANO, ICON_FACE_BEE, ICON_FACE_ROCKET, ICON_BLACK_KNIGHT, ICON_RED_MAN, ICON_TURTLE_4, ICON_APP_FOUR, ICON_APP_CARDS,
-		ICON_APP_PALETTE, ICON_APP_SUMS, ICON_APP_KEYS
+		ICON_APP_PALETTE, ICON_APP_SUMS, ICON_APP_KEYS, ICON_PAGE
 	};
 	u8 i;
 
@@ -560,6 +560,8 @@ static void read_card(void)
 }
 
 /* ---- menus ---- */
+static u8 editor(void);
+
 static void add_item(struct menu *m, const char *words, const char *keys, u8 command)
 {
 	struct item *it = &m->item[m->count];
@@ -630,7 +632,8 @@ static void push_menu(u8 which, u8 x, u8 y)
 		add_item(m, "SuperBASIC", 0, CMD_BASIC);
 		add_item(m, "", 0, CMD_RULE);
 		add_item(m, "Files", 0, CMD_LATER);
-		add_item(m, "Editor", 0, CMD_LATER);
+		if (editor() == APPS_MAX)
+			add_item(m, "Editor", 0, CMD_LATER);
 		add_item(m, "Terminal", 0, CMD_LATER);
 		break;
 	case MENU_SYSTEM:
@@ -710,9 +713,41 @@ static u8 run(const char *path)
 {
 	u8 i = 0;
 
+	told_path[0] = 0;
 	do
 		run_path[i] = path[i];
 	while (path[i++]);
+	return DO_RUN;
+}
+
+static u8 editor(void)                  /* which program it is; APPS_MAX: there is none */
+{
+	u8 i;
+
+	for (i = 0; i < programs.count; i++)
+		if (same_name(programs.app[i].name, "Editor"))
+			return i;
+	return APPS_MAX;
+}
+
+static u8 edit(void)                    /* the file in run_path, with the Editor */
+{
+	u8 at = editor(), i;
+
+	if (at == APPS_MAX) {
+		say("There is no Editor on this card", "Its folder belongs in Applications.", 0, 0);
+		return DO_NOTHING;
+	}
+	if (text_length(programs.app[at].path) + text_length(run_path) > PATH_MAX_LEN - 12) {
+		say("Too deep", "That file is too many folders down.", 0, 0);
+		return DO_NOTHING;
+	}
+	for (i = 0; run_path[i]; i++)
+		told_path[i] = run_path[i];
+	told_path[i] = 0;
+	for (i = 0; programs.app[at].path[i]; i++)
+		run_path[i] = programs.app[at].path[i];
+	run_path[i] = 0;
 	return DO_RUN;
 }
 
@@ -741,8 +776,7 @@ static u8 open_entry(void)
 		read_folder();
 		break;
 	case KIND_TEXT:
-		say("The editor is not built yet", "This file will open in it.", 0, 0);
-		break;
+		return edit();
 	default:
 		say("Nothing opens this file", "Forge does not know what it is.", 0, 0);
 		break;
@@ -1181,6 +1215,11 @@ void desk_start(void)
 const char *desk_run_path(void)
 {
 	return run_path;
+}
+
+const char *desk_told_path(void)
+{
+	return told_path;
 }
 
 void desk_trouble(const char *title, const char *line)

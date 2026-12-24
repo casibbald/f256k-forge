@@ -3,7 +3,7 @@
 #ifndef PALETTE_H
 #define PALETTE_H
 
-#define TEXT_COLOURS    9
+#define TEXT_COLOURS    11
 #define ICON_COLOURS    13
 
 static const unsigned char ground_colour[3] = { 0x9c, 0xc3, 0xb2 };
@@ -17,7 +17,9 @@ static const unsigned char text_colour[TEXT_COLOURS][3] = {
 	{ 0xff, 0xc2, 0x47 },   /* amber */
 	{ 0xb3, 0x26, 0x1e },   /* red */
 	{ 0xdc, 0xeb, 0xe4 },   /* pale */
-	{ 0x2a, 0x82, 0x4e }    /* green */
+	{ 0x2a, 0x82, 0x4e },   /* green */
+	{ 0x8a, 0x4a, 0x00 },   /* brown */
+	{ 0x7a, 0x2c, 0x8c }    /* purple */
 };
 
 /* The page that Turtle and Paint draw on (programs/kit/page.h): 0 is see-through, then white, black, red...

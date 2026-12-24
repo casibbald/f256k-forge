@@ -8,6 +8,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 ARROWS = ["<up>", "<down>", "<left>", "<right>", "<enter>", "<enter>", "<enter>", "<bs>", "<2>"]
+EDIT = ["<up>", "<down>", "<left>", "<right>", "<home>", "<end>", "<bs>", "<del>", "<enter>", "<enter>", "<tab>", "<9>"] + [
+    "ab ", "cde", "f ", "1", "long words here and ", "<s-up>", "<s-down>", "<s-left>", "<s-right>", "<c-left>", "<c-right>", "<c-up>", "<c-down>",
+    "<c-c>", "<c-v>", "<c-v>", "<c-x>", "<c-z>", "<c-z>", "<c-a>", "<c-g>", "<stop><right><down>", "<stop><right><right><enter>"]
 SPELL = "/Applications/Spelling B"
 PROGRAMS = {
     "turtle": ("<enter>fast<enter>", ARROWS + [
@@ -31,6 +34,11 @@ PROGRAMS = {
     "typing-rain": ("<up><enter>", ["f", "j", "d", "k", "s", "l", "a", "<9>", "<16>", "<16>", "<25>", "<enter>"], []),
     "typing-bds": ("<enter>", list("asdfghjkl;qwertyuiopzxcvbnm,.AK ") + ["<16>", "<enter>", "<bs>"],
                    ["/System/names.txt=tests/child/names.txt", "/System/1-typing.txt=tests/child/1-typing.txt"]),
+    "editor": ("<enter>", EDIT + ["<c-b>", "<c-i>", "<c-u>", "<c-t>"], []),
+    "editor-basic": ("<down><down><enter>", EDIT + ["print ", "for ", '"', "' ", "<c-k>", "<c-r>"], []),
+    "editor-pascal": ("<down><down><down><enter>", EDIT + ["begin", "end;", "{ ", "} ", "(*", "*)", "'"], []),
+    "editor-open": ("", ARROWS + ["<c-o>", "<c-o>", "<c-s>", "a", "<c-z>", "<c-n>"],
+                    ["/System/names.txt=tests/child/names.txt", "/Documents/whales.rtf=tests/child/whales.rtf", "/Projects/hello.bas=tests/child/hello.bas"]),
     "memory": ("", ARROWS + ["<enter>", "<space>", "<9>", "<16>", "<16>"], []),
     "memory-letters": ("<down><right><right><down><right><down><right><down><right><down><down><enter>", ARROWS + ["<space>", "<9>", "<16>", "<16>"], []),
     "memory-sums": ("<up><up><right><right><up><right><right><up><up><left><down><down><down><down><down><enter>", ARROWS + ["<space>", "<9>", "<16>"],

@@ -1,13 +1,23 @@
 /* What Forge and its programs share of the machine: keys, and the way back.  Included after f256lib.h and keys.h. */
 /* Start the K2 afresh, by the kernel's own way in: a cartridge first, then SuperBASIC.  Not f256Reset(): on
  * a K2 its reset does nothing, and it then puts memory where the kernel is and jumps to what lies there. */
+#ifdef PROG_KEYS
+static u8 key_came_up(void);                    /* programs/kit/kit_k2.c: it has the keys in its own queue */
+#else
+static u8 key_came_up(void)
+{
+	return 0;
+}
+#endif
+
 static void restart(void)
 {
-	u8 from = kernelGetTimerAbsolute(TIMER_FRAMES);
+	u8 from = kernelGetTimerAbsolute(TIMER_FRAMES), up = key_came_up();
 
-	do                                        /* the key must be up, or what starts next gets it too */
-		kernelNextEvent();
-	while (kernelEventData.type != kernelEvent(key.RELEASED) && (u8)(kernelGetTimerAbsolute(TIMER_FRAMES) - from) < 60);
+	while (!up && (u8)(kernelGetTimerAbsolute(TIMER_FRAMES) - from) < 60) {
+		kernelNextEvent();                      /* the key must be up, or what starts next gets it too */
+		up = kernelEventData.type == (byte)kernelEvent(key.RELEASED);
+	}
 	__asm volatile { sei }
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
 	POKE(VKY_MSTR_CTRL_1, 0);

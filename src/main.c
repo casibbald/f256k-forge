@@ -46,7 +46,7 @@
 static u16 mouse_x = 320, mouse_y = 240;
 static u8  mouse_down;
 
-static void run_program(const char *path);
+static void run_program(const char *path, const char *file);
 static void run_named(const char *name);
 static void screen_start(void);
 static void screen_end(void);
@@ -73,7 +73,7 @@ static void act(u8 action)
 	switch (action) {
 	case DO_RUN:
 		screen_end();
-		run_program(desk_run_path());
+		run_program(desk_run_path(), desk_told_path());
 		screen_start();
 		desk_trouble("That did not start", "The K2's program loader is missing.");
 		break;

@@ -13,7 +13,7 @@ Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRA
 ## Version 1
 
 - Two finished stories in English and Bulgarian
-- A child's own story is a text file, written in Writer
+- A child's own story is a text file, written in the [Editor](13-editor.md)
 - Things one carries, which open other choices
 - A map of the pages already seen
 - Mistakes in a story file explained, with the line
