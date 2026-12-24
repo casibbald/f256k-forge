@@ -20,11 +20,11 @@ void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour);
 void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour);
 u8   plat_colour_at(u8 x, u8 y);
 
-/* Icon number "slot" (0-39) with its top left at a character cell.  kind = ICON_...; on = what it
+/* Icon number "slot" (0-47) with its top left at a character cell.  kind = ICON_...; on = what it
  * stands on: ON_GROUND or ON_WHITE.  Opaque characters cover icons. */
 #define ON_GROUND       0
 #define ON_WHITE        1
-#define ICON_SLOTS      40
+#define ICON_SLOTS      48
 void plat_icon(u8 slot, u8 kind, u8 x, u8 y, u8 on);
 void plat_icon_off(u8 slot);
 

@@ -105,6 +105,7 @@ oscar64, built from the `f256k-support` branch. It has quirks:
   `make test-k2` finds such things.
 - It has crashed on a tiny function that filled a small array and passed it on, and made wrong code for long `||` chains.
   When it crashes, `python3 tools/blame.py programs/turtle` empties functions until it stops, and names those.
+- It has left out what does not change in the first of two loops that call the same function. One loop for both helped.
 - It has never finished with a function, saying "locked in infinite loop". The Makefile stops it after two minutes; a loop
   put into a function of its own helped.
 - Use its default optimisation; other programs found `-O2` and `-Os` making wrong code.

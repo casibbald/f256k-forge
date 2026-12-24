@@ -25,6 +25,12 @@ PROGRAMS = {
               + ["<+up><+right><25><-up><-right>", "<+down><+left><25><-down><-left>"]
               + ["<space>"] * 8 + ["u", "<bs>", "<tab><right><enter>", "<tab><down><enter>", "<tab><left><left><enter>", "<tab><up><enter>",
                  "...", ",", "1", "4", "6", "8", "9", "m<right><down><left><enter>", "a"], []),
+    "four": ("<enter>", ARROWS + ["<enter>", "<9>", "<16>", "<16>", "<16>", "1", "2", "3", "5", "6", "7", "t"], []),
+    "four-two": ("<up><up><up><up><up><right><up><up><enter>", ARROWS + ["<enter>", "<9>", "<12>", "<12>", "1", "2", "3", "5", "6", "7", "t", "h"], []),
+    "memory": ("", ARROWS + ["<enter>", "<space>", "<9>", "<16>", "<16>"], []),
+    "memory-letters": ("<down><right><right><down><right><down><right><down><right><down><down><enter>", ARROWS + ["<space>", "<9>", "<16>", "<16>"], []),
+    "memory-sums": ("<up><up><right><right><up><right><right><up><up><left><down><down><down><down><down><enter>", ARROWS + ["<space>", "<9>", "<16>"],
+                    ["/System/names.txt=tests/child/names.txt", "/System/1-memory.txt=tests/child/1-memory.txt"]),
     "spelling": ("", ARROWS + list("aeiourstlnbd") + ["<50>"],
                  [f"{SPELL}/{x}/words.txt=programs/spelling-b/languages/{x}/words.txt" for x in ("Bulgarian", "English")]),
 }

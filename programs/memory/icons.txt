@@ -1,0 +1,16 @@
+# Memory's pictures: Forge's faces and Paint's stamps.
+borrow face_cat
+borrow face_owl
+borrow face_fish
+borrow face_rocket
+borrow face_star
+borrow face_robot
+borrow face_bee
+borrow face_frog
+borrow heart from paint
+borrow sun from paint
+borrow tree from paint
+borrow house from paint
+borrow boat from paint
+borrow car from paint
+borrow butterfly from paint

@@ -1,0 +1,38 @@
+# What Four in a Row says.  English | Bulgarian.  tools/make_says.py makes gen_says.h from it.
+# A native speaker has still to read the Bulgarian.
+NAME        | English                  | Български
+TITLE       | Four in a Row            | Четири в редица
+LANGUAGE    | Language                 | Език
+PLAYERS     | Players                  | Играчи
+ONE         | One, against the K2      | Един, срещу K2
+TWO         | Two                      | Двама
+LEVEL       | Level                    | Ниво
+YOU         | You are                  | Ти си с
+YOU_RED     | Red, and start           | Червените и започваш
+YOU_YELLOW  | Yellow                   | Жълтите
+SOUND       | Sound                    | Звук
+ON          | On                       | Да
+OFF         | Off                      | Не
+GO_ON       | Old game                 | Старата игра
+NEW         | New game                 | Нова игра
+YOUR_TURN   | It is your turn          | Ти си на ход
+RED_TURN    | Red plays                | Червените са на ход
+YELLOW_TURN | Yellow plays             | Жълтите са на ход
+THINKS      | The K2 thinks            | K2 мисли
+YOU_WIN     | You win!                 | Ти печелиш!
+K2_WINS     | The K2 wins              | K2 печели
+RED_WINS    | Red wins!                | Червените печелят!
+YELLOW_WINS | Yellow wins!             | Жълтите печелят!
+DRAW        | Nobody wins: a draw      | Равна игра
+FULL        | This one is full         | Тази е пълна
+TRY         | Try this                 | Опитай това
+WON         | Won at this level:       | Победи на това ниво:
+BACK        | Take a move back         | Върни хода
+HINT        | A hint                   | Подсказка
+OR          | Go there                 | Отиди там
+ARROWS      | Arrows                   | Стрелки
+MOVE        | Move                     | Движи
+DROP        | Let it fall              | Пусни
+CHOOSE      | Choose                   | Избери
+NEXT        | Go on                    | Напред
+LEAVE       | Leave                    | Изход

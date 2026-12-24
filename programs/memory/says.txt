@@ -1,0 +1,41 @@
+# What Memory says.  English | Bulgarian.  tools/make_says.py makes gen_says.h from it.
+# A native speaker has still to read the Bulgarian.
+NAME        | English                  | Български
+TITLE       | Memory                   | Памет
+LANGUAGE    | Language                 | Език
+PLAYERS     | Players                  | Играчи
+ONE         | One                      | Един
+TWO         | Two                      | Двама
+K2          | One, against the K2      | Един, срещу K2
+LEVEL       | The K2 remembers         | K2 помни
+LITTLE      | A little                 | Малко
+MUCH        | Much                     | Много
+MOST        | Almost everything        | Почти всичко
+CARDS       | Cards                    | Карти
+SHOWS       | On the cards             | На картите
+PICTURES    | Pictures                 | Картинки
+LETTERS     | Letters: A and a         | Букви: А и а
+SUMS        | Sums: 2+3 and 5          | Сметки: 2+3 и 5
+SOUND       | Sound                    | Звук
+ON          | On                       | Да
+OFF         | Off                      | Не
+START       | Start                    | Започни
+TRIES       | Tries                    | Опити
+BEST        | Best                     | Най-добре
+PLAYER_1    | Player 1                 | Играч 1
+PLAYER_2    | Player 2                 | Играч 2
+YOU         | You                      | Ти
+THE_K2      | The K2                   | K2
+DONE        | Well done!               | Браво!
+NEW_BEST    | Your best so far!        | Най-добрият ти резултат!
+YOU_WIN     | You win!                 | Ти печелиш!
+K2_WINS     | The K2 wins              | K2 печели
+WINS_1      | Player 1 wins!           | Играч 1 печели!
+WINS_2      | Player 2 wins!           | Играч 2 печели!
+DRAW        | The same!                | Наравно!
+ARROWS      | Arrows                   | Стрелки
+MOVE        | Move                     | Движи
+CHOOSE      | Choose                   | Избери
+TURN        | Turn the card            | Обърни картата
+AGAIN       | Again                    | Отново
+LEAVE       | Leave                    | Изход

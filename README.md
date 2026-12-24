@@ -24,8 +24,8 @@ Press RUN STOP for the menu, the arrows to move and RETURN to open. The bottom l
 the keys. All of them are in [the design](docs/DESIGN.md).
 
 `make` also builds programs for children, in English and Bulgarian: **Paint**, **Spelling B**, **Sums**,
-**Drafts**, **Chess**, and **Turtle**, which draws what it is told. Copy their folders from
-`build/card/Applications` to `Applications` on the card.
+**Memory**, **Four in a Row**, **Drafts**, **Chess**, and **Turtle**, which draws what it is told. Copy
+their folders from `build/card/Applications` to `Applications` on the card.
 
 Programs go in a folder of their own in `Applications` on the card, such as `Applications/Snake/snake.pgz`.
 

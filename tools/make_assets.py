@@ -2,7 +2,8 @@
 """Turn assets/font.txt and assets/icons.txt into src/gen_assets.h.  Only the standard library.
 
 usage: make_assets.py [output.h assets/icons.txt icons.txt]     a program's own file: its own icons, after those of
-                                                                 Forge's that it asks for with "borrow <name>"
+                                                                 Forge's that it asks for with "borrow <name>", or
+                                                                 of another program: "borrow <name> from <its folder>"
 """
 import sys
 from pathlib import Path
@@ -44,7 +45,7 @@ def read_icons(path, colours, borrowed):
         if word[0] == "colour":                 # colour <letter> <index>
             colours[word[1]] = int(word[2])
         elif word[0] == "borrow":
-            borrowed.append(word[1])
+            borrowed.append((word[1], word[3] if len(word) > 3 else None))
         elif word[0] == "icon":
             icons.append((word[1], []))
         elif len(line) == SIZE and all(c in colours for c in line):
@@ -68,8 +69,13 @@ def main():
     for path in map(Path, sys.argv[2:] or [ROOT / "assets/icons.txt"]):
         icons.append(read_icons(path, colours, borrowed))
     if len(icons) == 2:
-        forge = dict(icons[0])
-        icons[0] = [(name, forge[name]) for name in borrowed]
+        shelf = {None: dict(icons[0])}
+        for _, folder in borrowed:
+            if folder not in shelf:
+                theirs = read_icons(ROOT / "programs" / folder / "icons.txt", dict(colours), [])
+                # what is see-through there is what the icon stands on here
+                shelf[folder] = {name: [[dot or 1 for dot in row] for row in rows] for name, rows in theirs}
+        icons[0] = [(name, shelf[folder][name]) for name, folder in borrowed]
     icons = sum(icons, [])
     out = ["/* Made by tools/make_assets.py from assets/: do not edit. */",
            "#ifndef GEN_ASSETS_H", "#define GEN_ASSETS_H", "", f"#define ICON_EDGE {EDGE}", f"#define ICON_SIZE {SIZE + 2 * EDGE}"]
