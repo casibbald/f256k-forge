@@ -225,7 +225,7 @@ Each milestone is usable on its own, and the riskiest questions come first.
 6. **Edit, compile and run.** One key from the editor, with errors shown at the right line.
 7. **Compiler, second and third stages.** After version 1: a wider set of original Turbo Pascal 3 programs.
 
-**State on 24 December 2026:** a real K2 now starts from the cartridge straight into the desktop, which reads the card, builds the menus from it, and starts Piano Coach and SuperBASIC. Still to do in milestones 1 and 2: swapping modules, returning to the same folder, one folder without a name that shows after a cartridge start, and trying a mouse by hand.
+**State on 24 December 2026:** a real K2 now starts from the cartridge straight into the desktop, which reads the card, builds the menus from it, and starts Piano Coach and SuperBASIC. Still to do in milestones 1 and 2: swapping modules, returning to the same folder, and trying a mouse by hand.
 
 Compiler work on the Mac can start at any time, because it does not depend on the desktop.
 

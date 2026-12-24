@@ -7,7 +7,7 @@ In order. Each step can be used on its own.
 - [x] Start a `.pgz` and SuperBASIC from Forge, on a real K2
 - [x] Load Forge over the USB cable, with keys pressed by itself for tests
 - [x] Start from the flash cartridge at power-on, on a real K2
-- [ ] A folder without a name shows after a cartridge start, but not when loaded over the cable: find out why
+- [x] The folder without a name: a real, empty entry on the card whose name is character 1, shown as ?. What made it is not known
 - [ ] Swap a module in and out from the cartridge
 - [ ] Come back to the same folder after a program (needs the settings file)
 - [ ] Try a folder name with a space in it, such as `Piano Coach`, with the K2's loader
