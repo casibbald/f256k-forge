@@ -267,6 +267,18 @@ int host_row(const char *words)
 	return -1;
 }
 
+void host_dump(FILE *to)
+{
+	int i;
+
+	fwrite(host_char, 1, sizeof host_char, to);
+	fwrite(host_colour, 1, sizeof host_colour, to);
+	for (i = 0; i < ICON_SLOTS; i++)
+		if (icons[i].on)
+			fprintf(to, "%d %d %d %d\n", i, icons[i].kind, icons[i].x, icons[i].y);
+	fprintf(to, "\n--\n");
+}
+
 int host_picture(const char *file)
 {
 	FILE *f = fopen(file, "wb");

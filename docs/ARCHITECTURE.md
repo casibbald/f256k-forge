@@ -94,6 +94,8 @@ oscar64, built from the `f256k-support` branch. It has quirks:
 
 - It crashes on a variable named like its struct (`struct menu menu`).
 - `sizeof` needs brackets, and `x ? pointer : 0` needs `NULL`.
+- It has left out part of a function: three calls in a row that differed in one small sum (`y - 1`, `y`, `y + 1`).
+  `make test-k2` finds such things.
 - It has crashed on a tiny function that filled a small array and passed it on, and made wrong code for long `||` chains.
   When it crashes, empty one function at a time until it stops.
 - Use its default optimisation; other programs found `-O2` and `-Os` making wrong code.
@@ -101,6 +103,10 @@ oscar64, built from the `f256k-support` branch. It has quirks:
 `scripts/deps.sh` fetches it, the hardware library and the uploader at fixed versions.
 
 ## Testing
+
+`make test` tries everything on this computer. `make test-k2` takes the programs exactly as they go on the card, runs
+them on a simulated 6502 with the K2's screen, sprites and kernel calls (`tests/k2_sim.py`), presses the same keys
+in both, and compares every screen, and the saved files at the end. It finds code that the compiler made wrong.
 
 - `make test` runs every key, menu and click against the pretend machine, then 200,000 random ones, and
   checks that nothing is drawn off the screen. Memory errors stop the tests.

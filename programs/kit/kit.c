@@ -1,0 +1,230 @@
+#include "kit.h"
+#include "gen_assets.h"
+
+u8 quiet;
+struct kids family;
+static u16 dice;
+
+void tune(u8 which)
+{
+	if (!quiet)
+		kit_tune(which);
+}
+
+/* ---- small things ---- */
+void chance_from(u16 seed)
+{
+	dice = seed ? seed : 1;
+}
+
+u16 roll(void)
+{
+	dice ^= (u16)(dice << 7);
+	dice ^= dice >> 9;
+	dice ^= (u16)(dice << 8);
+	return dice;
+}
+
+u8 same(const char *a, const char *b)
+{
+	while (*a && *a == *b) {
+		a++;
+		b++;
+	}
+	return *a == *b;
+}
+
+static char digit_text[6];
+
+const char *digits(u16 n)
+{
+	u8 at = 5;
+
+	digit_text[5] = 0;
+	do {
+		digit_text[--at] = (char)('0' + n % 10);
+		n /= 10;
+	} while (n);
+	return digit_text + at;
+}
+
+u8 leaves(u8 key)
+{
+	return key == KEY_BREAK || key == KEY_ESC;
+}
+
+/* ---- drawing ---- */
+void clear_rows(u8 from, u8 to)
+{
+	for (; from < to; from++)
+		plat_fill(0, from, ' ', COLS, INK(C_INK, C_CLEAR));
+}
+
+u8 centred(u8 length)
+{
+	return (u8)((COLS - length) / 2);
+}
+
+void centre(u8 y, const char *text, u8 colour)
+{
+	ui_text(centred(text_length(text)), y, text, colour);
+}
+
+/* A letter four times as wide and high as the others, from quarters of a cell. */
+void large(u8 x, u8 y, u8 letter, u8 colour)
+{
+	const unsigned char *from = gen_font + (u16)letter * 8;
+	u8 up, down, i, k;
+
+	for (k = 0; k < LETTER_CELLS; k++) {
+		up = *from++;
+		down = *from++;
+		for (i = 0; i < LETTER_CELLS; i++) {
+			plat_fill((u8)(x + i), (u8)(y + k), (u8)(G_QUARTERS + (up >> 6 << 2 | down >> 6)), 1, colour);
+			up = (u8)(up << 2);
+			down = (u8)(down << 2);
+		}
+	}
+}
+
+void large_words(u8 y, const char *text, u8 colour)
+{
+	u8 n = text_length(text), x;
+
+	if (n > COLS / LETTER_PITCH) {
+		centre(y, text, colour);
+		return;
+	}
+	for (x = centred((u8)(n * LETTER_PITCH - 1)); *text; x += LETTER_PITCH)
+		large(x, y, (u8)*text++, colour);
+}
+
+u8 number(u8 x, u8 y, u16 n, u8 colour)
+{
+	const char *text = digits(n);
+
+	ui_text(x, y, text, colour);
+	return (u8)(x + text_length(text));
+}
+
+u8 hint(u8 x, const char *key, const char *words)
+{
+	u8 n = text_length(key);
+
+	plat_fill(x, HINT_ROW, G_FULL, (u8)(n + 2), INK(C_WHITE, C_WHITE));
+	ui_text((u8)(x + 1), HINT_ROW, key, INK(C_INK, C_WHITE));
+	x = (u8)(x + n + 3);
+	ui_text(x, HINT_ROW, words, INK(C_INK, C_CLEAR));
+	return (u8)(x + text_length(words) + 3);
+}
+
+void icons_off(void)
+{
+	u8 i;
+
+	for (i = 0; i < ICON_SLOTS; i++)
+		plat_icon_off(i);
+}
+
+void title_bar(const char *title)
+{
+	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
+	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
+	plat_fill(0, 2, G_LINE_BOTTOM, COLS, INK(C_INK, C_WHITE));
+	ui_text(1, 1, title, INK(C_BLUE, C_WHITE));
+	if (family.now != KID_NONE)
+		ui_text((u8)(text_length(title) + 4), 1, family.kid[family.now].name, INK(C_INK, C_WHITE));
+}
+
+/* ---- the menu ---- */
+void menu_box(u8 rows)
+{
+	ui_box(6, MENU_Y, 68, (u8)(rows * 4 + 2), C_WHITE);
+	ui_shadow(6, MENU_Y, 68, (u8)(rows * 4 + 2));
+}
+
+void menu_row(u8 i, u8 on, const char *label, const char *value)
+{
+	u8 y = (u8)(MENU_Y + 3 + i * 4), colour = on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE), k;
+
+	if (on)
+		ui_bar(7, y, 66, C_BLUE, C_WHITE);
+	else                                            /* (one line for each row: oscar64 lost the second) */
+		for (k = 0; k < 3; k++)
+			plat_fill(7, (u8)(y + k - 1), ' ', 66, INK(C_INK, C_WHITE));
+	ui_text(9, y, label, colour);
+	if (value == NULL)
+		return;
+	ui_text(28, y, value, colour);
+	if (on) {
+		plat_fill(26, y, '<', 1, colour);
+		plat_fill(71, y, '>', 1, colour);
+	}
+}
+
+u8 menu_move(u8 row, u8 rows, u8 key)
+{
+	if (key == KEY_UP)
+		return row ? (u8)(row - 1) : (u8)(rows - 1);
+	if (key == KEY_DOWN)
+		return row + 1 == rows ? 0 : (u8)(row + 1);
+	return row;
+}
+
+/* ---- the child's file ---- */
+static char note_text[READ_ROOM];
+static u8   note_at, note_end;
+
+void note_begin(void)
+{
+	note_at = 0;
+}
+
+void note_letter(char c)
+{
+	if (note_at < READ_ROOM - 1)
+		note_text[note_at++] = c;
+}
+
+void note(const char *words)
+{
+	while (*words)
+		note_letter(*words++);
+}
+
+void note_save(const char *program)
+{
+	char path[PATH_MAX_LEN];
+
+	if (family.now == KID_NONE)
+		return;
+	names_file(path, family.kid[family.now].number, program);
+	plat_save(path, note_text, note_at);
+}
+
+u8 note_load(const char *program)
+{
+	char path[PATH_MAX_LEN];
+
+	note_at = note_end = 0;
+	names_load(&family);
+	if (family.now == KID_NONE)
+		return 0;
+	names_file(path, family.kid[family.now].number, program);
+	note_end = plat_load(path, note_text, READ_ROOM - 1);
+	if (note_end >= READ_ROOM)
+		note_end = 0;
+	return note_end > 0;
+}
+
+const char *note_line(void)
+{
+	u8 from = note_at;
+
+	if (note_at >= note_end)
+		return NULL;
+	while (note_at < note_end && (u8)note_text[note_at] >= ' ')
+		note_at++;
+	note_text[note_at++] = 0;
+	return note_text + from;
+}

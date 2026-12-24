@@ -1,11 +1,6 @@
 #include "spell.h"
 #include "gen_assets.h"
-#include "keys.h"
-#include "names.h"
-#include "ui.h"
 #include "words.h"
-
-#include <stddef.h>
 
 /* ---- where things are ---- */
 #define LANE_Y          5               /* the bee and its flower */
@@ -22,9 +17,6 @@
 #define TILE_PITCH_X    7
 #define TILE_PITCH_Y    6
 #define SAYS_Y          51
-#define HINT_ROW        58
-#define LETTER_CELLS    4
-#define LETTER_PITCH    5
 
 #define SLOT_BEE        0
 #define SLOT_FLOWER     1
@@ -44,8 +36,7 @@ struct progress
 
 static struct progress kept[LANGUAGES_MAX];
 static u8   languages, language;                /* how many there are; which is being played */
-static u8   in_order, quiet;                    /* Spell, not Guess; no sound */
-static struct kids family;
+static u8   in_order;                           /* Spell, not Guess */
 static char home[PATH_MAX_LEN];
 
 /* ---- the game ---- */
@@ -74,79 +65,41 @@ static u8   word_length, open_letters, wrongs, choice, letters;
 static u8   shown[WORD_LONGEST];                /* which of its letters stand there */
 static u8   used[LETTERS_MAX];                  /* 1 right, 2 wrong */
 static u8   bee_x, bee_to, beat;
-static u16  look_left, dice;
+static u16  look_left;
 static u8   went_up, won;
-
-static u16 roll(void)
-{
-	dice ^= (u16)(dice << 7);
-	dice ^= dice >> 9;
-	dice ^= (u16)(dice << 8);
-	return dice;
-}
-
-static void tune(u8 which)
-{
-	if (!quiet)
-		spell_tune(which);
-}
 
 /* ---- keeping what a child has done: a text file, as names.txt is ---- */
 static const char hex_digits[] = "0123456789abcdef";
-static char kept_text[READ_ROOM];
-static u8   kept_at;
-
-static void write_words(const char *words)
-{
-	while (*words && kept_at < READ_ROOM - 1)
-		kept_text[kept_at++] = *words++;
-}
-
 static void write_hash(u16 h)
 {
 	u8 i;
 
-	write_words(" ");
-	for (i = 0; i < 4 && kept_at < READ_ROOM - 1; i++) {
-		kept_text[kept_at++] = hex_digits[h >> 12];
+	note_letter(' ');
+	for (i = 0; i < 4; i++) {
+		note_letter(hex_digits[h >> 12]);
 		h = (u16)(h << 4);
 	}
 }
 
-static u8 same(const char *a, const char *b)
-{
-	while (*a && *a == *b) {
-		a++;
-		b++;
-	}
-	return *a == *b;
-}
-
 static void save_progress(void)
 {
-	char path[PATH_MAX_LEN], one[2];
-	u8   i, k;
+	u8 i, k;
 
-	if (family.now == KID_NONE)
-		return;
-	one[1] = 0;
-	kept_at = 0;
-	write_words("Spelling B 1\nlast ");
-	write_words(kept[language].folder);
-	write_words(in_order ? "\nspell" : "\nguess");
-	write_words(quiet ? "\nquiet" : "");
+	note_begin();
+	note("Spelling B 1\nlast ");
+	note(kept[language].folder);
+	note(in_order ? "\nspell" : "\nguess");
+	note(quiet ? "\nquiet" : "");
 	for (i = 0; i < languages; i++) {
-		write_words("\n= ");
-		write_words(kept[i].folder);
-		one[0] = (char)('0' + kept[i].level);
-		write_words(" ");
-		write_words(one);
+		note("\n= ");
+		note(kept[i].folder);
+		note_letter(' ');
+		note(digits(kept[i].level));
 		for (k = 0; k < kept[i].count; k++)
 			write_hash(kept[i].again[k]);
 	}
-	write_words("\n");
-	names_file(path, family.kid[family.now].number, "spelling");
-	plat_save(path, kept_text, kept_at);
+	note("\n");
+	note_save("spelling");
 }
 
 static u8 hex(char c)
@@ -202,23 +155,16 @@ static void read_kept(const char *text)
 
 static void load_progress(void)
 {
-	char path[PATH_MAX_LEN];
-	u8   length, i, from = 0;
+	const char *line;
 
-	names_load(&family);
-	if (family.now == KID_NONE)
+	if (!note_load("spelling"))
 		return;
-	names_file(path, family.kid[family.now].number, "spelling");
-	length = plat_load(path, kept_text, READ_ROOM - 1);
-	if (length >= READ_ROOM)
-		return;
-	kept_text[length] = 0;
-	for (i = 0; i <= length; i++)
-		if ((u8)kept_text[i] < ' ') {
-			kept_text[i] = 0;
-			read_kept(kept_text + from);
-			from = (u8)(i + 1);
-		}
+	for (;;) {
+		line = note_line();
+		if (line == NULL)
+			return;
+		read_kept(line);
+	}
 }
 
 static void again_add(u16 h)
@@ -249,62 +195,6 @@ static void again_drop(u16 h)
 }
 
 /* ---- drawing ---- */
-static void clear_rows(u8 from, u8 to)
-{
-	for (; from < to; from++)
-		plat_fill(0, from, ' ', COLS, INK(C_INK, C_CLEAR));
-}
-
-static u8 centred(u8 length)
-{
-	return (u8)((COLS - length) / 2);
-}
-
-static void centre(u8 y, const char *text, u8 colour)
-{
-	ui_text(centred(text_length(text)), y, text, colour);
-}
-
-/* A letter four times as wide and high as the others, from quarters of a cell. */
-static void large(u8 x, u8 y, u8 letter, u8 colour)
-{
-	const unsigned char *from = gen_font + (u16)letter * 8;
-	u8 up, down, i, k;
-
-	for (k = 0; k < LETTER_CELLS; k++) {
-		up = *from++;
-		down = *from++;
-		for (i = 0; i < LETTER_CELLS; i++) {
-			plat_fill((u8)(x + i), (u8)(y + k), (u8)(G_QUARTERS + (up >> 6 << 2 | down >> 6)), 1, colour);
-			up = (u8)(up << 2);
-			down = (u8)(down << 2);
-		}
-	}
-}
-
-static void large_words(u8 y, const char *text, u8 colour)
-{
-	u8 n = text_length(text), x;
-
-	if (n > COLS / LETTER_PITCH) {
-		centre(y, text, colour);
-		return;
-	}
-	for (x = centred((u8)(n * LETTER_PITCH - 1)); *text; x += LETTER_PITCH)
-		large(x, y, (u8)*text++, colour);
-}
-
-static u8 hint(u8 x, const char *key, const char *words)
-{
-	u8 n = text_length(key);
-
-	plat_fill(x, HINT_ROW, G_FULL, (u8)(n + 2), INK(C_WHITE, C_WHITE));
-	ui_text((u8)(x + 1), HINT_ROW, key, INK(C_INK, C_WHITE));
-	x = (u8)(x + n + 3);
-	ui_text(x, HINT_ROW, words, INK(C_INK, C_CLEAR));
-	return (u8)(x + text_length(words) + 3);
-}
-
 static void draw_hints(void)
 {
 	u8 x = 2;
@@ -319,25 +209,11 @@ static void draw_hints(void)
 	hint(x, "RUN STOP", words_say(SAY_LEAVE));
 }
 
-/* (One letter at a time: putting them in an array first crashed oscar64.) */
-static u8 number(u8 x, u8 y, u8 n, u8 colour)
-{
-	if (n > 9)
-		plat_fill(x++, y, (u8)('0' + n / 10), 1, colour);
-	plat_fill(x++, y, (u8)('0' + n % 10), 1, colour);
-	return x;
-}
-
 static void draw_bar(void)
 {
 	u8 x;
 
-	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 2, G_LINE_BOTTOM, COLS, INK(C_INK, C_WHITE));
-	ui_text(1, 1, "Spelling B", INK(C_BLUE, C_WHITE));
-	if (family.now != KID_NONE)
-		ui_text(14, 1, family.kid[family.now].name, INK(C_INK, C_WHITE));
+	title_bar("Spelling B");
 	if (state == AT_HOME || state == AT_TROUBLE)
 		return;
 	ui_text(34, 1, words_say(SAY_LEVEL), INK(C_INK, C_WHITE));
@@ -353,38 +229,17 @@ static void draw_bar(void)
 static void draw_home_row(u8 i)
 {
 	static const u8 label[ROWS_HOME] = { SAY_LANGUAGE, SAY_PLAY, SAY_LEVEL, SAY_SOUND, SAY_START };
-	u8 y = (u8)(19 + i * 4), on = i == row, colour = on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE), x = 28;
+	const char *value = NULL;
 
-	if (on)
-		ui_bar(7, y, 66, C_BLUE, C_WHITE);
-	else {
-		plat_fill(7, (u8)(y - 1), ' ', 66, INK(C_INK, C_WHITE));
-		plat_fill(7, y, ' ', 66, INK(C_INK, C_WHITE));
-		plat_fill(7, (u8)(y + 1), ' ', 66, INK(C_INK, C_WHITE));
-	}
-	ui_text(9, y, words_say(label[i]), colour);
-	if (i == ROW_START)
-		return;
-	if (on)
-		plat_fill(26, y, '<', 1, colour);
 	if (i == ROW_LANGUAGE)
-		ui_text(x, y, words_say(SAY_NAME), colour);
+		value = words_say(SAY_NAME);
 	else if (i == ROW_PLAY)
-		ui_text(x, y, words_say(in_order ? SAY_SPELL : SAY_GUESS), colour);
+		value = words_say(in_order ? SAY_SPELL : SAY_GUESS);
 	else if (i == ROW_LEVEL)
-		number(x, y, kept[language].level, colour);
-	else
-		ui_text(x, y, words_say(quiet ? SAY_OFF : SAY_ON), colour);
-	if (on)
-		plat_fill(71, y, '>', 1, colour);
-}
-
-static void icons_off(void)
-{
-	u8 i;
-
-	for (i = 0; i < SLOT_SCORE + ROUND; i++)
-		plat_icon_off(i);
+		value = digits(kept[language].level);
+	else if (i == ROW_SOUND)
+		value = words_say(quiet ? SAY_OFF : SAY_ON);
+	menu_row(i, i == row, words_say(label[i]), value);
 }
 
 static void draw_home(void)
@@ -396,8 +251,7 @@ static void draw_home(void)
 	draw_bar();
 	plat_icon(SLOT_BEE, ICON_FACE_BEE, 32, 7, ON_GROUND);
 	plat_icon(SLOT_FLOWER, ICON_FLOWER, 42, 7, ON_GROUND);
-	ui_box(6, 16, 68, 22, C_WHITE);
-	ui_shadow(6, 16, 68, 22);
+	menu_box(ROWS_HOME);
 	for (i = 0; i < ROWS_HOME; i++)
 		if (i != row)
 			draw_home_row(i);
@@ -757,11 +611,7 @@ static void home_key(u8 key)
 {
 	u8 was = row;
 
-	if (key == KEY_UP)
-		row = row ? (u8)(row - 1) : ROWS_HOME - 1;
-	else if (key == KEY_DOWN)
-		row = row + 1 == ROWS_HOME ? 0 : (u8)(row + 1);
-	else if (key == KEY_LEFT || key == KEY_RIGHT)
+	if (key == KEY_LEFT || key == KEY_RIGHT)
 		change(key);
 	else if (key == KEY_ENTER && row != ROW_START)
 		change(KEY_RIGHT);
@@ -771,7 +621,8 @@ static void home_key(u8 key)
 			start_round();
 		} else
 			trouble();
-	}
+	} else
+		row = menu_move(row, ROWS_HOME, key);
 	if (row != was) {
 		draw_home_row(was);
 		draw_home_row(row);                     /* last: its bar reaches over its neighbours */
@@ -779,20 +630,15 @@ static void home_key(u8 key)
 }
 
 /* ---- what the machine calls ---- */
-static u8 leaves(u8 key)
-{
-	return key == KEY_BREAK || key == KEY_ESC;
-}
-
-u8 spell_key(u8 key)
+u8 prog_key(u8 key)
 {
 	u8 i;
 
 	if (leaves(key)) {
 		if (state == AT_HOME || state == AT_TROUBLE)
-			return SPELL_LEAVE;
+			return KIT_LEAVE;
 		go_home();
-		return SPELL_STAY;
+		return KIT_STAY;
 	}
 	switch (state) {
 	case AT_HOME:
@@ -827,10 +673,10 @@ u8 spell_key(u8 key)
 			go_home();
 		break;
 	}
-	return SPELL_STAY;
+	return KIT_STAY;
 }
 
-void spell_tick(void)
+void prog_tick(void)
 {
 	beat++;
 	if (state == AT_LOOK && !--look_left) {
@@ -881,14 +727,14 @@ static void find_languages(void)
 	language = 0;
 }
 
-void spell_start(const char *from, u16 seed)
+void prog_start(const char *from, u16 seed)
 {
 	u8 i;
 
 	for (i = 0; from[i] && i < PATH_MAX_LEN - LANGUAGE_NAME - 12; i++)
 		home[i] = from[i];
 	home[i] = 0;
-	dice = seed ? seed : 1;
+	chance_from(seed);
 	in_order = quiet = beat = 0;
 	family.now = KID_NONE;
 	state = AT_HOME;

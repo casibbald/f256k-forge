@@ -1,0 +1,38 @@
+# What Sums says.  English | Bulgarian.  tools/make_says.py makes gen_says.h from it.
+# A native speaker has still to read the Bulgarian.
+NAME        | English                     | Български
+TITLE       | Sums                        | Сметки
+LANGUAGE    | Language                    | Език
+WHAT        | Sums with                   | Сметки с
+PLUS        | Plus                        | Събиране
+MINUS       | Minus                       | Изваждане
+TIMES       | Times                       | Умножение
+DIVIDE      | Divide                      | Деление
+MIX         | A bit of everything         | От всичко по малко
+LEVEL       | Level                       | Ниво
+TABLE       | One table                   | Една таблица
+ANY         | No, by the level            | Не, според нивото
+CLOCK       | Clock                       | Часовник
+SOUND       | Sound                       | Звук
+ON          | On                          | Да
+OFF         | Off                         | Не
+TABLES      | My tables                   | Моите таблици
+START       | Start                       | Започни
+SUM         | Sum                         | Сметка
+RIGHT       | Well done!                  | Браво!
+LOOK        | Not quite. Look:            | Почти! Виж как става:
+SCORE       | Right the first time:       | Верни от първия път:
+TIME        | Seconds for a sum:          | Секунди за една сметка:
+UP          | You go up a level!          | Минаваш на следващото ниво!
+PRACTISE    | To practise:                | За упражнение:
+NEW         | New                         | Нови
+AGAIN       | Practise                    | За упражнение
+NEARLY      | Nearly                      | Почти
+KNOWN       | Known                       | Научени
+ARROWS      | Arrows                      | Стрелки
+MOVE        | Move                        | Движи
+CHOOSE      | Choose                      | Избери
+NUMBERS     | Type the answer             | Напиши отговора
+READY       | Ready                       | Готово
+NEXT        | Go on                       | Напред
+LEAVE       | Leave                       | Изход

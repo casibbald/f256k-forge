@@ -41,6 +41,10 @@
 #define G_DOWN          145
 #define G_RULE_LEFT     146     /* a box's left side, with a rule running from it */
 #define G_RULE_RIGHT    147
+#define G_TIMES         148
+#define G_DIVIDE        149
+#define G_DOT           150
+#define G_RING          151
 #define G_QUARTERS      160     /* + 8 upper left, 4 upper right, 2 lower left, 1 lower right */
 
 u8   text_length(const char *text);

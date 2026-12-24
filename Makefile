@@ -13,8 +13,8 @@ SOURCES := $(wildcard src/*.c) $(HEADERS)
 TESTS   := card names desk
 KEYS    ?=
 
-.PHONY: all spelling-b help deps toolchain test test-cart pictures run try cartridge cart-info clean
-all: test build/forge.pgz build/forge-cartridge.pgz spelling-b
+.PHONY: all programs test-k2 help deps toolchain test test-cart pictures run try cartridge cart-info clean
+all: test build/forge.pgz build/forge-cartridge.pgz programs
 
 help:
 	@echo "make            test, then build build/forge.pgz"
@@ -24,28 +24,58 @@ help:
 	@echo "make run        start it on the K2 over the USB cable (in memory: nothing is changed)"
 	@echo "make cartridge  write it to the flash cartridge in the K2, over the cable"
 	@echo "make cart-info  show what is on the cartridge (changes nothing)"
+	@echo "make test-k2    the programs as the K2 gets them, on a simulated 6502, screen by screen"
 	@echo "make test-cart  try the cartridge's loader and installer in a simulated 6502"
 	@echo "make try KEYS='stop down right'   the same, pressing keys by itself"
 
-# Spelling B: the program, and its folder as it goes on a card, in build/card/Applications.
-SPELL     := programs/spelling-b
-SPELL_ON  := build/card/Applications/Spelling\ B
-$(SPELL)/gen_assets.h: assets/font.txt assets/icons.txt $(SPELL)/icons.txt tools/make_assets.py
-	$(PYTHON) tools/make_assets.py $@ assets/icons.txt $(SPELL)/icons.txt
+# The programs for children.  Each has a folder in programs/, a test, and a folder as it goes on a card, in
+# build/card/Applications.  They share programs/kit.
+KIT       := $(wildcard programs/kit/*.[ch])
+PROGRAMS  := spelling sums
+DIR_spelling := programs/spelling-b
+DIR_sums     := programs/sums
+ON_CARD   := build/card/Applications
 
-build/spell_test: tests/spell_test.c tests/plat_host.c src/names.c src/ui.c $(wildcard $(SPELL)/*.[ch]) $(SPELL)/gen_assets.h $(HEADERS)
+programs/%/gen_assets.h: programs/%/icons.txt assets/font.txt assets/icons.txt tools/make_assets.py
+	$(PYTHON) tools/make_assets.py $@ assets/icons.txt $<
+programs/%/gen_says.h: programs/%/says.txt tools/make_says.py
+	$(PYTHON) tools/make_says.py $< $@
+
+define PROGRAM
+build/$(1)_prog_test: tests/$(1)_test.c tests/plat_host.c src/names.c src/ui.c $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(HEADERS)
 	@mkdir -p build
-	$(HOSTCC) $(HOSTFLAGS) -DSHOW_CYRILLIC -DHOST_ASSETS='"../$(SPELL)/gen_assets.h"' -Isrc -o $@ $< tests/plat_host.c src/names.c src/ui.c
+	$$(HOSTCC) $$(HOSTFLAGS) -DSHOW_CYRILLIC -DHOST_ASSETS='"../$(2)/gen_assets.h"' -Isrc -Iprograms/kit -o $$@ $$< tests/plat_host.c src/names.c src/ui.c
 
-build/spelling.pgz: $(wildcard $(SPELL)/*.[ch]) $(SPELL)/gen_assets.h $(SOURCES) tools/pgz_split.py
+build/$(1).pgz: $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(SOURCES) tools/pgz_split.py
 	@mkdir -p build
-	$(OSCAR64) -tm=f256k -n -i=$(F256LIB) -i=src -o=build/spelling.raw.pgz $(SPELL)/main.c
-	$(PYTHON) tools/pgz_split.py build/spelling.raw.pgz $@
+	$$(OSCAR64) -tm=f256k -n -i=$$(F256LIB) -i=src -i=programs/kit -o=build/$(1).raw.pgz $(2)/main.c
+	$$(PYTHON) tools/pgz_split.py build/$(1).raw.pgz $$@
+endef
+$(eval $(call PROGRAM,spelling,$(DIR_spelling),))
+$(eval $(call PROGRAM,sums,$(DIR_sums),$(DIR_sums)/gen_says.h))
 
-spelling-b: build/spelling.pgz
-	@mkdir -p $(SPELL_ON)
-	cp build/spelling.pgz $(SPELL_ON)/
-	cp -R $(SPELL)/languages/. $(SPELL_ON)/
+programs: $(PROGRAMS:%=build/%.pgz)
+	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums
+	cp build/spelling.pgz $(ON_CARD)/Spelling\ B/
+	cp -R $(DIR_spelling)/languages/. $(ON_CARD)/Spelling\ B/
+	cp build/sums.pgz $(ON_CARD)/Sums/
+
+# The programs as the K2 gets them, on a simulated 6502: is every screen what this computer's tests make of it?
+SIM       := .venv/bin/python tests/k2_sim.py
+SUMS_SIM  := $(SIM) build/sums.pgz build/sums_prog_test
+SPELL_SIM := $(SIM) build/spelling.pgz build/spelling_prog_test
+SPELL_AT  := /Applications/Spelling B
+SPELL_CARD := $(foreach l,Bulgarian English,"$(SPELL_AT)/$(l)/words.txt=$(DIR_spelling)/languages/$(l)/words.txt")
+CHILD     := /System/names.txt=tests/child/names.txt
+SUMS_KEYS := 1<enter><enter>2<bs>30<enter><enter>9<enter><enter><20>8<enter><20>99<enter><enter><stop>
+test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
+	$(SUMS_SIM) "<up><up><up><up><up><right><right><left><up><right><up><right><right><right><down><down><right><up><up><up><down><enter><enter><down><down><enter><down><enter><enter><up><up><up><enter><up><up><enter>12<40><enter><enter><stop><stop>"
+	for k in "" "<right>" "<right><right>" "<right><right><right>" "<right><right><right><right>"; do for l in "" "<right>" "<right><right>" "<left>"; do \
+		$(SUMS_SIM) "<down><down>$$k<down>$$l<up><up><up><enter>$(SUMS_KEYS)" || exit 1; done; done
+	$(SUMS_SIM) "<enter>56<enter><enter>1<enter><enter><stop><up><enter><stop><stop>" $(CHILD) /System/1-sums.txt=tests/child/1-sums.txt
+	$(SPELL_SIM) "<enter><100>aeiourstlnhmcdb<stop><up><right><enter><up><up><up><right><down><down><down><down><enter><stop><stop>" $(SPELL_CARD) $(CHILD) /System/1-spelling.txt=tests/child/1-spelling.txt
+	$(SPELL_SIM) "<down><right><down><right><left><down><right><down><enter><down><enter>aeiouzxq<60><enter>aeiourstlnhmcdb<enter><30>aeiourstlnhmcdb<enter><stop><up><up><up><up><right><down><down><down><down><enter>zxqwvkjy<60><enter>aeiourstln<down><right><enter><up><left><enter><stop><stop>" $(SPELL_CARD)
+	$(SPELL_SIM) "<up><up><up><right><down><down><down><enter><100>aeiourstlnhmcdb<enter><stop><stop>" $(SPELL_CARD)
 
 deps:
 	scripts/deps.sh
@@ -56,8 +86,8 @@ toolchain: deps
 src/gen_assets.h: assets/font.txt assets/icons.txt tools/make_assets.py
 	$(PYTHON) tools/make_assets.py
 
-test: $(TESTS:%=build/%_test) build/spell_test
-	@for t in $(TESTS) spell; do build/$${t}_test || exit 1; done
+test: $(TESTS:%=build/%_test) $(PROGRAMS:%=build/%_prog_test)
+	@for t in $^; do $$t || exit 1; done
 
 build/%_test: tests/%_test.c tests/plat_host.c $(CORE) $(HEADERS)
 	@mkdir -p build
@@ -67,9 +97,10 @@ build/pictures: tests/pictures.c tests/plat_host.c $(CORE) $(HEADERS)
 	@mkdir -p build
 	$(HOSTCC) $(HOSTFLAGS) -o $@ $< tests/plat_host.c $(CORE)
 
-pictures: build/pictures build/spell_test
+pictures: build/pictures $(PROGRAMS:%=build/%_prog_test)
 	build/pictures
-	build/spell_test $(SPELL)/languages pictures
+	build/spelling_prog_test $(DIR_spelling)/languages pictures
+	build/sums_prog_test pictures
 	@mkdir -p docs/images
 	$(PYTHON) tools/ppm2png.py docs/images build/*.ppm
 

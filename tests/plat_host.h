@@ -2,6 +2,7 @@
 #define PLAT_HOST_H
 
 #include "../src/plat.h"
+#include <stdio.h>
 
 struct host_file
 {
@@ -22,6 +23,7 @@ void host_put_file(const char *path, const char *text);
 void host_forget_files(void);
 extern int host_locked;                         /* saving fails */
 extern const char *host_mount, *host_mounted;    /* files under this path are read from this folder of ours */
+void host_dump(FILE *to);                       /* the characters, the colours and the icons, for k2_sim.py */
 int  host_picture(const char *file);            /* what the K2 would show, as a .ppm of 640 x 480 */
 
 #endif

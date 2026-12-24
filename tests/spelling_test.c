@@ -3,6 +3,8 @@
 #include "plat_host.h"
 #include "../programs/spelling-b/spell.c"
 #include "../programs/spelling-b/words.c"
+#include "../programs/kit/kit.c"
+#include "script.h"
 
 #include <string.h>
 
@@ -15,10 +17,10 @@ static const struct host_file card[] = {
 static const struct host_file no_words[] = { { "/Applications", 1, 0 }, { HOME, 1, 0 }, { HOME "/Empty", 1, 0 }, { 0, 0, 0 } };
 
 static int tunes_played[5];
-void spell_tune(u8 which) { tunes_played[which]++; }
+void kit_tune(u8 which) { tunes_played[which]++; }
 
-static void ticks(int n) { while (n--) spell_tick(); }
-static void keys(const char *k) { for (; *k; k++) spell_key((u8)*k); }
+static void ticks(int n) { while (n--) prog_tick(); }
+static void keys(const char *k) { for (; *k; k++) prog_key((u8)*k); }
 
 #define UP      "\020"
 #define DOWN    "\016"
@@ -41,8 +43,8 @@ static u8 place_of(u8 letter)
 static void take(u8 i)
 {
 	while (choice != i)
-		spell_key(KEY_RIGHT);
-	spell_key(KEY_ENTER);
+		prog_key(KEY_RIGHT);
+	prog_key(KEY_ENTER);
 }
 
 static u8 not_in_word(void)
@@ -130,6 +132,10 @@ int main(int argc, char **argv)
 	host_mount = HOME;
 	host_mounted = argc > 1 ? argv[1] : "programs/spelling-b/languages";
 	host_card = card;
+	if (argc > 3) {
+		host_mounted = "programs/spelling-b/languages";
+		return run_script(HOME, argc, argv);
+	}
 	check_language("English", 26);
 	check_language("Bulgarian", 30);
 	CHECK(words_key('a') == 0 && words_key('Q') == 29 && words_key('`') == 23 && words_key('5') == 0xff);
@@ -137,7 +143,7 @@ int main(int argc, char **argv)
 	/* a guest: English comes second on this card, and the folder without words is passed over */
 	host_forget_files();
 	host_clear();
-	spell_start(HOME, 1);
+	prog_start(HOME, 1);
 	CHECK(state == AT_HOME && languages == 2 && host_sees("Spelling B"));
 	CHECK(row == ROW_START);
 	keys(DOWN RIGHT);
@@ -167,11 +173,11 @@ int main(int argc, char **argv)
 	CHECK(host_sees("You go up a level!") && !host_file_text("/System/1-spelling.txt"));      /* a guest: nothing is kept */
 	keys(ENTER);
 	CHECK(state == AT_HOME);
-	CHECK(spell_key(KEY_BREAK) == SPELL_LEAVE);
+	CHECK(prog_key(KEY_BREAK) == KIT_LEAVE);
 
 	/* a child: what went wrong is kept, and asked first the next time */
 	host_put_file("/System/names.txt", names);
-	spell_start(HOME, 77);
+	prog_start(HOME, 77);
 	CHECK(host_sees("Anna"));
 	keys(UP UP UP UP RIGHT DOWN RIGHT DOWN DOWN DOWN ENTER);         /* English, Spell */
 	CHECK(state == AT_LOOK && in_order && language == 1 && host_sees("Look well"));
@@ -184,7 +190,7 @@ int main(int argc, char **argv)
 	}
 	CHECK(!went_up && kept[1].count == 4 && host_file_text("/System/1-spelling.txt"));
 	CHECK(!strncmp(host_file_text("/System/1-spelling.txt"), "Spelling B 1\nlast English\nspell\n= Bulgarian 1\n= English 1 ", 57));
-	spell_start(HOME, 1234);
+	prog_start(HOME, 1234);
 	CHECK(language == 1 && in_order && kept[1].count == 4 && host_sees("Spell: the letters"));
 	keys(ENTER);
 	CHECK(queue[0] == lost);
@@ -193,7 +199,7 @@ int main(int argc, char **argv)
 	keys(BREAK);
 	CHECK(state == AT_HOME);
 	host_put_file("/System/names.txt", "Forge names 1\nnow 2\n1 0 Anna\n2 6 Boris\n");
-	spell_start(HOME, 5);                           /* the other child has a level of his own */
+	prog_start(HOME, 5);                           /* the other child has a level of his own */
 	CHECK(host_sees("Boris") && language == 0 && !in_order && kept[1].count == 0);
 
 	/* in order: a right letter in the wrong place is wrong, and may be used again later */
@@ -214,31 +220,31 @@ int main(int argc, char **argv)
 	CHECK(language == 0 && state == AT_PLAY);
 	for (i = 0; state == AT_PLAY && i < WORD_LONGEST; i++) {
 		if (word[i])
-			spell_key((u8)alphabet_keys[place_of((u8)word[i])]);
+			prog_key((u8)alphabet_keys[place_of((u8)word[i])]);
 	}
 	CHECK(state == AT_SHOWN && won);
 
 	/* what a person may have done to the file, and cards without words */
 	host_put_file("/System/2-spelling.txt", "Spelling B 1\nlast Klingon\n= English 9 zz\n= Bulgarian 3 12 34\n= English 2 1a2b 3c4\n=\n= \n");
-	spell_start(HOME, 5);
+	prog_start(HOME, 5);
 	CHECK(state == AT_HOME && kept[1].level == 2 && kept[1].count == 1 && kept[0].level == 3 && kept[0].count == 0);
 	host_card = no_words;
-	spell_start(HOME, 5);
-	CHECK(state == AT_TROUBLE && host_sees("There are no words") && spell_key(KEY_BREAK) == SPELL_LEAVE);
+	prog_start(HOME, 5);
+	CHECK(state == AT_TROUBLE && host_sees("There are no words") && prog_key(KEY_BREAK) == KIT_LEAVE);
 	host_card = 0;
-	spell_start(HOME, 5);
+	prog_start(HOME, 5);
 	CHECK(state == AT_TROUBLE);
 
 	/* a monkey */
 	host_card = card;
 	host_wild = 0;
-	spell_start(HOME, 3);
+	prog_start(HOME, 3);
 	for (i = 0; i < 150000; i++) {
 		static const char some[] = UP DOWN LEFT RIGHT ENTER ENTER ENTER BREAK "aeiourstlnzq[]x7\001\010";
 
 		r = r * 1103515245u + 12345u;
 		if ((r >> 16 & 1023) != 5)
-			spell_key((u8)some[(r >> 19) % (sizeof some - 1)] == KEY_BREAK && (r >> 12 & 7) ? KEY_ENTER : (u8)some[(r >> 19) % (sizeof some - 1)]);
+			prog_key((u8)some[(r >> 19) % (sizeof some - 1)] == KEY_BREAK && (r >> 12 & 7) ? KEY_ENTER : (u8)some[(r >> 19) % (sizeof some - 1)]);
 		ticks((int)(r >> 28));
 		if (state > AT_TROUBLE || queued > QUEUE_MAX || kept[language].count > AGAIN_MAX || kept[language].level > LEVELS)
 			break;
@@ -250,14 +256,14 @@ int main(int argc, char **argv)
 		host_put_file("/System/names.txt", names);
 		host_put_file("/System/1-spelling.txt", "Spelling B 1\nlast English\nguess\n= English 2\n= Bulgarian 2\n");
 		host_clear();
-		spell_start(HOME, 99);
+		prog_start(HOME, 99);
 		host_picture("build/spelling-home.ppm");
 		keys(ENTER "sepn");
 		ticks(30);
 		host_picture("build/spelling-guess.ppm");
 		keys(BREAK UP UP UP UP RIGHT DOWN DOWN DOWN DOWN ENTER);
 		for (i = 0; i < 2; i++)
-			spell_key((u8)alphabet_keys[place_of((u8)word[i])]);
+			prog_key((u8)alphabet_keys[place_of((u8)word[i])]);
 		take(not_in_word());
 		ticks(30);
 		host_picture("build/spelling-bulgarian.ppm");

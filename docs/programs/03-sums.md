@@ -4,11 +4,16 @@ Quick sums and times tables, at the child's own level.
 
 Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRAMS.md).
 
+![A wrong answer](../images/sums-plus.png)
+
+**State:** version 1 works in the emulator, in English and Bulgarian. Not yet tried on a real K2. The code is in
+[`programs/sums`](../../programs/sums).
+
 ## How it goes
 
 1. Choose: plus, minus, times, divide, or a mix.
 2. Ten questions. Type the answer and press RETURN.
-3. A wrong answer is shown the right way, with dots or a number line, and asked again later.
+3. A wrong answer is shown the right way, with dots for small sums and step by step for large ones, and asked again later.
 4. At the end: how many, how fast, and what to practise.
 
 ## Version 1
@@ -19,6 +24,8 @@ Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRA
 - The program remembers which sums a child gets wrong, and asks those more often
 - A grid of the tables that fills in with colour as they are learned
 
+![The tables](../images/sums-tables.png)
+
 ## Later
 
 - Missing numbers: 7 + _ = 12
@@ -27,6 +34,7 @@ Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRA
 
 ## On the card
 
+- `Applications/Sums/`: the program. Its words are in `says.txt` in the source, a column for each language
 - `System/<number>-sums.txt`: what has been learned, table by table
 
 ## Finished when

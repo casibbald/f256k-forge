@@ -1,0 +1,258 @@
+"""Run a program for the K2, the very file that goes on the card, on a simulated 6502 with the K2's screen, sprites
+and kernel, press keys, and compare the screen after each with what the same program shows on this computer.
+This finds what the tests on this computer cannot: code that oscar64 has made wrong.
+
+usage: k2_sim.py program.pgz program_prog_test "steps" [/path=file ...]
+steps: letters are keys; <up> <down> <left> <right> <enter> <stop> <bs>; <N> = N ticks of the program's clock
+a file is put on the pretend card, and those of a child (under 240 bytes) are compared at the end; the program's own test must have the same ones in its "script" mode
+"""
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+from py65.devices.mpu65c02 import MPU
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "tools"))
+from make_cart import segments  # noqa: E402
+
+NAMED = {"up": 16, "down": 14, "left": 2, "right": 6, "enter": 13, "stop": 3, "bs": 8}
+FRAMES_A_TICK, FIRST_FRAME = 4, 21
+SPRITES = 0x1900                # $D900 in page 0
+
+# The kernel's answers (f_api.h): an event's number is twice its place in "struct events"
+KEY = 8
+RELEASED = 10
+F_NOT_FOUND, F_OPENED, F_DATA, F_WROTE, F_EOF, F_CLOSED, F_DELETED = 40, 42, 44, 46, 48, 50, 54
+D_OPENED, D_VOLUME, D_FILE, D_FREE, D_EOF, D_CLOSED, D_ERROR, D_CREATED = 60, 62, 64, 66, 68, 70, 72, 74
+
+
+class Left(Exception):
+    """The program has started the K2 again, and so Forge."""
+
+
+class Memory:
+    def __init__(self):
+        self.ram, self.map, self.ctrl, self.io = bytearray(0x80000), list(range(8)), 0x33, 0
+        self.pages = [bytearray(0x2000) for _ in range(4)]
+
+    def __getitem__(self, at):
+        if 16 <= at < 0xA000 or at >= 0xE000 or at < 0xC000 and at >= 0xA000:
+            return self.ram[self.map[at >> 13] << 13 | at & 0x1FFF]
+        if at >= 0xC000:
+            return self.ram[self.map[6] << 13 | at & 0x1FFF] if self.io & 4 else self.pages[self.io & 3][at & 0x1FFF]
+        if at < 2:
+            return self.io if at else self.ctrl
+        return self.map[at - 8] if at >= 8 and self.ctrl & 0x80 else self.ram[at]
+
+    def __setitem__(self, at, value):
+        if 0xC000 <= at < 0xE000 and not self.io & 4:
+            page = self.pages[self.io & 3]
+            page[at & 0x1FFF] = value
+            if 0xDE00 <= at < 0xDE04 and self.io & 3 == 0:          # the K2 multiplies in hardware
+                product = (page[0x1E00] | page[0x1E01] << 8) * (page[0x1E02] | page[0x1E03] << 8)
+                page[0x1E10:0x1E14] = product.to_bytes(4, "little")
+        elif at == 0:
+            self.ctrl = value
+        elif at == 1:
+            self.io = value
+        elif 8 <= at < 16 and self.ctrl & 0x80:
+            if value == 0x7F:
+                raise Left
+            self.map[at - 8] = value
+        else:
+            assert at < 0xE000, f"written over the kernel, at ${at:04x}"
+            self.ram[self.map[at >> 13] << 13 | at & 0x1FFF] = value
+
+    def word(self, at):
+        return self[at] | self[at + 1] << 8
+
+
+class Kernel:
+    """Each question gets its answer at once, as an event."""
+
+    def __init__(self, memory, files):
+        self.m, self.files, self.events, self.frames = memory, files, [], FIRST_FRAME
+        self.data = self.ext = b""
+        self.streams = {}
+
+    def text(self):
+        at = self.m.word(0xFB)
+        return "/" + bytes(self.m[at + i] for i in range(self.m[0xFD])).decode("ascii")
+
+    def find(self, path):
+        return next((p for p in self.files if p.lower() == path.lower()), None)
+
+    def put(self, at, data, room):
+        for i, b in enumerate(data[:room or 256]):
+            self.m[at + i] = b
+
+    def answer(self, kind, *rest, data=b"", ext=b""):
+        self.events.append((bytes([kind, 0, 0, 1, 0, *rest]), data, ext))
+
+    def call(self, number):         # the accumulator, or None: it failed
+        m = self.m
+        if number == 0:                                 # NextEvent
+            if not self.events:
+                return None
+            event, self.data, self.ext = self.events.pop(0)
+            self.put(m.word(0xF0), event, 0)
+        elif number == 1:                               # ReadData
+            self.put(m.word(0xFB), self.data, m[0xFD])
+        elif number == 2:                               # ReadExt
+            self.put(m.word(0xFB), self.ext, m[0xFD])
+        elif number == 23:                              # File.Open
+            path = self.text()
+            if m[0xF5] == 1:
+                self.files[self.find(path) or path] = b""
+            path = self.find(path)
+            self.streams["file"] = [path, 0]
+            self.answer(F_NOT_FOUND if path is None else F_OPENED)
+        elif number == 24:                              # File.Read: less than was asked for, as it may be
+            path, at = self.streams["file"]
+            part = self.files[path][at:at + min(m[0xF4], 200)]
+            self.streams["file"][1] += len(part)
+            self.answer(F_DATA if part else F_EOF, m[0xF4], len(part), data=part)
+        elif number == 25:                              # File.Write
+            at = m.word(0xFB)
+            self.files[self.streams["file"][0]] += bytes(m[at + i] for i in range(m[0xFD]))
+            self.answer(F_WROTE, m[0xFD], m[0xFD])
+        elif number == 26:
+            self.answer(F_CLOSED)
+        elif number == 28:
+            path = self.find(self.text())
+            self.files.pop(path, None)
+            self.answer(F_DELETED if path else F_NOT_FOUND)
+        elif number == 30:                              # Directory.Open
+            path = self.text().rstrip("/").lower() + "/"
+            inside = {}
+            for p in self.files:
+                if p.lower().startswith(path):
+                    name, _, more = p[len(path):].partition("/")
+                    inside[name] = 0 if more else max(1, len(self.files[p]) // 512)
+            self.streams["dir"] = [(D_VOLUME, "K2TEST", 0)] + [(D_FILE, n, s) for n, s in inside.items()] + [(D_FREE, "", 5000)]
+            self.answer(D_OPENED if inside else D_ERROR)
+        elif number == 31:
+            if not self.streams["dir"]:
+                self.answer(D_EOF)
+            else:
+                kind, name, size = self.streams["dir"].pop(0)
+                self.answer(kind, len(name), 0, data=name.encode(), ext=size.to_bytes(4, "little"))
+        elif number == 32:
+            self.answer(D_CLOSED)
+        elif number == 33:
+            self.answer(D_CREATED)
+        elif number == 60:                              # Clock.SetTimer, asked what time it is
+            assert m[0xF3] & 0x80, "only the time is pretended"
+            return 0 if m[0xF3] & 1 else self.frames & 255
+        elif number == 55:                              # Clock.GetTime: the library asks, the programs do not
+            self.put(m.word(0xFB), bytes(8), m[0xFD])
+        elif number != 3:
+            raise AssertionError(f"kernel call {number} is not pretended")
+        return 1
+
+
+class K2:
+    def __init__(self, pgz, files):
+        self.m = Memory()
+        self.kernel = Kernel(self.m, files)
+        start = None
+        for at, body in segments(pgz):
+            self.m.ram[at:at + len(body)] = body
+            if not body:
+                start = at
+        self.cpu = MPU(memory=self.m, pc=start)
+        self.cpu.sp = 0xF0
+
+    def settle(self, limit=12_000_000):
+        """Until it has nothing left to do."""
+        cpu, kernel, step = self.cpu, self.kernel, self.cpu.step
+        for _ in range(limit):
+            pc = cpu.pc
+            if pc >= 0xFF00:
+                number = (pc - 0xFF00) >> 2
+                a = kernel.call(number)
+                if a is None:
+                    cpu.p |= 1
+                else:
+                    cpu.a, cpu.p = a, cpu.p & 0xFE
+                cpu.pc = ((self.m[0x100 + (cpu.sp + 1 & 255)] | self.m[0x100 + (cpu.sp + 2 & 255)] << 8) + 1) & 0xFFFF
+                cpu.sp = cpu.sp + 2 & 255
+                if number == 3 and not kernel.events:
+                    return
+                continue
+            step()
+        sys.exit(f"still busy at ${cpu.pc:04x}")
+
+    def screen(self):
+        chars, colours = self.m.pages[2], self.m.pages[3]
+        sprites = []
+        for i in range(32):
+            s = self.m.pages[0][SPRITES + i * 8:SPRITES + i * 8 + 8]
+            if s[0] & 1:
+                address, x, y = int.from_bytes(s[1:4], "little"), s[4] | s[5] << 8, s[6] | s[7] << 8
+                sprites.append(f"{i} {(address - 0x10000) >> 10} {(x - 28) // 4} {(y - 28) // 4}")
+        return bytes(chars[:4800]), bytes(colours[:4800]), sprites
+
+
+def steps_of(text):
+    for name, key in re.findall(r"<(\w+)>|(.)", text):
+        yield ("tick", int(name)) if name.isdigit() else ("key", NAMED[name] if name else ord(key))
+
+
+def shown(row):
+    return "".join(chr(b) if 32 <= b < 127 else "~" for b in row)
+
+
+def main():
+    pgz, test, text = sys.argv[1:4]
+    files, small = {}, []
+    for pair in sys.argv[4:]:
+        path, ours = pair.split("=", 1)
+        files[path] = pathlib.Path(ours).read_bytes()
+        if len(files[path]) < 240:
+            small += [path, ours]
+    steps = list(steps_of(text))
+    with tempfile.TemporaryDirectory() as folder:
+        script, out = pathlib.Path(folder) / "script", pathlib.Path(folder) / "out"
+        script.write_text("".join(f"{'t' if kind == 'tick' else 'k'} {n}\n" for kind, n in steps))
+        subprocess.run([test, "script", str(script), str(out), *small], check=True, stdout=subprocess.DEVNULL)
+        want = out.read_bytes().split(b"\n--\n")[:-1]
+    assert len(want) == len(steps) + 1 + len(small) // 2, "the test on this computer stopped early"
+    k2 = K2(pathlib.Path(pgz).read_bytes(), files)
+    k2.settle()
+    for n in range(len(steps) + 1):
+        if n and n == len(steps) and steps[-1] == ("key", NAMED["stop"]) and k2.m.ctrl == 0xB3:
+            break                                       # left: the screen is Forge's again
+        done = "at the start" if not n else f"after step {n}, {steps[n - 1]}"
+        chars, colours, sprites = k2.screen()
+        w_chars, w_colours, w_sprites = want[n][:4800], want[n][4800:9600], want[n][9600:].decode().split("\n")
+        for y in range(60):
+            a, b = y * 80, y * 80 + 80
+            if chars[a:b] != w_chars[a:b] or colours[a:b] != w_colours[a:b]:
+                sys.exit(f"{pgz}: {done}, row {y} is not what it should be\n  K2:     {shown(chars[a:b])}\n  wanted: {shown(w_chars[a:b])}\n"
+                         f"  colours {colours[a:b].hex()}\n  wanted  {w_colours[a:b].hex()}")
+        if sprites != [s for s in w_sprites if s]:
+            sys.exit(f"{pgz}: {done}, the pictures are {sprites}, not {w_sprites}")
+        if n < len(steps):
+            kind, value = steps[n]
+            if kind == "key":
+                k2.kernel.events.append((bytes([KEY, 0, 0, 0, value, value, 0]), b"", b""))
+                k2.kernel.events.append((bytes([RELEASED, 0, 0, 0, value, value, 0]), b"", b""))
+                try:
+                    k2.settle()
+                except Left:
+                    assert n == len(steps) - 1, f"it left {done}"
+            else:
+                for _ in range(value):
+                    k2.kernel.frames += FRAMES_A_TICK
+                    k2.settle()
+    for path, text in zip(small[::2], want[len(steps) + 1:]):
+        if files[path] != text:
+            sys.exit(f"{pgz}: {path} is {files[path]}, not {text}")
+    print(f"{pathlib.Path(pgz).name}: {len(steps)} steps, the K2's screen is right after each")
+
+
+if __name__ == "__main__":
+    main()
