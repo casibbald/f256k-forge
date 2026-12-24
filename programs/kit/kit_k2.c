@@ -95,9 +95,12 @@ int main(int argc, char *argv[])
 			tune_tick();
 		}
 		kernelNextEvent();
-		if (kernelError)
-			kernelCall(Yield);
-		else if (kernelEventData.type == (byte)kernelEvent(key.PRESSED)) {
+		if (kernelError) {
+#ifdef PROG_IDLE
+			if (!prog_idle())
+#endif
+				kernelCall(Yield);
+		} else if (kernelEventData.type == (byte)kernelEvent(key.PRESSED)) {
 			key = key_of();
 			if (key && prog_key(key) == KIT_LEAVE) {
 				psg(0x9f);

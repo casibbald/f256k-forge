@@ -31,9 +31,10 @@ help:
 # The programs for children.  Each has a folder in programs/, a test, and a folder as it goes on a card, in
 # build/card/Applications.  They share programs/kit.
 KIT       := $(wildcard programs/kit/*.[ch])
-PROGRAMS  := spelling sums
+PROGRAMS  := spelling sums drafts
 DIR_spelling := programs/spelling-b
 DIR_sums     := programs/sums
+DIR_drafts   := programs/drafts
 ON_CARD   := build/card/Applications
 
 programs/%/gen_assets.h: programs/%/icons.txt assets/font.txt assets/icons.txt tools/make_assets.py
@@ -53,15 +54,18 @@ build/$(1).pgz: $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(SOURC
 endef
 $(eval $(call PROGRAM,spelling,$(DIR_spelling),))
 $(eval $(call PROGRAM,sums,$(DIR_sums),$(DIR_sums)/gen_says.h))
+$(eval $(call PROGRAM,drafts,$(DIR_drafts),$(DIR_drafts)/gen_says.h))
 
 programs: $(PROGRAMS:%=build/%.pgz)
-	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums
+	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts
 	cp build/spelling.pgz $(ON_CARD)/Spelling\ B/
 	cp -R $(DIR_spelling)/languages/. $(ON_CARD)/Spelling\ B/
 	cp build/sums.pgz $(ON_CARD)/Sums/
+	cp build/drafts.pgz $(ON_CARD)/Drafts/
 
 # The programs as the K2 gets them, on a simulated 6502: is every screen what this computer's tests make of it?
 SIM       := .venv/bin/python tests/k2_sim.py
+DRAFTS_SIM := $(SIM) build/drafts.pgz build/drafts_prog_test
 SUMS_SIM  := $(SIM) build/sums.pgz build/sums_prog_test
 SPELL_SIM := $(SIM) build/spelling.pgz build/spelling_prog_test
 SPELL_AT  := /Applications/Spelling B
@@ -72,6 +76,8 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(SUMS_SIM) "<up><up><up><up><up><right><right><left><up><right><up><right><right><right><down><down><right><up><up><up><down><enter><enter><down><down><enter><down><enter><enter><up><up><up><enter><up><up><enter>12<40><enter><enter><stop><stop>"
 	for k in "" "<right>" "<right><right>" "<right><right><right>" "<right><right><right><right>"; do for l in "" "<right>" "<right><right>" "<left>"; do \
 		$(SUMS_SIM) "<down><down>$$k<down>$$l<up><up><up><enter>$(SUMS_KEYS)" || exit 1; done; done
+	$(DRAFTS_SIM) "<enter><right><right><enter><bs><enter><enter><30>h<enter><enter><30>tb<tab><enter><enter><30><stop><up><up><right><up><up><right><up><right><stop>" $(CHILD) /System/1-drafts.txt=tests/child/1-drafts.txt
+	$(DRAFTS_SIM) "<up><up><up><up><left><up><right><up><right><up><up><enter><enter><enter><tab><enter><enter>b<tab><enter><tab><enter>tt<stop>" $(CHILD) /System/1-drafts.txt=tests/child/1-drafts.txt
 	$(SUMS_SIM) "<enter>56<enter><enter>1<enter><enter><stop><up><enter><stop><stop>" $(CHILD) /System/1-sums.txt=tests/child/1-sums.txt
 	$(SPELL_SIM) "<enter><100>aeiourstlnhmcdb<stop><up><right><enter><up><up><up><right><down><down><down><down><enter><stop><stop>" $(SPELL_CARD) $(CHILD) /System/1-spelling.txt=tests/child/1-spelling.txt
 	$(SPELL_SIM) "<down><right><down><right><left><down><right><down><enter><down><enter>aeiouzxq<60><enter>aeiourstlnhmcdb<enter><30>aeiourstlnhmcdb<enter><stop><up><up><up><up><right><down><down><down><down><enter>zxqwvkjy<60><enter>aeiourstln<down><right><enter><up><left><enter><stop><stop>" $(SPELL_CARD)
@@ -101,6 +107,7 @@ pictures: build/pictures $(PROGRAMS:%=build/%_prog_test)
 	build/pictures
 	build/spelling_prog_test $(DIR_spelling)/languages pictures
 	build/sums_prog_test pictures
+	build/drafts_prog_test pictures
 	@mkdir -p docs/images
 	$(PYTHON) tools/ppm2png.py docs/images build/*.ppm
 

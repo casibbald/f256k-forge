@@ -4,10 +4,16 @@ The board game, against the K2 or each other. The board and the way of thinking 
 
 Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRAMS.md).
 
+![Drafts](../images/drafts-must.png)
+
+**State:** version 1 works in the emulator, in English and Bulgarian, with the English rules. Not yet tried on a real
+K2. The code is in [`programs/drafts`](../../programs/drafts): `rules.c` is the rules and the K2's play, `drafts.c`
+the board and the keys.
+
 ## How it goes
 
 1. Choose one player or two, and how hard.
-2. Move with the arrows: RETURN picks up a piece and puts it down.
+2. The arrows go from one piece that can move to the next: RETURN picks it up and puts it down.
 3. Places it can go are marked. A capture that must be made is pointed out.
 4. The K2 thinks, with a sign that it does, and moves.
 
@@ -17,7 +23,9 @@ Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRA
 - Four levels; the first makes mistakes on purpose
 - Take back a move, ask for a hint, turn the board round
 - The game is kept when leaving, and goes on next time
-- At most 10 seconds for a move at the hardest level
+- At most 10 seconds for a move at the hardest level. The K2 stops after so many positions, not so much time, so
+  the tests can check that it plays the same as on this computer
+- 40 moves each with kings only, and nothing taken, is a draw
 
 ## Later
 
@@ -32,8 +40,4 @@ Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRA
 
 - The count of possible moves, several moves deep, equals the published figures (`make test`)
 - Level 4 beats level 1 nearly always, over many games on the Mac
-- No illegal move in 10,000 random games
-
-## Still to decide
-
-- English or Russian rules first
+- No illegal move, whatever keys are pressed

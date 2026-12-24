@@ -1,0 +1,7 @@
+Drafts 1
+words 1
+players 1
+level 3
+child 1
+wins 6 4 1 0
+board r.rrrr.r.r..r.w.....w...wwwww.Rw 1 0

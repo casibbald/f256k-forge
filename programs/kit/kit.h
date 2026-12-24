@@ -16,6 +16,9 @@
 void prog_start(const char *home, u16 seed);    /* home: the folder the program is in */
 u8   prog_key(u8 key);
 void prog_tick(void);
+#ifdef PROG_IDLE
+u8   prog_idle(void);                            /* a little work when there are no keys; 0: there is none */
+#endif
 
 /* ---- sound ---- */
 #define TUNE_RIGHT      0

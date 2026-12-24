@@ -18,7 +18,7 @@ from py65.devices.mpu65c02 import MPU
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "tools"))
 from make_cart import segments  # noqa: E402
 
-NAMED = {"up": 16, "down": 14, "left": 2, "right": 6, "enter": 13, "stop": 3, "bs": 8}
+NAMED = {"up": 16, "down": 14, "left": 2, "tab": 9, "right": 6, "enter": 13, "stop": 3, "bs": 8}
 FRAMES_A_TICK, FIRST_FRAME = 4, 21
 SPRITES = 0x1900                # $D900 in page 0
 
@@ -169,7 +169,7 @@ class K2:
         self.cpu = MPU(memory=self.m, pc=start)
         self.cpu.sp = 0xF0
 
-    def settle(self, limit=12_000_000):
+    def settle(self, limit=100_000_000):
         """Until it has nothing left to do."""
         cpu, kernel, step = self.cpu, self.kernel, self.cpu.step
         for _ in range(limit):
@@ -226,6 +226,7 @@ def main():
     assert len(want) == len(steps) + 1 + len(small) // 2, "the test on this computer stopped early"
     k2 = K2(pathlib.Path(pgz).read_bytes(), files)
     k2.settle()
+    longest = 0
     for n in range(len(steps) + 1):
         if n and n == len(steps) and steps[-1] == ("key", NAMED["stop"]) and k2.m.ctrl == 0xB3:
             break                                       # left: the screen is Forge's again
@@ -241,6 +242,7 @@ def main():
             sys.exit(f"{pgz}: {done}, the pictures are {sprites}, not {w_sprites}")
         if n < len(steps):
             kind, value = steps[n]
+            began = k2.cpu.processorCycles
             if kind == "key":
                 k2.kernel.events.append((bytes([KEY, 0, 0, 0, value, value, 0]), b"", b""))
                 k2.kernel.events.append((bytes([RELEASED, 0, 0, 0, value, value, 0]), b"", b""))
@@ -252,10 +254,11 @@ def main():
                 for _ in range(value):
                     k2.kernel.frames += FRAMES_A_TICK
                     k2.settle()
+            longest = max(longest, k2.cpu.processorCycles - began)
     for path, text in zip(small[::2], want[len(steps) + 1:]):
         if files[path] != text:
             sys.exit(f"{pgz}: {path} is {files[path]}, not {text}")
-    print(f"{pathlib.Path(pgz).name}: {len(steps)} steps, the K2's screen is right after each")
+    print(f"{pathlib.Path(pgz).name}: {len(steps)} steps, the K2's screen is right after each; the longest took {longest / 6_290_000:.1f} s")
 
 
 if __name__ == "__main__":

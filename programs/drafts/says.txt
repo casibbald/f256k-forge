@@ -1,0 +1,43 @@
+# What Drafts says.  English | Bulgarian.  tools/make_says.py makes gen_says.h from it.
+# A native speaker has still to read the Bulgarian.
+NAME        | English                  | Български
+TITLE       | Drafts                   | Дама
+LANGUAGE    | Language                 | Език
+PLAYERS     | Players                  | Играчи
+ONE         | One, against the K2      | Един, срещу K2
+TWO         | Two                      | Двама
+LEVEL       | Level                    | Ниво
+YOU         | You are                  | Ти си с
+YOU_RED     | Red, and start           | Червените и започваш
+YOU_WHITE   | White                    | Белите
+SOUND       | Sound                    | Звук
+ON          | On                       | Да
+OFF         | Off                      | Не
+GO_ON       | Old game                 | Старата игра
+NEW         | New game                 | Нова игра
+RED         | Red                      | Червени
+WHITE       | White                    | Бели
+YOUR_TURN   | It is your turn          | Ти си на ход
+RED_TURN    | Red plays                | Червените са на ход
+WHITE_TURN  | White plays              | Белите са на ход
+MUST        | You must take!           | Трябва да вземеш!
+WHERE       | Where to?                | Накъде?
+THINKS      | The K2 thinks            | K2 мисли
+K2_PLAYS    | The K2 plays             | K2 играе
+YOU_WIN     | You win!                 | Ти печелиш!
+K2_WINS     | The K2 wins              | K2 печели
+RED_WINS    | Red wins!                | Червените печелят!
+WHITE_WINS  | White wins!              | Белите печелят!
+DRAW        | Nobody wins: a draw      | Равна игра
+TRY         | Try this                 | Опитай това
+WON         | Won at this level:       | Победи на това ниво:
+BACK        | Take a move back         | Върни хода
+HINT        | A hint                   | Подсказка
+TURN        | Turn the board           | Обърни дъската
+OTHER       | The next one             | Следващият
+DOWN        | Put it down              | Остави го
+ARROWS      | Arrows                   | Стрелки
+MOVE        | Move                     | Движи
+CHOOSE      | Choose                   | Избери
+NEXT        | Go on                    | Напред
+LEAVE       | Leave                    | Изход
