@@ -18,7 +18,7 @@ them.
 - [x] Menu bar, menus and submenus
 - [x] Folder window from the real card
 - [x] Applications menu made from the card
-- [x] Row of programs, with Piano Coach and SuperBASIC
+- [x] Rows of programs, each with its own picture, and SuperBASIC
 - [x] Keys shown on the screen, by the names on the keyboard
 - [x] A window that moves
 - [ ] Try a PS/2 mouse by hand
@@ -60,6 +60,7 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 Beside the milestones above: [PROGRAMS.md](PROGRAMS.md) has the list, what exists already, and the order.
 
 - [x] Names: who is at the K2
+- [x] Typing: tried in the emulator; still to try on a real K2, and to have the Bulgarian read
 - [x] Memory and Four in a Row: played in the emulator; still to try on a real K2, and to have the Bulgarian read
 - [x] Paint: tried in the emulator; still to try on a real K2 with a mouse, and to have the Bulgarian read
 - [x] Chess: tried in the emulator; still to try on a real K2, and to have the Bulgarian read

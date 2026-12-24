@@ -1,0 +1,32 @@
+# What Typing says.  English | Bulgarian.  tools/make_says.py makes gen_says.h from it.
+# A native speaker has still to read the Bulgarian.
+NAME        | English                  | Български
+TITLE       | Typing                   | Писане
+LANGUAGE    | Language                 | Език
+LETTERS     | Letters                  | Букви
+PHONETIC    | Phonetic                 | Фонетични
+BDS         | As on a typewriter       | БДС
+LESSON      | Lesson                   | Урок
+SOUND       | Sound                    | Звук
+ON          | On                       | Да
+OFF         | Off                      | Не
+RAIN        | Letters fall             | Падащи букви
+START       | Start the lesson         | Започни урока
+WORDS       | Words                    | Думи
+SENTENCES   | Sentences                | Изречения
+MISTAKES    | Mistakes                 | Грешки
+MINUTE      | Letters in a minute      | Букви в минута
+BEST        | Best                     | Най-добре
+RIGHT       | Right                    | Верни
+DONE        | Well done!               | Браво!
+SLOWER      | A little slower          | Малко по-бавно
+POINTS      | Points                   | Точки
+OVER        | All down!                | Паднаха
+KEYS        | Letter keys              | Букви
+TYPE        | Type                     | Пиши
+ARROWS      | Arrows                   | Стрелки
+MOVE        | Move                     | Движи
+CHOOSE      | Choose                   | Избери
+NEXT        | Next lesson              | Следващ урок
+AGAIN       | Again                    | Отново
+LEAVE       | Leave                    | Изход

@@ -36,10 +36,29 @@ static void start(const struct host_file *card)         /* with the card's windo
 	press(TAB ENTER);
 }
 
-int main(void)
+/* What the children have. */
+static const struct host_file full_card[] = {
+	{ "/Applications", 1, 0 },
+	{ "/Applications/Chess", 1, 0 }, { "/Applications/Chess/p.pgz", 0, 9 },
+	{ "/Applications/Drafts", 1, 0 }, { "/Applications/Drafts/p.pgz", 0, 9 },
+	{ "/Applications/Four in a Row", 1, 0 }, { "/Applications/Four in a Row/p.pgz", 0, 9 },
+	{ "/Applications/Memory", 1, 0 }, { "/Applications/Memory/p.pgz", 0, 9 },
+	{ "/Applications/Paint", 1, 0 }, { "/Applications/Paint/p.pgz", 0, 9 },
+	{ "/Applications/Piano Coach", 1, 0 }, { "/Applications/Piano Coach/p.pgz", 0, 9 },
+	{ "/Applications/Spelling B", 1, 0 }, { "/Applications/Spelling B/p.pgz", 0, 9 },
+	{ "/Applications/Sums", 1, 0 }, { "/Applications/Sums/p.pgz", 0, 9 },
+	{ "/Applications/Turtle", 1, 0 }, { "/Applications/Turtle/p.pgz", 0, 9 },
+	{ "/Applications/Typing", 1, 0 }, { "/Applications/Typing/p.pgz", 0, 9 },
+	{ "/Applications/Xenon 2", 1, 0 }, { "/Applications/Xenon 2/p.pgz", 0, 9 },
+	{ 0, 0, 0 }
+};
+
+int main(int argc, char **argv)
 {
 	unsigned roll = 1, i;
 	u8 action;
+
+	(void)argv;
 
 	/* what is there at first */
 	start(sample_card);
@@ -125,6 +144,20 @@ int main(void)
 	CHECK(!host_sees("C:/ "));
 	press(TAB ENTER);
 	CHECK(host_sees("C:/ "));
+
+	/* three rows of programs: up and down go from one to the next, and BASIC is the last */
+	bare_start(full_card);
+	CHECK(host_sees("Xenon 2") && host_sees("Four in a Row") && host_sees("BASIC"));
+	CHECK(press(DOWN ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/p.pgz"));
+	bare_start(full_card);
+	CHECK(press(RIGHT DOWN DOWN UP RIGHT ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Sums/p.pgz"));
+	bare_start(full_card);
+	press(UP LEFT RIGHT RIGHT RIGHT DOWN DOWN DOWN RIGHT ENTER);
+	CHECK(press(" ") == DO_BASIC);
+	if (argc > 1) {
+		bare_start(full_card);
+		host_picture("build/desktop-full.ppm");
+	}
 
 	/* no card, and an empty one */
 	start(0);

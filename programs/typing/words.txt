@@ -1,0 +1,39 @@
+# The words and sentences of Typing.  A line with [name] starts a list; tools/make_words.py makes gen_words.h.
+# Which of the words are used depends on the letters a child has learned.  Ч and ю are only on the BDS keyboard.
+# A native speaker has still to read the Bulgarian.
+[english words]
+dad sad lad fall all ask flask salad glass flag hall gas half dash glad fish dish
+jag egg leg he she see sea hide like side tea eat ate late lake tree read red fire
+rat star street dirt girl first yes they stay day two who low yellow flower water
+pig pet quiet quick pea apple help jump cup club cat back duck clock box fox six
+zoo size zebra lazy bed bird rabbit banana moon sun run green
+[english sentences]
+The cat sat on the mat.
+My dog runs fast.
+We like red apples.
+The moon is big.
+Birds sing in May.
+I see a blue ship.
+Frogs jump very far.
+Snow is cold.
+Our house has a red door.
+Ann has two small fish.
+[bulgarian words]
+лак скала халка флаг глас как да ад кал сал
+нота вана мама тон том нога тяга вата гора жаба
+баба дядо котка дом дъга вода риба книга луна лято зима море
+цвете хляб мляко сняг шапка щука ябълка заек слон вълк лисица
+къща топка фар път нос ръка крак око ухо сок сол нощ ден
+звезда птица игра песен роза дърво лист вятър тигър коза овца
+куче чай час пчела юли юни ключ
+[bulgarian sentences]
+Котката спи на стола.
+Мама пие кафе.
+Аз имам син балон.
+Луната е голяма.
+Кравата яде трева.
+Баба пее песен.
+Рибата плува в реката.
+Вълкът е сив.
+Утре ще вали сняг.
+Ние сме добри деца.

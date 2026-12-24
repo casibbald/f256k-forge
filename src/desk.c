@@ -26,9 +26,11 @@
 
 #define DRIVE_X         70
 #define DRIVE_Y         6
-#define DOCK_Y          48
+#define DOCK_Y          48      /* the last row of programs; there are up to three */
 #define DOCK_PITCH      16
-#define DOCK_MAX        5
+#define DOCK_PITCH_Y    10
+#define DOCK_ACROSS     5
+#define DOCK_MAX        15
 #define HINT_ROW        58
 #define ICON_CELLS      6
 
@@ -181,7 +183,19 @@ static void icon_label(u8 x, u8 y, const char *name, u8 is_chosen, u8 paper)
 
 static u8 app_icon(const char *name)
 {
-	return ends_with(name, "coach") || same_name(name, "coach") ? ICON_PIANO : ICON_APP;
+	static const char *const names[] = {
+		"Piano Coach", "Coach", "Spelling B", "Xenon 2", "Chess", "Drafts", "Turtle", "Four in a Row", "Memory", "Paint", "Sums", "Typing"
+	};
+	static const u8 icons[] = {
+		ICON_PIANO, ICON_PIANO, ICON_FACE_BEE, ICON_FACE_ROCKET, ICON_BLACK_KNIGHT, ICON_RED_MAN, ICON_TURTLE_4, ICON_APP_FOUR, ICON_APP_CARDS,
+		ICON_APP_PALETTE, ICON_APP_SUMS, ICON_APP_KEYS
+	};
+	u8 i;
+
+	for (i = 0; i < sizeof(icons); i++)
+		if (same_name(name, names[i]))
+			return icons[i];
+	return ICON_APP;
 }
 
 static void draw_entry(u8 i)            /* one of the window's, by its place in the listing */
@@ -296,20 +310,33 @@ static void draw_window(void)
 	draw_inside();
 }
 
+static u8 dock_x(u8 i)                  /* where a program's place begins */
+{
+	u8 across = dock_count < DOCK_ACROSS ? dock_count : DOCK_ACROSS;
+
+	return (u8)((COLS - across * DOCK_PITCH) / 2 + i % DOCK_ACROSS * DOCK_PITCH);
+}
+
+static u8 dock_y(u8 i)
+{
+	return (u8)(DOCK_Y - ((dock_count - 1) / DOCK_ACROSS - i / DOCK_ACROSS) * DOCK_PITCH_Y);
+}
+
 static void draw_dock(void)
 {
 	const char *name;
-	u8 i, x;
+	u8 i, x, y;
 
 	for (i = 0; i < DOCK_MAX; i++) {
 		if (i >= dock_count) {
 			plat_icon_off((u8)(SLOT_DOCK + i));
 			continue;
 		}
-		x = (u8)((COLS - dock_count * DOCK_PITCH) / 2 + i * DOCK_PITCH + (DOCK_PITCH - ICON_CELLS) / 2);
+		x = (u8)(dock_x(i) + (DOCK_PITCH - ICON_CELLS) / 2);
+		y = dock_y(i);
 		name = i + 1 == dock_count ? "BASIC" : programs.app[dock_app[i]].name;
-		plat_icon((u8)(SLOT_DOCK + i), i + 1 == dock_count ? ICON_BASIC : app_icon(name), x, DOCK_Y, ON_GROUND);
-		icon_label(x, DOCK_Y + ICON_CELLS + 1, name, zone == ZONE_DOCK && chosen[ZONE_DOCK] == i, C_CLEAR);
+		plat_icon((u8)(SLOT_DOCK + i), i + 1 == dock_count ? ICON_BASIC : app_icon(name), x, y, ON_GROUND);
+		icon_label(x, (u8)(y + ICON_CELLS + 1), name, zone == ZONE_DOCK && chosen[ZONE_DOCK] == i, C_CLEAR);
 	}
 }
 
@@ -495,16 +522,13 @@ static void draw_all(void)
 		draw_box();
 }
 
-/* What stands on the desktop, again: the window last, when it may be over the rest. */
+/* What stands on the desktop, again: the window last, for it may be over the rest. */
 static void draw_icons(void)
 {
 	draw_drives();
 	draw_face();
 	draw_dock();
-	if (win_x != WIN_HOME_X || win_y != WIN_HOME_Y)
-		draw_window();
-	else if (window_open)
-		draw_inside();
+	draw_window();
 }
 
 /* ---- the card ---- */
@@ -1047,6 +1071,12 @@ static void move(u8 key)
 			chosen[zone]--;
 		else if (key == KEY_RIGHT && at + 1 < dock_count)
 			chosen[zone]++;
+		else if (key == KEY_UP && at >= DOCK_ACROSS)
+			chosen[zone] = (u8)(at - DOCK_ACROSS);
+		else if (key == KEY_DOWN && at / DOCK_ACROSS < (dock_count - 1) / DOCK_ACROSS)
+			chosen[zone] = at + DOCK_ACROSS < dock_count ? (u8)(at + DOCK_ACROSS) : (u8)(dock_count - 1);
+		else
+			return;
 		draw_icons();
 		return;
 	}
@@ -1292,7 +1322,7 @@ static void click_who(u8 x, u8 y)
 
 u8 desk_click(u8 x, u8 y)
 {
-	u8 i, left;
+	u8 i;
 
 	if (box_title)
 		return desk_key(KEY_ENTER);
@@ -1337,11 +1367,9 @@ u8 desk_click(u8 x, u8 y)
 		return click_icon(ZONE_DRIVE, 0);
 	if (within(x, y, DRIVE_X - 3, FACE_Y, 12, 9))
 		return click_icon(ZONE_FACE, 0);
-	for (i = 0; i < dock_count; i++) {
-		left = (u8)((COLS - dock_count * DOCK_PITCH) / 2 + i * DOCK_PITCH);
-		if (within(x, y, left, DOCK_Y, DOCK_PITCH, 9))
+	for (i = 0; i < dock_count; i++)
+		if (within(x, y, dock_x(i), dock_y(i), DOCK_PITCH, 9))
 			return click_icon(ZONE_DOCK, i);
-	}
 	return DO_NOTHING;
 }
 

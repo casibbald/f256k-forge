@@ -14,7 +14,10 @@ Built. This picture is made by the program itself (`make pictures`).
 - **The bar** has the K2 menu first, then the running program's name and its own menus: Applications, File and View.
   Everything can be done from there: start a program, open the card, open what is chosen, close the window.
 - **The window** shows one folder. Its last row gives the whole name of what is chosen, and its size.
-- **The row of programs** is the first four in the Applications folder, and SuperBASIC.
+- **The rows of programs** are the first 14 in the Applications folder, and SuperBASIC. Those for children have a
+  picture each, which `src/desk.c` finds by the name; any other has a window with an arrow.
+
+![The desktop with all the programs for children](images/desktop-full.png)
 
 ![The Applications menu open on Games](images/menus.png)
 

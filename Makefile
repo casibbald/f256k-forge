@@ -33,7 +33,7 @@ help:
 # The programs for children.  Each has a folder in programs/, a test, and a folder as it goes on a card, in
 # build/card/Applications.  They share programs/kit.
 KIT       := $(wildcard programs/kit/*.[ch])
-PROGRAMS  := spelling sums drafts turtle chess paint memory four
+PROGRAMS  := spelling sums drafts turtle chess paint memory four typing
 DIR_spelling := programs/spelling-b
 DIR_sums     := programs/sums
 DIR_drafts   := programs/drafts
@@ -42,11 +42,15 @@ DIR_chess    := programs/chess
 DIR_paint    := programs/paint
 DIR_memory   := programs/memory
 DIR_four     := programs/four
+DIR_typing   := programs/typing
 ON_CARD   := build/card/Applications
 
 programs/%/gen_assets.h: programs/%/icons.txt assets/font.txt assets/icons.txt tools/make_assets.py
 	$(PYTHON) tools/make_assets.py $@ assets/icons.txt $<
 programs/memory/gen_assets.h: programs/paint/icons.txt
+programs/typing/gen_assets.h: programs/paint/icons.txt programs/sums/icons.txt
+programs/typing/gen_words.h: programs/typing/words.txt tools/make_words.py
+	$(PYTHON) tools/make_words.py $< $@
 programs/%/gen_says.h: programs/%/says.txt tools/make_says.py
 	$(PYTHON) tools/make_says.py $< $@
 
@@ -68,10 +72,11 @@ $(eval $(call PROGRAM,chess,$(DIR_chess),$(DIR_chess)/gen_says.h))
 $(eval $(call PROGRAM,paint,$(DIR_paint),$(DIR_paint)/gen_says.h))
 $(eval $(call PROGRAM,memory,$(DIR_memory),$(DIR_memory)/gen_says.h))
 $(eval $(call PROGRAM,four,$(DIR_four),$(DIR_four)/gen_says.h))
+$(eval $(call PROGRAM,typing,$(DIR_typing),$(DIR_typing)/gen_says.h $(DIR_typing)/gen_words.h))
 
 programs: $(PROGRAMS:%=build/%.pgz)
 	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts $(ON_CARD)/Turtle $(ON_CARD)/Chess $(ON_CARD)/Paint \
-		$(ON_CARD)/Memory $(ON_CARD)/Four\ in\ a\ Row
+		$(ON_CARD)/Memory $(ON_CARD)/Four\ in\ a\ Row $(ON_CARD)/Typing
 	cp build/spelling.pgz $(ON_CARD)/Spelling\ B/
 	cp -R $(DIR_spelling)/languages/. $(ON_CARD)/Spelling\ B/
 	cp build/sums.pgz $(ON_CARD)/Sums/
@@ -81,11 +86,13 @@ programs: $(PROGRAMS:%=build/%.pgz)
 	cp build/paint.pgz $(ON_CARD)/Paint/
 	cp build/memory.pgz $(ON_CARD)/Memory/
 	cp build/four.pgz $(ON_CARD)/Four\ in\ a\ Row/
+	cp build/typing.pgz $(ON_CARD)/Typing/
 
 # The programs as the K2 gets them, on a simulated 6502: is every screen what this computer's tests make of it?
 SIM       := .venv/bin/python tests/k2_sim.py
 PAINT_SIM := $(SIM) build/paint.pgz build/paint_prog_test
 MEMORY_SIM := $(SIM) build/memory.pgz build/memory_prog_test
+TYPING_SIM := $(SIM) build/typing.pgz build/typing_prog_test
 FOUR_SIM  := $(SIM) build/four.pgz build/four_prog_test
 CHESS_SIM := $(SIM) build/chess.pgz build/chess_prog_test
 TURTLE_SIM := $(SIM) build/turtle.pgz build/turtle_prog_test
@@ -100,6 +107,8 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(SUMS_SIM) "<up><up><up><up><up><right><right><left><up><right><up><right><right><right><down><down><right><up><up><up><down><enter><enter><down><down><enter><down><enter><enter><up><up><up><enter><up><up><enter>12<40><enter><enter><stop><stop>"
 	for k in "" "<right>" "<right><right>" "<right><right><right>" "<right><right><right><right>"; do for l in "" "<right>" "<right><right>" "<left>"; do \
 		$(SUMS_SIM) "<down><down>$$k<down>$$l<up><up><up><enter>$(SUMS_KEYS)" || exit 1; done; done
+	$(TYPING_SIM) "<enter>fff jjj ffjf fjf <4>q<enter><stop><up><enter><31><31>fjfjfj<31><31>jf<31><31><31><31><31><31><31><31><31><31><31><31><enter><stop><stop>"
+	$(TYPING_SIM) "<enter>AaKkRr <stop><up><up><up><left><left><left><down><down><down><enter>asdfjkl; <stop><up><up><up><up><right><up><enter><stop>" $(CHILD) /System/1-typing.txt=tests/child/1-typing.txt
 	$(FOUR_SIM) "<enter><enter><30><left><enter><30>h<enter><30>tt<30>1<enter><stop><enter><30><stop><stop>"
 	$(FOUR_SIM) "<up><up><up><up><right><right><right><up><up><enter><enter><30><left><enter><30><right><right><enter><30><stop><stop>" $(CHILD) /System/1-four.txt=tests/child/1-four.txt
 	$(FOUR_SIM) "<enter>1<enter><12><12><12><enter><stop>" $(CHILD) /System/1-four.txt=tests/child/1-four.txt
@@ -122,7 +131,7 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 
 # The same with random keys.
 test-random: programs $(PROGRAMS:%=build/%_prog_test) .venv
-	for p in $(PROGRAMS) chess-lessons chess-promotes memory-letters memory-sums four-two; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
+	for p in $(PROGRAMS) chess-lessons chess-promotes memory-letters memory-sums four-two typing-bds typing-rain; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
 
 deps:
 	scripts/deps.sh
@@ -130,7 +139,7 @@ deps:
 toolchain: deps
 	$(MAKE) -C third_party/oscar64/make compiler
 
-src/gen_assets.h: assets/font.txt assets/icons.txt tools/make_assets.py
+src/gen_assets.h: assets/font.txt assets/icons.txt programs/chess/icons.txt programs/drafts/icons.txt programs/turtle/icons.txt tools/make_assets.py
 	$(PYTHON) tools/make_assets.py
 
 test: $(TESTS:%=build/%_test) $(PROGRAMS:%=build/%_prog_test)
@@ -144,8 +153,9 @@ build/pictures: tests/pictures.c tests/plat_host.c $(CORE) $(HEADERS)
 	@mkdir -p build
 	$(HOSTCC) $(HOSTFLAGS) -Isrc -o $@ $< tests/plat_host.c $(CORE)
 
-pictures: build/pictures $(PROGRAMS:%=build/%_prog_test)
+pictures: build/pictures build/desk_test $(PROGRAMS:%=build/%_prog_test)
 	build/pictures
+	build/desk_test pictures
 	build/spelling_prog_test $(DIR_spelling)/languages pictures
 	build/sums_prog_test pictures
 	build/drafts_prog_test pictures
@@ -154,6 +164,7 @@ pictures: build/pictures $(PROGRAMS:%=build/%_prog_test)
 	build/paint_prog_test pictures
 	build/memory_prog_test pictures
 	build/four_prog_test pictures
+	build/typing_prog_test pictures
 	@mkdir -p docs/images
 	$(PYTHON) tools/ppm2png.py docs/images build/*.ppm
 

@@ -1,0 +1,5 @@
+Typing 1
+set 1 2 0
+lesson 5 16 17
+fastest 60 40 0
+points 24 0 3

@@ -64,18 +64,22 @@ def c_bytes(data):
 
 def main():
     font = read_font(ROOT / "assets/font.txt")
-    colours, icons, borrowed = {}, [], []
+    colours, icons, borrowed = {}, [], []       # borrowed: a list for each file
     output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/gen_assets.h"
     for path in map(Path, sys.argv[2:] or [ROOT / "assets/icons.txt"]):
-        icons.append(read_icons(path, colours, borrowed))
-    if len(icons) == 2:
+        borrowed.append([])
+        icons.append(read_icons(path, colours, borrowed[-1]))
+    if borrowed[-1]:
         shelf = {None: dict(icons[0])}
-        for _, folder in borrowed:
+        for _, folder in borrowed[-1]:
             if folder not in shelf:
                 theirs = read_icons(ROOT / "programs" / folder / "icons.txt", dict(colours), [])
                 # what is see-through there is what the icon stands on here
                 shelf[folder] = {name: [[dot or 1 for dot in row] for row in rows] for name, rows in theirs}
-        icons[0] = [(name, shelf[folder][name]) for name, folder in borrowed]
+        asked = [(name, shelf[folder][name]) for name, folder in borrowed[-1]]
+        icons = [asked, icons[1]] if len(icons) == 2 else [icons[0], asked]
+    elif len(icons) == 2:
+        icons[0] = []
     icons = sum(icons, [])
     out = ["/* Made by tools/make_assets.py from assets/: do not edit. */",
            "#ifndef GEN_ASSETS_H", "#define GEN_ASSETS_H", "", f"#define ICON_EDGE {EDGE}", f"#define ICON_SIZE {SIZE + 2 * EDGE}"]

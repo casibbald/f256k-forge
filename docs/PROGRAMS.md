@@ -16,7 +16,7 @@ and the numbers are those of its page. Piano Coach and Xenon 2 are projects of t
 | 9 | [Pixels](programs/09-pixels.md) | The bitmap editor: small pictures, dot by dot, for games. |  |
 | 10 | [PETSCII editor](programs/10-petscii.md) | Pictures from characters, as on old home computers. |  |
 | 11 | [Solitaire](programs/11-solitaire.md) | Klondike, the one most people know. |  |
-| 12 | [Typing](programs/12-typing.md) | Finding the letters without looking. |  |
+| 12 | [Typing](programs/12-typing.md) | Finding the letters without looking, and a game with falling letters. | Works in the emulator |
 | 13 | [Writer](programs/13-writer.md) | Stories and letters, in large type. |  |
 | 14 | [Memory and Four in a Row](programs/14-two-games.md) | Two small games for two at one keyboard, and for the youngest. | Work in the emulator |
 | 15 | [World](programs/15-world.md) | Where things are: countries, capitals and flags. |  |

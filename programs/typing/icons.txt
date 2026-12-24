@@ -1,0 +1,6 @@
+# Typing's pictures.
+borrow face_star
+borrow heart from paint
+borrow app_keys
+borrow star from sums
+borrow star_grey from sums
