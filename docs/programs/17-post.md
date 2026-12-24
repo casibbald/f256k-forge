@@ -62,7 +62,7 @@ mail arriving by itself, and any address outside the list.
 | --- | --- |
 | C8 | Letters are written in the [Editor](13-editor.md), with everything it has. There is no second editor |
 | C9 | In the Editor, CTRL P or the Post menu asks who a page is for. Only people the child may write to are shown |
-| C10 | Before it goes, one screen says what goes to whom, and who gets a copy |
+| C10 | Before it goes, one screen says what goes to whom, and, if the parents want it told, who gets a copy |
 | C11 | A page goes as an `.rtf` attachment, with its plain words in the letter too, so that it can be read on a telephone. A letter goes as plain words alone |
 | C12 | Without Wi-Fi the letter waits on the card and goes the next time |
 
@@ -91,7 +91,9 @@ mail arriving by itself, and any address outside the list.
 | P5 | "Try it" checks sending, fetching, and that the server is who it says, before anything is kept |
 | P6 | Every letter that any child sends goes to both parents too, as a hidden copy (Bcc). Two addresses, one setting for the whole K2 |
 | P6a | It cannot be switched off for a child or a letter. Until at least one address is there, nothing can be sent |
-| P6b | Whoever gets the letter does not see the copies or the parents' addresses. The child is told on the screen before sending |
+| P6b | Whoever gets the letter does not see the copies or the parents' addresses |
+| P6c | "Letters that come in too": what reaches a child is passed on to both parents. Yes at first |
+| P6d | "Tell the child": a line before sending says that a copy goes to the parents. Yes at first; with No, no screen of the child's says anything of copies |
 | P7 | The Wi-Fi is one for the whole K2 |
 | P8 | All of this is behind the PIN. It locks itself after 2 minutes without a key, and when Post is left |
 
@@ -149,11 +151,27 @@ For each person with "Get from", in one encrypted connection:
    sender's address alone is easy to forge.
 5. From the letter's plan (`BODYSTRUCTURE`) choose the plain words, or failing that the web page's words without its
    marks. Fetch those only, 30,000 letters at most.
-6. Write it to the card. Then, and only then, mark it as read.
+6. Write it to the card, held back from the child. Then, and only then, mark it as read on the server.
+7. If letters that come in are copied: pass it on to the parents (below).
+8. Show it to the child.
 
 A letter that fails 3 or 4 is left as it was. The child is not told; a parent finds it in the mailbox, unread.
 
 The letter's number on the server (its UID) is kept, so that one is never fetched twice.
+
+### Passing it on to the parents
+
+- As a letter of its own from the child's mailbox: "Granny to Anna: The cat has kittens", with the words the child gets, and
+  a line for what stayed behind. Answering it goes to Granny, not to Anna.
+- Sent after the fetching, because the module has one encrypted connection at a time: so there is a second, short visit to
+  the sending server, and only when something has come.
+- Until the server has accepted it, the letter stays held back, and it is tried again the next time. So a parent never has a
+  letter later than the child.
+- A letter from one parent is passed on to the other only.
+- It holds only for people on the list. Mail from anyone else stays where it is, and the provider's own forwarding is the
+  way to see that too, without the K2.
+
+### One visit
 
 ```mermaid
 sequenceDiagram
@@ -171,8 +189,12 @@ sequenceDiagram
     S-->>K: Two numbers
     K->>S: Sender, subject, verdict, without marking it
     K->>S: The words
-    K->>K: On the card
+    K->>K: On the card, held back
     K->>S: Mark as read
+    K->>W: Close. If something has come: connect again, port 465
+    K->>S: The same words, to both parents
+    S-->>K: Accepted
+    K->>K: Now the child sees them
     K->>W: Close, and leave the Wi-Fi
 ```
 
@@ -182,6 +204,9 @@ sequenceDiagram
   only when it was chosen.
 - The parents' copies are further recipients of the same letter (`RCPT TO`), in one sending, and nothing in the letter itself
   names them. A parent who is the recipient gets it once, not twice.
+- Nobody is served first. The server is asked about all three addresses, and answers for each, **before** it is given the
+  letter. Then it takes the letter once, for all of them. So it is all or none, without waiting for anything.
+- That answer means "accepted", not "delivered": mail has no sure word of delivery, and Post does not wait for one.
 - If the server refuses a parent's address, the letter waits, and the screen says that a parent must look at Copies. No letter
   goes without its copies. An address that is accepted now and fails later sends a notice to the child's mailbox, which
   only a parent opens.
@@ -290,7 +315,7 @@ Wi-Fi, the PIN, the parents' two addresses, the time zone. About 7 KB, in a bloc
 | 1 | **The mail's language,** on the Mac: SMTP, IMAP, MIME, against servers of our own | Every kind of letter in the test set is read right, also cut into pieces at every byte |
 | 2 | **For parents:** PIN, list, mailbox, Wi-Fi, in the cartridge | Power pulled at every step of writing leaves the old settings or the new |
 | 3 | **Send,** from the Editor | The teacher opens a report written on the K2 |
-| 4 | **Fetch and read** | The six points above hold against a server full of traps |
+| 4 | **Fetch and read** | The points under "How letters are fetched" hold against a server full of traps |
 | 5 | **Both children, a week** | They use it without being helped, and nothing had to be mended by hand |
 
 ## Tests
@@ -302,6 +327,9 @@ Wi-Fi, the PIN, the parents' two addresses, the time zone. About 7 KB, in a bloc
   nothing but a picture, of 20 MB. For each: did the right thing reach the card, and is the rest still unread?
 - Copies: every letter in the tests has reached all three; the recipient's own copy, read as it came, holds neither parent's
   address; with one parent refused, none of the three has it.
+- Passing on: cut off before, during and after it. The child never sees a letter that the parents' server has not accepted,
+  and no letter is lost or marked as read too early. With "Tell the child" at No, the word "copy" is on none of the
+  child's screens.
 - The settings: power cut after every byte written, both copies damaged, 5 wrong tries with a restart between.
 - Random keys, as for every program.
 - With real mailboxes only at the end, and never with a child's.
@@ -319,7 +347,8 @@ Wi-Fi, the PIN, the parents' two addresses, the time zone. About 7 KB, in a bloc
 
 ## Decided
 
-- 24 December 2026: every letter a child sends goes to both parents as a hidden copy.
+- 24 December 2026: every letter a child sends goes to both parents as a hidden copy. Without a parent's address nothing goes
+  out. Whether the child is told is a setting.
 
 ## Still to decide
 
@@ -327,6 +356,7 @@ Wi-Fi, the PIN, the parents' two addresses, the time zone. About 7 KB, in a bloc
 | --- | --- |
 | May brothers and sisters open each other's letters? "Who is here?" has no lock | Version 1 as it is; later a secret picture for each child |
 | Should parents see, behind the PIN, who else has written, to add them in one step? | Yes, after version 1 |
+| Letters that come in: held back until the parents' copy is accepted, or shown at once? | Held back: it is a few seconds, and there is one rule for both ways |
 | Does a teacher's corrected `.rtf` come back to the K2? | After version 1: only `.rtf` and `.txt`, only from the list |
 | Which provider for the children's mailboxes? | Whichever passes milestone 0; Gmail is tried first |
 
