@@ -42,10 +42,11 @@
 
 /* ---- menus ---- */
 #define MENU_NONE       0xff
-#define MENU_K2         0
-#define MENU_FILE       1
-#define MENU_VIEW       2
-#define MENU_APPS       3
+#define MENU_K2         0       /* these are in the bar, from left to right */
+#define MENU_APPS       1
+#define MENU_FILE       2
+#define MENU_VIEW       3
+#define BAR_MENUS       4
 #define MENU_SYSTEM     4
 #define MENU_GROUP      5       /* and up: a folder of programs */
 
@@ -60,10 +61,11 @@
 #define CMD_CLOSE       8
 #define CMD_AGAIN       9
 #define CMD_MOVE        10
+#define CMD_DRIVE       11
 #define CMD_MENU        0x40    /* + the menu it opens */
 #define CMD_APP         0x80    /* + which program */
 
-#define ITEMS_MAX       (APPS_MAX + GROUPS_MAX + 4)
+#define ITEMS_MAX       (APPS_MAX + GROUPS_MAX + 6)
 #define DEEPEST         3
 
 struct item
@@ -101,8 +103,8 @@ static u8   clock_hours = 0xff, clock_minutes;
 static const char *box_title, *box_line[3];
 static char box_words[24];
 
-static const char *const bar_words[3] = { "K2", "File", "View" };
-static const u8 bar_x[3] = { 0, 13, 19 };       /* the running program's name is between K2 and File */
+static const char *const bar_words[BAR_MENUS] = { "K2", "Applications", "File", "View" };
+static const u8 bar_x[BAR_MENUS] = { 0, 13, 27, 33 };   /* the running program's name is after K2 */
 
 /* ---- drawing ---- */
 static void draw_clock(void)
@@ -127,7 +129,7 @@ static void draw_bar(void)
 	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, 2, G_LINE_BOTTOM, COLS, INK(C_INK, C_WHITE));
-	for (i = 0; i < 3; i++) {
+	for (i = 0; i < BAR_MENUS; i++) {
 		open = depth && open_menu[0].which == i;
 		x = bar_x[i];
 		width = (u8)(text_length(bar_words[i]) + 2);
@@ -368,7 +370,8 @@ static void draw_hints(void)
 		x = hint(x, "RUN STOP", "Menu");
 		x = hint(x, "Arrows", "Move");
 		x = hint(x, "RETURN", "Open");
-		x = hint(x, "BS", "Back");
+		if (window_open)
+			x = hint(x, "BS", folder[1] ? "Back" : "Close");
 		hint(x, "TAB", "Next");
 	}
 }
@@ -471,36 +474,38 @@ static void push_menu(u8 which, u8 x, u8 y)
 	case MENU_K2:
 		add_item(m, "About this K2", 0, CMD_ABOUT);
 		add_item(m, "", 0, CMD_RULE);
-		add_item(m, "Applications", 0, CMD_MENU + MENU_APPS);
 		add_item(m, "System", 0, CMD_MENU + MENU_SYSTEM);
 		add_item(m, "", 0, CMD_RULE);
 		add_item(m, "Restart", 0, CMD_RESTART);
 		break;
 	case MENU_FILE:
-		add_item(m, "Open", "RETURN", CMD_OPEN);
-		add_item(m, "Go up a folder", "BS", CMD_UP);
-		add_item(m, "Close window", 0, CMD_CLOSE);
+		add_item(m, "Open the SD card", 0, CMD_DRIVE);
+		add_item(m, "Open what is chosen", "RETURN", CMD_OPEN);
+		add_item(m, "", 0, CMD_RULE);
+		add_item(m, "Go up a folder", "BS", window_open && folder[1] ? CMD_UP : CMD_LATER);
+		add_item(m, "Close the window", window_open && !folder[1] ? "BS" : NULL, window_open ? CMD_CLOSE : CMD_LATER);
 		break;
 	case MENU_VIEW:
 		add_item(m, "Read the card again", 0, CMD_AGAIN);
 		add_item(m, "Move the window", 0, window_open ? CMD_MOVE : CMD_LATER);
 		break;
 	case MENU_APPS:
-		add_item(m, "Files", 0, CMD_LATER);
-		add_item(m, "Editor", 0, CMD_LATER);
-		add_item(m, "Terminal", 0, CMD_LATER);
-		if (programs.count)
-			add_item(m, "", 0, CMD_RULE);
 		for (i = 0; i < programs.groups; i++)
 			add_item(m, programs.group[i], 0, (u8)(CMD_MENU + MENU_GROUP + i));
 		for (i = 0; i < programs.count; i++)
 			if (programs.app[i].group == GROUP_NONE)
 				add_item(m, programs.app[i].name, 0, (u8)(CMD_APP + i));
+		if (!m->count)
+			add_item(m, card_in ? "No programs yet" : "There is no card", 0, CMD_LATER);
+		add_item(m, "", 0, CMD_RULE);
+		add_item(m, "SuperBASIC", 0, CMD_BASIC);
+		add_item(m, "", 0, CMD_RULE);
+		add_item(m, "Files", 0, CMD_LATER);
+		add_item(m, "Editor", 0, CMD_LATER);
+		add_item(m, "Terminal", 0, CMD_LATER);
 		break;
 	case MENU_SYSTEM:
 		add_item(m, "Card information", 0, CMD_CARD);
-		add_item(m, "", 0, CMD_RULE);
-		add_item(m, "SuperBASIC", 0, CMD_BASIC);
 		break;
 	default:
 		group = (u8)(which - MENU_GROUP);
@@ -647,6 +652,13 @@ static void open_window(void)
 	read_card();
 }
 
+static void close_window(void)
+{
+	window_open = 0;
+	if (zone == ZONE_WINDOW)
+		zone = ZONE_DRIVE;                      /* RETURN opens it again */
+}
+
 static u8 open_zone(void)               /* Enter, or a click on what is chosen */
 {
 	u8 action = DO_NOTHING;
@@ -693,9 +705,10 @@ static u8 command(u8 what)
 		go_up();
 		break;
 	case CMD_CLOSE:
-		window_open = 0;
-		if (zone == ZONE_WINDOW)
-			zone = ZONE_DRIVE;
+		close_window();
+		break;
+	case CMD_DRIVE:
+		open_window();
 		break;
 	case CMD_AGAIN:
 		read_card();
@@ -739,14 +752,14 @@ static u8 menu_key(u8 key)
 	case KEY_RIGHT:
 		if (m->chosen != MENU_NONE && (m->item[m->chosen].command & 0xc0) == CMD_MENU)
 			return menu_enter();
-		open_bar_menu(which == 2 ? 0 : (u8)(which + 1));
+		open_bar_menu(which + 1 == BAR_MENUS ? 0 : (u8)(which + 1));
 		draw_all();
 		break;
 	case KEY_LEFT:
 		if (depth > 1)
 			depth--;
 		else
-			open_bar_menu(which ? (u8)(which - 1) : 2);
+			open_bar_menu(which ? (u8)(which - 1) : BAR_MENUS - 1);
 		draw_all();
 		break;
 	case KEY_ENTER:
@@ -875,7 +888,12 @@ void desk_start(void)
 {
 	depth = moving = held = 0;
 	box_title = NULL;
-	open_window();
+	window_open = 0;                                /* the desktop is clear until something is opened */
+	zone = ZONE_DOCK;
+	chosen[ZONE_DOCK] = 0;
+	folder[0] = '/';
+	folder[1] = 0;
+	read_card();
 	draw_all();
 }
 
@@ -927,8 +945,13 @@ u8 desk_key(u8 key)
 		break;
 	case KEY_ENTER:
 		return open_zone();
-	case KEY_BACKSPACE:
-		go_up();
+	case KEY_BACKSPACE:                             /* up a folder; from the top one, the window closes */
+		if (!window_open)
+			break;
+		if (folder[1])
+			go_up();
+		else
+			close_window();
 		draw_all();
 		break;
 	case KEY_LEFT:
@@ -996,7 +1019,7 @@ u8 desk_click(u8 x, u8 y)
 		return desk_key(KEY_ENTER);
 	moving = 0;
 	if (y < BAR_ROWS) {
-		for (i = 0; i < 3; i++)
+		for (i = 0; i < BAR_MENUS; i++)
 			if (within(x, 0, bar_x[i], 0, (u8)(text_length(bar_words[i]) + 2), 1)) {
 				if (depth && open_menu[0].which == i)
 					depth = 0;

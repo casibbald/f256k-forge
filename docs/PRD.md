@@ -65,7 +65,8 @@ The look sits between Atari and Mac, as the [screen designs](DESIGN.md) show.
 
 - **From Atari:** one menu bar, drives on the desktop, flat blocks of colour and sharp edges
 - **From Mac:** the running program’s name and its own menus in the bar, and folders that open in a window
-- **K2 menu:** always first, with Applications and System submenus
+- **K2 menu:** always first, with a System submenu
+- **Applications menu:** in the bar, one step from any program; everything can be started and closed without a mouse
 - **One folder window at a time;** the two-panel file commander handles copying and moving
 
 | Folder on the card | What goes in it |

@@ -23,11 +23,17 @@ static u8 press(const char *keys)
 #define BACK    "\010"
 #define TAB     "\011"
 
-static void start(const struct host_file *card)
+static void bare_start(const struct host_file *card)
 {
 	host_card = card;
 	host_clear();
 	desk_start();
+}
+
+static void start(const struct host_file *card)         /* with the card's window open */
+{
+	bare_start(card);
+	press(TAB ENTER);
 }
 
 int main(void)
@@ -55,7 +61,9 @@ int main(void)
 	CHECK(host_sees("C:/Projects ") && host_sees("hello.bas"));
 	press(BACK);
 	CHECK(host_sees("C:/ "));
-	press(BACK);                                    /* already at the top */
+	press(BACK);                                    /* from the top: the window closes, and RETURN opens it */
+	CHECK(!host_sees("C:/ "));
+	press(BACK ENTER);
 	CHECK(host_sees("C:/ "));
 
 	/* a program from the window */
@@ -69,35 +77,48 @@ int main(void)
 		action = press("\001" RIGHT ENTER);     /* the other name that starts with c */
 	CHECK(action == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
 
-	/* the menus */
-	start(sample_card);
+	/* the desktop is clear at first, and the top menu does everything */
+	bare_start(sample_card);
+	CHECK(!host_sees("C:/") && host_sees("C: SD card") && host_sees("Applications") && !host_sees("Close"));
+	CHECK(press(ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
+	bare_start(sample_card);
 	press(BREAK);
 	CHECK(host_sees("About this K2") && host_sees("Restart"));
-	press(DOWN RIGHT);
-	CHECK(host_sees("Editor") && host_sees("Games") && host_sees("Terminal"));
+	press(RIGHT);
+	CHECK(host_sees("Games") && host_sees("SuperBASIC") && host_sees("Editor") && host_sees("Terminal") && !host_sees("About this K2"));
 	press(RIGHT);
 	CHECK(host_sees("Invaders") && host_sees("Snake"));
 	action = press(DOWN ENTER);
 	CHECK(action == DO_RUN && !strcmp(desk_run_path(), "/Applications/Games/Snake/snake.pgz"));
-	CHECK(!host_sees("About this K2"));
+	CHECK(!host_sees("SuperBASIC"));
+	CHECK(press(BREAK RIGHT DOWN ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
+	CHECK(press(BREAK RIGHT UP ENTER) == DO_BASIC);
 	press(BREAK LEFT);
 	CHECK(host_sees("Read the card again"));
 	press(LEFT);
 	CHECK(host_sees("Go up a folder"));
 	press(BREAK);
 	CHECK(!host_sees("Go up a folder"));
+	press(BREAK LEFT LEFT ENTER);                   /* File: open the card */
+	CHECK(host_sees("C:/ "));
+	press("p" BREAK LEFT LEFT DOWN ENTER);          /* open what is chosen */
+	CHECK(host_sees("C:/Projects "));
+	press(BREAK LEFT LEFT DOWN DOWN ENTER);         /* up a folder */
+	CHECK(host_sees("C:/ "));
+	press(BREAK LEFT LEFT UP ENTER);                /* close the window */
+	CHECK(!host_sees("C:/"));
 	CHECK(press(BREAK UP ENTER) == DO_RESTART);
-	CHECK(press(BREAK DOWN DOWN RIGHT DOWN ENTER) == DO_BASIC);
 	press(BREAK ENTER);
 	CHECK(host_sees("Forge, first desktop"));
 	press(" ");
 	CHECK(!host_sees("Forge, first desktop"));
 
 	/* the row of programs, and the drive */
+	start(sample_card);
 	press(TAB);
 	CHECK(press(ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
 	CHECK(press(RIGHT RIGHT RIGHT RIGHT ENTER) == DO_BASIC);
-	press(BREAK RIGHT DOWN DOWN ENTER);             /* close the window */
+	press(BREAK LEFT LEFT UP ENTER);                /* close the window */
 	CHECK(!host_sees("C:/ "));
 	press(TAB ENTER);
 	CHECK(host_sees("C:/ "));
@@ -120,7 +141,7 @@ int main(void)
 	/* the mouse */
 	start(sample_card);
 	CHECK(desk_click(1, 1) == DO_NOTHING && host_sees("About this K2"));
-	desk_click(3, 8);
+	desk_click(16, 1);
 	CHECK(host_sees("Piano Coach") && host_sees("Games"));
 	desk_click(70, 40);
 	CHECK(!host_sees("About this K2"));

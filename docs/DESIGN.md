@@ -8,22 +8,24 @@ the artwork, the font included, is drawn for this project (`assets/`).
 
 Built. This picture is made by the program itself (`make pictures`).
 
-![The desktop: a menu bar, a window with folders, the SD card and three programs](images/desktop.png)
+![The desktop: a menu bar, the SD card and a row of programs](images/desktop.png)
 
-- **The bar** has the K2 menu first, then the running program's name and its own menus.
+- **The desktop is clear at first.** A window opens only when it is asked for.
+- **The bar** has the K2 menu first, then the running program's name and its own menus: Applications, File and View.
+  Everything can be done from there: start a program, open the card, open what is chosen, close the window.
 - **The window** shows one folder. Its last row gives the whole name of what is chosen, and its size.
 - **The row of programs** is the first four in the Applications folder, and SuperBASIC.
 
-![The K2 menu open on Applications, then Games](images/menus.png)
+![The Applications menu open on Games](images/menus.png)
 
-The Applications menu is made from the card. A folder with a `.pgz` in it is a program. A folder with
+RUN STOP, right, RETURN starts the first program. The Applications menu is made from the card. A folder with a `.pgz` in it is a program. A folder with
 only folders in it becomes a submenu. Things not built yet are grey.
 
 | Key | On the desktop | In a menu |
 | --- | --- | --- |
 | Arrows | Move the choice | Move; right opens a submenu |
 | RETURN | Open or start it | Choose it |
-| BS | Up a folder | Close the menu |
+| BS | Up a folder; from the top one, close the window | Close the menu |
 | RUN STOP, or the Foenix key | Open the K2 menu | Close the menu |
 | TAB | Window, programs, drive | |
 | A letter | The next name that starts with it | |
