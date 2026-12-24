@@ -192,7 +192,7 @@ class K2:
     def screen(self):
         chars, colours = self.m.pages[2], self.m.pages[3]
         sprites = []
-        for i in range(32):
+        for i in range(40):
             s = self.m.pages[0][SPRITES + i * 8:SPRITES + i * 8 + 8]
             if s[0] & 1:
                 address, x, y = int.from_bytes(s[1:4], "little"), s[4] | s[5] << 8, s[6] | s[7] << 8

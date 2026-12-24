@@ -23,7 +23,7 @@ Press RUN STOP for the menu, the arrows to move and RETURN to open. The bottom l
 the keys. All of them are in [the design](docs/DESIGN.md).
 
 `make` also builds **Spelling B**, a spelling game, **Sums**, for plus, minus, times and divide, and
-**Drafts**, and **Turtle**, which draws what it is told, all in English and Bulgarian. Copy their folders from `build/card/Applications` to `Applications` on the card.
+**Drafts**, **Chess**, and **Turtle**, which draws what it is told, all in English and Bulgarian. Copy their folders from `build/card/Applications` to `Applications` on the card.
 
 Programs go in a folder of their own in `Applications` on the card, such as `Applications/Snake/snake.pgz`.
 

@@ -1,0 +1,7 @@
+Chess 1
+words 0
+players 1
+level 5
+child 1
+wins 3 1 0 0 0 0
+board R.BQ.RK.PPPP.PPP..N..N....B.P.....b.p.....n..n..pppp.pppr.bqk..r 1 12 136 4

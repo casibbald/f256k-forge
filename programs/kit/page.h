@@ -13,6 +13,7 @@
 void page_show(u8 on);
 void page_clear(u8 colour);
 void page_dot(u16 x, u8 y, u8 colour);          /* on the page: x 0-319, y PAGE_TOP to PAGE_END - 1 */
+void page_box(u16 x, u8 y, u8 width, u8 height, u8 colour);       /* filled; anywhere on the screen */
 void page_sprite(u8 slot, u8 kind, int x, int y);       /* an icon at any dot; it may stand partly outside */
 
 #endif

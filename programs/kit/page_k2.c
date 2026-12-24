@@ -57,6 +57,31 @@ void page_dot(u16 x, u8 y, u8 colour)
 	POKE(MMU_MEM_BANK_5, was);
 }
 
+void page_box(u16 x, u8 y, u8 width, u8 height, u8 colour)
+{
+	u16 low, high, at;
+	u8  block, n, was = PEEK(MMU_MEM_BANK_5);
+
+	for (; height; height--) {
+		low = ((u16)y << 6) + x;                /* as in page_dot() */
+		high = (u16)y + (low >> 8);
+		block = (u8)(PAGE_BLOCK + (high >> 5));
+		at = 0xa000u + ((high & 31) << 8) + (low & 255);
+		POKE(MMU_MEM_BANK_5, block);
+		for (n = width; n; n--) {
+			*(volatile byte *)at = colour;
+			at++;
+			if (at == 0xc000u) {
+				at = 0xa000u;
+				block++;
+				POKE(MMU_MEM_BANK_5, block);
+			}
+		}
+		y++;
+	}
+	POKE(MMU_MEM_BANK_5, was);
+}
+
 void page_sprite(u8 slot, u8 kind, int x, int y)
 {
 	uint16_t sprite = VKY_SP0_CTRL + slot * 8;

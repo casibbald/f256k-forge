@@ -1,0 +1,7 @@
+Chess 1
+words 0
+players 2
+level 1
+child 1
+wins 0 0 0 0 0 0
+board R...K..R........................................PP.P.P.P.....k.. 1 3 136 0

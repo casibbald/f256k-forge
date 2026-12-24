@@ -97,6 +97,8 @@ oscar64, built from the `f256k-support` branch. It has quirks:
 - `sizeof` needs brackets, and `x ? pointer : 0` needs `NULL`.
 - It works out what values a number can have, and has got that wrong: a comparison that is sometimes true became "never".
   A small table instead of the comparison helped.
+- It has put nothing on the board where `board[*at++]` and then `board[*at]` in a loop did it; a number instead of the
+  pointer worked.
 - It has left out part of a function: three calls in a row that differed in one small sum (`y - 1`, `y`, `y + 1`).
   `make test-k2` finds such things.
 - It has crashed on a tiny function that filled a small array and passed it on, and made wrong code for long `||` chains.

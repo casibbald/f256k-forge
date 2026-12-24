@@ -31,11 +31,12 @@ help:
 # The programs for children.  Each has a folder in programs/, a test, and a folder as it goes on a card, in
 # build/card/Applications.  They share programs/kit.
 KIT       := $(wildcard programs/kit/*.[ch])
-PROGRAMS  := spelling sums drafts turtle
+PROGRAMS  := spelling sums drafts turtle chess
 DIR_spelling := programs/spelling-b
 DIR_sums     := programs/sums
 DIR_drafts   := programs/drafts
 DIR_turtle   := programs/turtle
+DIR_chess    := programs/chess
 ON_CARD   := build/card/Applications
 
 programs/%/gen_assets.h: programs/%/icons.txt assets/font.txt assets/icons.txt tools/make_assets.py
@@ -57,17 +58,20 @@ $(eval $(call PROGRAM,spelling,$(DIR_spelling),))
 $(eval $(call PROGRAM,sums,$(DIR_sums),$(DIR_sums)/gen_says.h))
 $(eval $(call PROGRAM,drafts,$(DIR_drafts),$(DIR_drafts)/gen_says.h))
 $(eval $(call PROGRAM,turtle,$(DIR_turtle),$(DIR_turtle)/gen_says.h))
+$(eval $(call PROGRAM,chess,$(DIR_chess),$(DIR_chess)/gen_says.h))
 
 programs: $(PROGRAMS:%=build/%.pgz)
-	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts $(ON_CARD)/Turtle
+	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts $(ON_CARD)/Turtle $(ON_CARD)/Chess
 	cp build/spelling.pgz $(ON_CARD)/Spelling\ B/
 	cp -R $(DIR_spelling)/languages/. $(ON_CARD)/Spelling\ B/
 	cp build/sums.pgz $(ON_CARD)/Sums/
 	cp build/drafts.pgz $(ON_CARD)/Drafts/
 	cp build/turtle.pgz $(ON_CARD)/Turtle/
+	cp build/chess.pgz $(ON_CARD)/Chess/
 
 # The programs as the K2 gets them, on a simulated 6502: is every screen what this computer's tests make of it?
 SIM       := .venv/bin/python tests/k2_sim.py
+CHESS_SIM := $(SIM) build/chess.pgz build/chess_prog_test
 TURTLE_SIM := $(SIM) build/turtle.pgz build/turtle_prog_test
 DRAFTS_SIM := $(SIM) build/drafts.pgz build/drafts_prog_test
 SUMS_SIM  := $(SIM) build/sums.pgz build/sums_prog_test
@@ -80,6 +84,9 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(SUMS_SIM) "<up><up><up><up><up><right><right><left><up><right><up><right><right><right><down><down><right><up><up><up><down><enter><enter><down><down><enter><down><enter><enter><up><up><up><enter><up><up><enter>12<40><enter><enter><stop><stop>"
 	for k in "" "<right>" "<right><right>" "<right><right><right>" "<right><right><right><right>"; do for l in "" "<right>" "<right><right>" "<left>"; do \
 		$(SUMS_SIM) "<down><down>$$k<down>$$l<up><up><up><enter>$(SUMS_KEYS)" || exit 1; done; done
+	$(CHESS_SIM) "<enter><right><right><enter><bs><tab><enter><enter><12>h<enter><enter><12>tb<tab><enter><enter><12><stop><up><up><right><up><up><up><up><right><stop>"
+	$(CHESS_SIM) "<up><up><right><right><right><right><right><enter><enter><up><enter><enter><down><enter><stop><right><right><enter><enter><enter>b<tab><enter><enter>t<stop><stop>"
+	$(CHESS_SIM) "<enter><tab><enter><enter><12><stop><stop>" $(CHILD) /System/1-chess.txt=tests/child/1-chess.txt
 	$(TURTLE_SIM) "<up><enter><enter><stop><up><enter><down><enter><stop><up><enter><down><enter><stop><up><enter><down><enter><stop><up><enter><down><enter>forward 5<enter><4><stop><stop>"
 	$(TURTLE_SIM) "<up><enter><up><enter><stop><up><enter><up><enter><stop><up><enter><up><enter><stop><up><enter><up><enter><stop><up><enter><up><enter><stop><stop>"
 	$(TURTLE_SIM) "<enter>fast<enter>repeat 4 [fd 20 rt 90]<enter>foward 5<enter><up><bs><bs><enter>to box size n<enter>repeat 4 [forward size left 90]<enter>if n > 1 [right 20 box size - 3 n - 1]<enter>end<enter>clear width 2 colour red box 60 9<enter>box<enter><up>words<enter><enter><tab><enter>let a 7 * 6 - 100 / 3 forward a home<enter>slow<enter>back 30 left 45<enter><12><stop><stop>" $(CHILD) /Projects/1-Anna-turtle.txt=tests/child/1-Anna-turtle.txt /System/1-turtle.txt=tests/child/1-turtle.txt
@@ -92,7 +99,7 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 
 # The same with random keys.
 test-random: programs $(PROGRAMS:%=build/%_prog_test) .venv
-	for p in $(PROGRAMS); do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
+	for p in $(PROGRAMS) chess-lessons chess-promotes; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
 
 deps:
 	scripts/deps.sh
@@ -120,6 +127,7 @@ pictures: build/pictures $(PROGRAMS:%=build/%_prog_test)
 	build/sums_prog_test pictures
 	build/drafts_prog_test pictures
 	build/turtle_prog_test pictures
+	build/chess_prog_test pictures
 	@mkdir -p docs/images
 	$(PYTHON) tools/ppm2png.py docs/images build/*.ppm
 

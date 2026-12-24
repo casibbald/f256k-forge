@@ -97,6 +97,18 @@ void page_dot(u16 x, u8 y, u8 colour)
 		host_page[y][x] = colour;
 }
 
+void page_box(u16 x, u8 y, u8 width, u8 height, u8 colour)
+{
+	int i, k;
+
+	for (i = y; i < y + height; i++)
+		for (k = x; k < x + width; k++)
+			if (k >= 320 || i >= 240 || colour >= PAGE_COLOURS)
+				host_wild++;
+			else
+				host_page[i][k] = colour;
+}
+
 void page_sprite(u8 slot, u8 kind, int x, int y)
 {
 	struct icon i = { 1, kind, 1, x, y };

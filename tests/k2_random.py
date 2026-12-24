@@ -16,6 +16,10 @@ PROGRAMS = {
         "width 4 ", "home ", "clear ", "words<enter>", "back 12 left 200 ", "foo "], []),
     "sums": ("", ARROWS + list("0123456789") + ["<20>"], []),
     "drafts": ("<enter>", ARROWS + ["<tab>", "<tab>", "b", "<9>", "<9>"], []),
+    "chess": ("<enter>", ARROWS + ["<tab>", "<tab>", "<tab>", "b", "<9>", "<9>"], []),
+    "chess-lessons": ("<up><up>", ARROWS + ["<tab>", "<tab>", "b", "t"], []),
+    "chess-promotes": ("<enter>", ARROWS + ["<tab>", "<tab>", "<tab>", "t"],
+                       ["/System/names.txt=tests/child/names.txt", "/System/1-chess.txt=tests/child/1-promote.txt"]),
     "spelling": ("", ARROWS + list("aeiourstlnbd") + ["<50>"],
                  [f"{SPELL}/{x}/words.txt=programs/spelling-b/languages/{x}/words.txt" for x in ("Bulgarian", "English")]),
 }
@@ -24,9 +28,10 @@ PROGRAMS = {
 def run(job):
     name, seed = job
     start, some, files = PROGRAMS[name]
+    program = name.partition("-")[0]
     random.seed(f"{name} {seed}")
     keys = start + "".join(random.choice(some) for _ in range(120))
-    r = subprocess.run([sys.executable, "tests/k2_sim.py", f"build/{name}.pgz", f"build/{name}_prog_test", keys, *files],
+    r = subprocess.run([sys.executable, "tests/k2_sim.py", f"build/{program}.pgz", f"build/{program}_prog_test", keys, *files],
                        capture_output=True, text=True)
     return keys, r.returncode, (r.stdout + r.stderr)[-900:]
 

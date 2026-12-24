@@ -10,7 +10,7 @@ and they are built in this order. Piano Coach and Xenon 2 are projects of their 
 | 3 | [Sums](programs/03-sums.md) | Quick sums and times tables, at the child's own level. | Works in the emulator |
 | 4 | [Drafts](programs/04-drafts.md) | The board game, against the K2 or each other. The board and the way of thinking are made here, and used again by Chess. | Works in the emulator |
 | 5 | [Turtle](programs/05-turtle.md) | Drawing by giving orders. The step before BASIC. | Works in the emulator |
-| 6 | [Chess](programs/06-chess.md) | Chess against the K2 or each other, from very gentle to hard. |  |
+| 6 | [Chess](programs/06-chess.md) | Chess against the K2 or each other, from very gentle to hard. | Works in the emulator |
 | 7 | [Calculator](programs/07-calculator.md) | Basic and Scientific, with one key between them. |  |
 | 8 | [Paint](programs/08-paint.md) | A page to draw on. |  |
 | 9 | [Pixels](programs/09-pixels.md) | The bitmap editor: small pictures, dot by dot, for games. |  |

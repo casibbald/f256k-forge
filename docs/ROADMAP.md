@@ -59,6 +59,7 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 Beside the milestones above: [PROGRAMS.md](PROGRAMS.md) has the list, what exists already, and the order.
 
 - [x] Names: who is at the K2
+- [x] Chess: tried in the emulator; still to try on a real K2, and to have the Bulgarian read
 - [x] Turtle: tried in the emulator; still to try on a real K2, and to have the Bulgarian read
 - [x] Drafts: played in the emulator; still to try on a real K2, and to have the Bulgarian read
 - [x] Sums: played in the emulator; still to try on a real K2, and to have the Bulgarian read
