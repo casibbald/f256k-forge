@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Turn assets/font.txt and assets/icons.txt into src/gen_assets.h.  Only the standard library."""
+"""Turn assets/font.txt and assets/icons.txt into src/gen_assets.h.  Only the standard library.
+
+usage: make_assets.py [output.h icons.txt ...]      a program's own file, with these icons in this order
+"""
 import sys
 from pathlib import Path
 
@@ -24,11 +27,15 @@ def read_font(path):
             for x, dot in enumerate(row):
                 if dot == "#":
                     font[code * 8 + y] |= 0x80 >> x
+    for n in range(16):             # 160 to 175: quarters of a cell, for letters four times as large
+        for y in range(8):
+            bits = n >> 2 if y < 4 else n & 3
+            font[(160 + n) * 8 + y] = (0xF0 if bits & 2 else 0) | (0x0F if bits & 1 else 0)
     return font
 
 
-def read_icons(path):
-    colours, icons, name = {}, [], None
+def read_icons(path, colours):
+    icons = []
     for number, line in enumerate(path.read_text().splitlines(), 1):
         if not line or line.startswith("#"):
             continue
@@ -53,7 +60,10 @@ def c_bytes(data):
 
 def main():
     font = read_font(ROOT / "assets/font.txt")
-    icons = read_icons(ROOT / "assets/icons.txt")
+    colours, icons = {}, []
+    output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/gen_assets.h"
+    for path in map(Path, sys.argv[2:] or [ROOT / "assets/icons.txt"]):
+        icons += read_icons(path, colours)
     out = ["/* Made by tools/make_assets.py from assets/: do not edit. */",
            "#ifndef GEN_ASSETS_H", "#define GEN_ASSETS_H", "", f"#define ICON_EDGE {EDGE}", f"#define ICON_SIZE {SIZE + 2 * EDGE}"]
     out += [f"#define ICON_{name.upper()} {i}" for i, (name, _) in enumerate(icons)]
@@ -63,7 +73,7 @@ def main():
             "#define ICON_BYTES 288", "static const unsigned char gen_icons[ICONS][ICON_BYTES] = {"]
     out += ["{" + c_bytes([row[x] << 4 | row[x + 1] for row in rows for x in range(0, SIZE, 2)]) + "}," for _, rows in icons]
     out += ["};", "", "#endif", ""]
-    (ROOT / "src/gen_assets.h").write_text("\n".join(out))
+    output.write_text("\n".join(out))
 
 
 if __name__ == "__main__":

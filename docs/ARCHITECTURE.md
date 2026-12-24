@@ -55,6 +55,8 @@ flowchart LR
   waits for an answer about its first file must skip it.
 - **No DMA for small copies.** Many small transfers by Vicky's DMA can stop a real K2 for good; emulators do not show
   it. Piano Coach and Xenon 2 draw with the CPU instead (`src/f256k_draw.c` in Piano Coach).
+- **Its own folder.** `argv[0]` is the program's path, so its files are beside it.
+- **Its files.** `plat_open()`, `plat_read()` and `plat_shut()` read a file of any length, a piece at a time.
 - **Who is playing.** `src/names.h`: `names_load()` gives the children and who is here now; `names_file()` the path of
   that child's results for a program. Forge throws those files away with the name.
 - **The way back.** Restarting the K2 through the kernel (`restart()` in `main.c`) starts Forge again.
@@ -91,7 +93,9 @@ Found on hardware on 24 December 2026, with MicroKernel 19/02/25. None of it sho
 oscar64, built from the `f256k-support` branch. It has quirks:
 
 - It crashes on a variable named like its struct (`struct menu menu`).
-- `sizeof` needs brackets.
+- `sizeof` needs brackets, and `x ? pointer : 0` needs `NULL`.
+- It has crashed on a tiny function that filled a small array and passed it on, and made wrong code for long `||` chains.
+  When it crashes, empty one function at a time until it stops.
 - Use its default optimisation; other programs found `-O2` and `-Os` making wrong code.
 
 `scripts/deps.sh` fetches it, the hardware library and the uploader at fixed versions.

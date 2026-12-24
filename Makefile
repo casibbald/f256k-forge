@@ -13,8 +13,8 @@ SOURCES := $(wildcard src/*.c) $(HEADERS)
 TESTS   := card names desk
 KEYS    ?=
 
-.PHONY: all help deps toolchain test test-cart pictures run try cartridge cart-info clean
-all: test build/forge.pgz build/forge-cartridge.pgz
+.PHONY: all spelling-b help deps toolchain test test-cart pictures run try cartridge cart-info clean
+all: test build/forge.pgz build/forge-cartridge.pgz spelling-b
 
 help:
 	@echo "make            test, then build build/forge.pgz"
@@ -27,6 +27,26 @@ help:
 	@echo "make test-cart  try the cartridge's loader and installer in a simulated 6502"
 	@echo "make try KEYS='stop down right'   the same, pressing keys by itself"
 
+# Spelling B: the program, and its folder as it goes on a card, in build/card/Applications.
+SPELL     := programs/spelling-b
+SPELL_ON  := build/card/Applications/Spelling\ B
+$(SPELL)/gen_assets.h: assets/font.txt assets/icons.txt $(SPELL)/icons.txt tools/make_assets.py
+	$(PYTHON) tools/make_assets.py $@ assets/icons.txt $(SPELL)/icons.txt
+
+build/spell_test: tests/spell_test.c tests/plat_host.c src/names.c src/ui.c $(wildcard $(SPELL)/*.[ch]) $(SPELL)/gen_assets.h $(HEADERS)
+	@mkdir -p build
+	$(HOSTCC) $(HOSTFLAGS) -DSHOW_CYRILLIC -DHOST_ASSETS='"../$(SPELL)/gen_assets.h"' -Isrc -o $@ $< tests/plat_host.c src/names.c src/ui.c
+
+build/spelling.pgz: $(wildcard $(SPELL)/*.[ch]) $(SPELL)/gen_assets.h $(SOURCES) tools/pgz_split.py
+	@mkdir -p build
+	$(OSCAR64) -tm=f256k -n -i=$(F256LIB) -i=src -o=build/spelling.raw.pgz $(SPELL)/main.c
+	$(PYTHON) tools/pgz_split.py build/spelling.raw.pgz $@
+
+spelling-b: build/spelling.pgz
+	@mkdir -p $(SPELL_ON)
+	cp build/spelling.pgz $(SPELL_ON)/
+	cp -R $(SPELL)/languages/. $(SPELL_ON)/
+
 deps:
 	scripts/deps.sh
 
@@ -36,8 +56,8 @@ toolchain: deps
 src/gen_assets.h: assets/font.txt assets/icons.txt tools/make_assets.py
 	$(PYTHON) tools/make_assets.py
 
-test: $(TESTS:%=build/%_test)
-	@for t in $(TESTS); do build/$${t}_test || exit 1; done
+test: $(TESTS:%=build/%_test) build/spell_test
+	@for t in $(TESTS) spell; do build/$${t}_test || exit 1; done
 
 build/%_test: tests/%_test.c tests/plat_host.c $(CORE) $(HEADERS)
 	@mkdir -p build
@@ -47,8 +67,9 @@ build/pictures: tests/pictures.c tests/plat_host.c $(CORE) $(HEADERS)
 	@mkdir -p build
 	$(HOSTCC) $(HOSTFLAGS) -o $@ $< tests/plat_host.c $(CORE)
 
-pictures: build/pictures
+pictures: build/pictures build/spell_test
 	build/pictures
+	build/spell_test $(SPELL)/languages pictures
 	@mkdir -p docs/images
 	$(PYTHON) tools/ppm2png.py docs/images build/*.ppm
 

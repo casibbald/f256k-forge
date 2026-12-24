@@ -21,6 +21,7 @@ const char *host_file_text(const char *path);  /* what has been saved there; 0 =
 void host_put_file(const char *path, const char *text);
 void host_forget_files(void);
 extern int host_locked;                         /* saving fails */
+extern const char *host_mount, *host_mounted;    /* files under this path are read from this folder of ours */
 int  host_picture(const char *file);            /* what the K2 would show, as a .ppm of 640 x 480 */
 
 #endif

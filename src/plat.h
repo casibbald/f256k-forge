@@ -11,7 +11,11 @@ typedef uint32_t u32;
 
 /* ---- the screen: 80 x 60 characters over 320 x 240 graphics ---- */
 /* Letters.  The font has none outside 32-126: those show as "?", so that a strange name can be seen. */
+#ifdef SHOW_CYRILLIC            /* for programs whose words are in the font's own code: 192-255 is Cyrillic */
+#define SHOWN(c)        ((u8)(c) < 32 || ((u8)(c) > 126 && (u8)(c) < 192) ? '?' : (c))
+#else
 #define SHOWN(c)        ((u8)(c) < 32 || (u8)(c) > 126 ? '?' : (c))
+#endif
 void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour);
 void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour);
 u8   plat_colour_at(u8 x, u8 y);
@@ -31,6 +35,13 @@ void plat_icon_off(u8 slot);
 u8   plat_dir_open(const char *path);                           /* 0: there is no such folder, or no card */
 u8   plat_dir_next(char *name, u8 *is_folder, u32 *sectors);    /* 0: no more */
 void plat_dir_close(void);
+/* A file, from its start to its end, one at a time and no listing meanwhile. */
+#define READ_ROOM       240                                     /* the most to ask for at once */
+#define READ_TROUBLE    255
+u8   plat_open(const char *path);                               /* 0: there is no such file */
+u8   plat_read(char *into, u8 room);                            /* how many bytes; 0 = the end */
+void plat_shut(void);
+
 /* Small files, whole: at most 240 bytes. */
 #define LOAD_NONE       254     /* there is no such file */
 #define LOAD_TROUBLE    255     /* there is, and it cannot be read */

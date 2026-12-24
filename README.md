@@ -22,6 +22,9 @@ must be off. Turn it on, or take the cartridge out, to get the BASIC prompt back
 Press RUN STOP for the menu, the arrows to move and RETURN to open. The bottom line of the screen always shows
 the keys. All of them are in [the design](docs/DESIGN.md).
 
+`make` also builds **Spelling B**, a spelling game in English and Bulgarian, as a folder to copy to the card:
+`build/card/Applications/Spelling B`.
+
 Programs go in a folder of their own in `Applications` on the card, such as `Applications/Snake/snake.pgz`.
 
 ## Build it

@@ -1,0 +1,206 @@
+Spelling B words 1
+# What the program says, then the words: level;word;a sentence with ___ where the word goes.
+# To make a new language, copy this folder, give it another name, and change what is after each = and ;
+name=English
+letters=ABCDEFGHIJKLMNOPQRSTUVWXYZ
+language=Language
+play=How to play
+guess=Guess: the letters in any order
+spell=Spell: the letters in their order
+level=Level
+sound=Sound
+on=On
+off=Off
+start=Start
+word=Word
+look=Look well: it will go away!
+right=Well done!
+was=Nearly! Here it is:
+score=Right the first time:
+up=You go up a level!
+again=Words to practise will come back.
+move=Move
+choose=Choose
+next=Go on
+leave=Leave
+arrows=Arrows
+1;cat;The ___ says miaow.
+1;dog;The ___ wags its tail.
+1;sun;The ___ is hot and yellow.
+1;hat;I wear a ___ on my head.
+1;bed;I sleep in my ___.
+1;pig;The ___ rolls in the mud.
+1;cow;The ___ gives us milk.
+1;bee;The ___ makes honey.
+1;fox;The ___ is red, with a bushy tail.
+1;hen;The ___ laid an egg.
+1;egg;I ate a boiled ___.
+1;cup;A ___ of hot tea.
+1;bus;We go to town by ___.
+1;car;Dad drives the ___.
+1;map;The ___ shows the way.
+1;pen;I write with a ___.
+1;box;What is in the ___?
+1;key;The ___ opens the door.
+1;leg;The flamingo stands on one ___.
+1;arm;Your hand is at the end of your ___.
+1;ear;She whispered a secret in my ___.
+1;eye;You see with your ___.
+1;sky;The ___ is blue today.
+1;sea;Whales live in the ___.
+1;ice;Water freezes to ___.
+1;tree;The apple grew on a ___.
+1;fish;A ___ can swim but not walk.
+1;bird;The ___ sings in its nest.
+1;duck;The ___ says quack.
+1;frog;The green ___ jumps into the pond.
+1;milk;A kitten drinks ___.
+1;cake;Blow out the candles on the ___.
+1;rain;Take a coat: here comes the ___.
+1;snow;We made a man of ___.
+1;wind;The ___ blew my hat away.
+1;star;Make a wish on a falling ___.
+1;moon;The ___ shines at night.
+1;book;I am reading a good ___.
+1;ball;Kick the ___ into the goal.
+1;door;Knock on the ___.
+1;hand;There are five fingers on a ___.
+1;foot;I put a sock on my ___.
+1;nose;You smell with your ___.
+1;king;The ___ wears a crown.
+1;ship;The ___ crossed the ocean.
+1;boat;We row the ___ on the lake.
+1;farm;Cows and sheep live on a ___.
+1;goat;The ___ has horns and a beard.
+1;lion;The ___ roars.
+1;bear;The ___ sleeps all winter.
+1;wolf;The ___ howls at the moon.
+1;nest;The bird sits in its ___.
+1;leaf;A ___ fell from the tree.
+1;rose;A ___ has thorns.
+1;shoe;I have lost one ___.
+1;sock;There is a hole in my ___.
+1;lamp;Switch on the ___: it is dark.
+1;bell;The ___ rings: school is over.
+1;kite;The ___ flies on a long string.
+1;drum;Bang the ___!
+2;apple;An ___ a day keeps the doctor away.
+2;house;A snail carries its ___.
+2;horse;The ___ gallops over the field.
+2;sheep;Wool comes from ___.
+2;tiger;The ___ has orange and black stripes.
+2;zebra;The ___ has black and white stripes.
+2;snake;The ___ has no legs.
+2;mouse;The cat chased the ___.
+2;bread;Toast is made from ___.
+2;water;Drink some ___ when you are thirsty.
+2;juice;A glass of orange ___.
+2;lemon;The ___ is yellow and sour.
+2;grape;Wine is made from this fruit: the ___.
+2;plate;Put the food on your ___.
+2;spoon;I eat soup with a ___.
+2;knife;Be careful: the ___ is sharp.
+2;table;Dinner is on the ___.
+2;chair;Sit down on the ___.
+2;clock;The ___ on the wall says noon.
+2;light;Turn off the ___ and go to sleep.
+2;night;Owls fly at ___.
+2;cloud;Rain falls from a dark ___.
+2;storm;There was thunder in the ___.
+2;beach;We built a sandcastle on the ___.
+2;ocean;The ___ is wide and deep.
+2;river;The ___ runs down to the sea.
+2;stone;He threw a ___ into the pond.
+2;grass;The cow eats green ___.
+2;plant;Water the ___ or it will dry out.
+2;flower;The bee flew to the ___.
+2;garden;Carrots grow in the ___.
+2;window;Look out of the ___.
+2;school;We learn to read at ___.
+2;pencil;Draw it with a ___.
+2;paper;Books are made of ___.
+2;friend;You can tell a secret to a ___.
+2;family;Everybody in my ___ came to lunch.
+2;sister;My brother and my ___ are twins.
+2;father;My ___ is taller than my mother.
+2;mother;The chick runs to its ___.
+2;doctor;The ___ looked at my throat.
+2;farmer;The ___ milks the cows.
+2;castle;The queen lives in a ___.
+2;dragon;The ___ breathes fire.
+2;monkey;The ___ swings from tree to tree.
+2;rabbit;The ___ has long ears.
+2;turtle;The ___ is slow, but it wins the race.
+2;spider;The ___ sits in its web.
+2;orange;Peel the ___ before you eat it.
+2;banana;The monkey peeled a ___.
+2;carrot;A snowman's nose is a ___.
+2;cheese;The mouse stole the ___.
+2;butter;Put ___ on your bread.
+2;winter;It snows in ___.
+2;summer;We swim in the sea in ___.
+2;spring;Flowers come out in ___.
+2;autumn;Leaves fall in ___.
+2;yellow;The sun is ___.
+2;purple;Red and blue make ___.
+2;silver;Second place gets a ___ medal.
+3;elephant;The ___ has a long trunk.
+3;giraffe;The ___ has a very long neck.
+3;penguin;The ___ is a bird that cannot fly.
+3;dolphin;The ___ jumps out of the sea.
+3;octopus;An ___ has eight arms.
+3;crocodile;The ___ has many sharp teeth.
+3;butterfly;A caterpillar turns into a ___.
+3;squirrel;The ___ hides nuts for the winter.
+3;hedgehog;The ___ is covered in spines.
+3;kangaroo;The ___ keeps its baby in a pouch.
+3;chocolate;The hot sun melted my ___.
+3;breakfast;We eat ___ in the morning.
+3;sandwich;Two slices of bread make a ___.
+3;vegetable;A cabbage is a ___.
+3;strawberry;The ___ is red, with tiny seeds outside.
+3;pineapple;The ___ has a prickly skin and a green top.
+3;potatoes;Chips are made from ___.
+3;umbrella;It is raining: open your ___.
+3;raincoat;A yellow ___ keeps me dry.
+3;sunshine;Plants need water and ___.
+3;rainbow;A ___ has seven colours.
+3;mountain;They climbed to the top of the ___.
+3;volcano;Hot lava runs down the ___.
+3;country;Bulgaria is a ___ in Europe.
+3;airplane;The ___ landed at the airport.
+3;bicycle;A ___ has two wheels.
+3;hospital;The ambulance drove to the ___.
+3;library;You can borrow books from the ___.
+3;teacher;The ___ wrote on the board.
+3;scientist;The ___ looked into the microscope.
+3;astronaut;The ___ walked on the moon.
+3;musician;The ___ plays the violin.
+3;computer;I am playing on a ___.
+3;keyboard;You type on a ___.
+3;telephone;The ___ rang, and I answered it.
+3;television;We watched a film on ___.
+3;dictionary;Look the word up in a ___.
+3;question;Put up your hand to ask a ___.
+3;February;The shortest month is ___.
+3;Wednesday;The day after Tuesday is ___.
+3;Saturday;There is no school on ___.
+3;birthday;I am nine on my next ___.
+3;holiday;We went to the sea for our ___.
+3;Christmas;We put up a tree at ___.
+3;adventure;The pirates set off on an ___.
+3;treasure;An X on the map marks the ___.
+3;princess;The ___ kissed the frog.
+3;necklace;She wore a ___ of pearls.
+3;bathroom;Brush your teeth in the ___.
+3;kitchen;Something smells good in the ___.
+3;blanket;I am cold: give me a warm ___.
+3;notebook;I wrote it down in my ___.
+3;language;English is a ___.
+3;different;No two snowflakes are the same: each is ___.
+3;favourite;Blue is my ___ colour.
+3;beautiful;What a ___ sunset!
+3;dangerous;It is ___ to play on the road.
+3;important;It is ___ to wash your hands.
+3;neighbour;Our ___ lives next door.
+3;knowledge;Books are full of ___.

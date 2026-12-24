@@ -59,5 +59,5 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 Beside the milestones above: [PROGRAMS.md](PROGRAMS.md) has the list, what exists already, and the order.
 
 - [x] Names: who is at the K2
-- [ ] Spelling B
+- [x] Spelling B: played in the emulator; still to try on a real K2, and to have the Bulgarian words read
 - [ ] SuperBASIC: an `EXIT` command ([proposal](SUPERBASIC-EXIT.md)); until then `/forge`

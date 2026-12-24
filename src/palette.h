@@ -3,7 +3,7 @@
 #ifndef PALETTE_H
 #define PALETTE_H
 
-#define TEXT_COLOURS    8
+#define TEXT_COLOURS    9
 #define ICON_COLOURS    13
 
 static const unsigned char ground_colour[3] = { 0x9c, 0xc3, 0xb2 };
@@ -16,7 +16,8 @@ static const unsigned char text_colour[TEXT_COLOURS][3] = {
 	{ 0x66, 0x70, 0x6d },   /* dim */
 	{ 0xff, 0xc2, 0x47 },   /* amber */
 	{ 0xb3, 0x26, 0x1e },   /* red */
-	{ 0xdc, 0xeb, 0xe4 }    /* pale */
+	{ 0xdc, 0xeb, 0xe4 },   /* pale */
+	{ 0x2a, 0x82, 0x4e }    /* green */
 };
 
 static const unsigned char icon_colour[ICON_COLOURS][3] = {

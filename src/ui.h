@@ -17,6 +17,7 @@
 #define C_AMBER         5
 #define C_RED           6
 #define C_PALE          7
+#define C_GREEN         8
 #define INK(fore, back) ((u8)((fore) << 4 | (back)))
 
 /* The font's own characters (assets/font.txt) */
@@ -40,6 +41,7 @@
 #define G_DOWN          145
 #define G_RULE_LEFT     146     /* a box's left side, with a rule running from it */
 #define G_RULE_RIGHT    147
+#define G_QUARTERS      160     /* + 8 upper left, 4 upper right, 2 lower left, 1 lower right */
 
 u8   text_length(const char *text);
 void ui_text(u8 x, u8 y, const char *text, u8 colour);

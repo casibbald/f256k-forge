@@ -288,35 +288,51 @@ static void close_file(void)
 	while (type != (byte)kernelEvent(file.CLOSED) && type != (byte)kernelEvent(file.ERROR));
 }
 
+u8 plat_open(const char *path)
+{
+	return open_file(path, 0);
+}
+
+u8 plat_read(char *into, u8 room)
+{
+	u8 type, n, i;
+
+	kernelArgs->u.file.read.stream = stream;
+	kernelArgs->u.file.read.buflen = room;
+	kernelCall(File.Read);
+	if (kernelError)
+		return READ_TROUBLE;
+	type = file_event();
+	if (type != (byte)kernelEvent(file.DATA))
+		return type == (byte)kernelEvent(file.EOF) ? 0 : READ_TROUBLE;
+	n = kernelEventData.u.file.u.data.delivered;
+	kernelArgs->u.common.buf = (const uint8_t *)file_bytes;
+	kernelArgs->u.common.buflen = n;
+	kernelCall(ReadData);
+	for (i = 0; i < n; i++)
+		into[i] = (char)file_bytes[i];
+	return n;
+}
+
+void plat_shut(void)
+{
+	close_file();
+}
+
 u8 plat_load(const char *path, char *into, u8 room)
 {
-	u8 have = 0, type, n, i, trouble = 0;
+	u8 have = 0, n = 0;
 
 	if (!open_file(path, 0))
 		return LOAD_NONE;
 	while (have < room) {
-		kernelArgs->u.file.read.stream = stream;
-		kernelArgs->u.file.read.buflen = (byte)(room - have);
-		kernelCall(File.Read);
-		if (kernelError) {
-			trouble = 1;
+		n = plat_read(into + have, (u8)(room - have));
+		if (!n || n == READ_TROUBLE)
 			break;
-		}
-		type = file_event();
-		if (type == (byte)kernelEvent(file.DATA)) {
-			n = kernelEventData.u.file.u.data.delivered;
-			kernelArgs->u.common.buf = (const uint8_t *)file_bytes;
-			kernelArgs->u.common.buflen = n;
-			kernelCall(ReadData);
-			for (i = 0; i < n && have < room; i++)
-				into[have++] = (char)file_bytes[i];
-		} else {
-			trouble = type != (byte)kernelEvent(file.EOF);
-			break;
-		}
+		have += n;
 	}
 	close_file();
-	return trouble ? LOAD_TROUBLE : have;
+	return n == READ_TROUBLE ? LOAD_TROUBLE : have;
 }
 
 u8 plat_save(const char *path, const char *from, u8 length)

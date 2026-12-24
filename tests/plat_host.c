@@ -1,6 +1,9 @@
 /* The machine, pretended: characters in an array, a card in a list, and a picture of it all. */
 #include "plat_host.h"
-#include "../src/gen_assets.h"
+#ifndef HOST_ASSETS
+#define HOST_ASSETS "../src/gen_assets.h"
+#endif
+#include HOST_ASSETS
 #include "../src/palette.h"
 
 #include <stdio.h>
@@ -110,6 +113,47 @@ void host_forget_files(void)
 {
 	memset(saved, 0, sizeof saved);
 	host_locked = 0;
+}
+
+const char *host_mount, *host_mounted;
+static FILE *reading;
+static const char *reading_text;
+
+u8 plat_open(const char *path)
+{
+	char real[300];
+
+	reading_text = 0;
+	if (!host_card || reading || streams)
+		return 0;
+	if (host_mount && !strncmp(path, host_mount, strlen(host_mount))) {
+		snprintf(real, sizeof real, "%s%s", host_mounted, path + strlen(host_mount));
+		reading = fopen(real, "rb");
+		return reading != 0;
+	}
+	reading_text = host_file_text(path);
+	return reading_text != 0;
+}
+
+u8 plat_read(char *into, u8 room)
+{
+	size_t n;
+
+	if (reading)
+		return (u8)fread(into, 1, room > 97 ? 97 : room, reading);      /* less than asked, as a card may */
+	n = strlen(reading_text);
+	if (n > room)
+		n = room;
+	memcpy(into, reading_text, n);
+	reading_text += n;
+	return (u8)n;
+}
+
+void plat_shut(void)
+{
+	if (reading)
+		fclose(reading);
+	reading = 0;
 }
 
 u8 plat_load(const char *path, char *into, u8 room)
