@@ -24,7 +24,7 @@ restart). Only `main.c` does it.
 
 | Addresses | Used for |
 | --- | --- |
-| `$0200`-`$027F` | What the next program is told: its loader's name, its path, and pointers to both |
+| `$0100`-`$0177` | What the next program is told: its loader's name, its path, and pointers to both. Below the stack, where no program loads |
 | `$0280`-`$9FFF` | The program: code, font, icons, variables and stack. About 26 KB of 40 KB is used |
 | `$A000`-`$BFFF` | The large tables: the open folder, the programs, the open menus |
 | `$C000` up | The K2's registers and kernel |
@@ -46,6 +46,14 @@ flowchart LR
 - The installer clears the header first and writes it last. If it is cut off, the K2 skips the cartridge.
 - `make test-cart` runs the installer and the loader on a simulated 6502 with the K2's memory map and the
   flash chip.
+
+## What a program can count on
+
+- **Its own path.** The loader passes on what Forge gave it: `argv[0]` is, say, `Applications/Xenon 2/xenon2.pgz`, so
+  a program can find its files in its own folder.
+- **An unread answer.** The loader leaves the kernel's "file closed" for the program file unread. A program that
+  waits for an answer about its first file must skip it.
+- **The way back.** Restarting the K2 through the kernel (`restart()` in `main.c`) starts Forge again.
 
 ## The screen
 

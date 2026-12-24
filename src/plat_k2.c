@@ -9,9 +9,11 @@
 #define FONT_SET_1      0xc800          /* font set 0 stays as the kernel left it, for other programs */
 #define ROW_AT(y)       ((volatile byte *)(TEXT_MATRIX + mathUnsignedMultiply(COLS, y)))
 
-#define ARGS_WORDS      0x0200          /* what the next program is told: a page no program loads into */
-#define ARGS_PATH       0x0202
-#define ARGS_LIST       0x0278          /* (PATH_MAX_LEN keeps the path below this) */
+/* What the next program is told: the bottom of the stack page, which no program loads into and the stack
+ * does not reach.  (Not $0200: programs made with oscar64 start there.) */
+#define ARGS_WORDS      0x0100
+#define ARGS_PATH       0x0102
+#define ARGS_LIST       0x0174          /* (PATH_MAX_LEN keeps the path below this) */
 
 static u32  free_kb;             /* (the kernel's documents say sectors, but it is kilobytes) */
 static volatile u8 answer[4];    /* the kernel writes here behind the compiler's back */
