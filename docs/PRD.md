@@ -38,7 +38,7 @@ The two timing figures are targets to test in the first milestone, not measureme
 **Not in version 1:**
 
 - Overlapping windows, or several programs running at once
-- Networking or printing
+- Networking or printing. [Post](programs/17-post.md) is the first idea for later
 - Turbo Pascal 4 and later features: units, objects and the Borland graphics library
 - Older F256 models; this is for the K2 only
 - Other languages, including assembler and C
