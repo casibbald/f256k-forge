@@ -53,3 +53,7 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 
 - [ ] Records, sets, pointers and files, then real numbers
 - [ ] A wider set of original Turbo Pascal 3 programs
+
+## Programs for children
+
+Beside the milestones above: [PROGRAMS.md](PROGRAMS.md) has the list, what exists already, and the order.
