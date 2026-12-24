@@ -3,7 +3,7 @@ and kernel, press keys, and compare the screen after each with what the same pro
 This finds what the tests on this computer cannot: code that oscar64 has made wrong.
 
 usage: k2_sim.py program.pgz program_prog_test "steps" [/path=file ...]
-steps: letters are keys; <up> <down> <left> <right> <enter> <stop> <bs>; <N> = N ticks of the program's clock
+steps: letters are keys; <+right> <-right> press and let go; <space> <up> <down> <left> <right> <enter> <stop> <bs>; <N> = N ticks of the program's clock
 a file is put on the pretend card, and those of a child (under 240 bytes) are compared at the end; the program's own test must have the same ones in its "script" mode
 """
 import pathlib
@@ -18,14 +18,15 @@ from py65.devices.mpu65c02 import MPU
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "tools"))
 from make_cart import segments  # noqa: E402
 
-NAMED = {"up": 16, "down": 14, "left": 2, "tab": 9, "right": 6, "enter": 13, "stop": 3, "bs": 8}
+NAMED = {"up": 16, "down": 14, "left": 2, "tab": 9, "right": 6, "enter": 13, "stop": 3, "bs": 8, "space": 32}
 FRAMES_A_TICK, FIRST_FRAME = 4, 21
 SPRITES = 0x1900                # $D900 in page 0
 
 # The kernel's answers (f_api.h): an event's number is twice its place in "struct events"
 KEY = 8
 RELEASED = 10
-F_NOT_FOUND, F_OPENED, F_DATA, F_WROTE, F_EOF, F_CLOSED, F_DELETED = 40, 42, 44, 46, 48, 50, 54
+F_NOT_FOUND, F_OPENED, F_DATA, F_WROTE, F_EOF, F_CLOSED, F_DELETED, F_ERROR = 40, 42, 44, 46, 48, 50, 54, 56
+F_RENAMED = 52
 D_OPENED, D_VOLUME, D_FILE, D_FREE, D_EOF, D_CLOSED, D_ERROR, D_CREATED = 60, 62, 64, 66, 68, 70, 72, 74
 
 
@@ -124,6 +125,14 @@ class Kernel:
             self.answer(F_WROTE, m[0xFD], m[0xFD])
         elif number == 26:
             self.answer(F_CLOSED)
+        elif number == 27:                              # File.Rename
+            path, at = self.find(self.text()), m.word(0xF8)
+            to = "/" + bytes(m[at + i] for i in range(m[0xFA])).decode("ascii")
+            if path is None or self.find(to):
+                self.answer(F_ERROR)
+            else:
+                self.files[to] = self.files.pop(path)
+                self.answer(F_RENAMED)
         elif number == 28:
             path = self.find(self.text())
             self.files.pop(path, None)
@@ -202,7 +211,10 @@ class K2:
 
 
 def steps_of(text):
-    for name, key in re.findall(r"<(\w+)>|(.)", text):
+    for hold, name, key in re.findall(r"<([+-]?)(\w+)>|(.)", text):
+        if hold:
+            yield "down" if hold == "+" else "up", NAMED[name]
+            continue
         yield ("tick", int(name)) if name.isdigit() else ("key", NAMED[name] if name else ord(key))
 
 
@@ -223,7 +235,7 @@ def main():
     steps = list(steps_of(text))
     with tempfile.TemporaryDirectory() as folder:
         script, out = pathlib.Path(folder) / "script", pathlib.Path(folder) / "out"
-        script.write_text("".join(f"{'t' if kind == 'tick' else 'k'} {n}\n" for kind, n in steps))
+        script.write_text("".join(f"{dict(tick='t', key='k', down='d', up='u')[kind]} {n}\n" for kind, n in steps))
         subprocess.run([test, "script", str(script), str(out), *small], check=True, stdout=subprocess.DEVNULL)
         want = out.read_bytes().split(b"\n--\n")[:-1]
     assert len(want) == len(steps) + 1 + len(small) // 2, "the test on this computer stopped early"
@@ -249,13 +261,17 @@ def main():
             sys.exit(f"{pgz}: {done}, the pictures are {sprites}, not {w_sprites}")
         if page != w_page:
             at = next((i for i in range(len(w_page)) if page[i:i + 1] != w_page[i:i + 1]), 0)
-            sys.exit(f"{pgz}: {done}, the page differs first at {at % 320}, {at // 320}")
+            many = [i for i in range(len(w_page)) if page[i] != w_page[i]] if len(page) == len(w_page) else []
+            sys.exit(f"{pgz}: {done}, the page differs first at {at % 320}, {at // 320}, in {len(many)} dots, up to row"
+                     f" {many[-1] // 320 if many else '?'}: {page[at:at + 16].hex()}, not {w_page[at:at + 16].hex()}")
         if n < len(steps):
             kind, value = steps[n]
             began = k2.cpu.processorCycles
-            if kind == "key":
-                k2.kernel.events.append((bytes([KEY, 0, 0, 0, value, value, 0]), b"", b""))
-                k2.kernel.events.append((bytes([RELEASED, 0, 0, 0, value, value, 0]), b"", b""))
+            if kind != "tick":
+                if kind != "up":
+                    k2.kernel.events.append((bytes([KEY, 0, 0, 0, value, value, 0]), b"", b""))
+                if kind != "down":
+                    k2.kernel.events.append((bytes([RELEASED, 0, 0, 0, value, value, 0]), b"", b""))
                 try:
                     k2.settle()
                 except Left:

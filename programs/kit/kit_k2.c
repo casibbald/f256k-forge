@@ -76,9 +76,48 @@ static void find_home(int argc, char *argv[])
 	started_from[i + 1] = 0;
 }
 
+#ifdef PROG_FRAME
+static u8  held;
+static int mouse_x = 320, mouse_y = 240;
+
+static u8 held_key(u8 key)
+{
+	switch (key) {
+	case KEY_UP:
+		return HELD_UP;
+	case KEY_DOWN:
+		return HELD_DOWN;
+	case KEY_LEFT:
+		return HELD_LEFT;
+	case KEY_RIGHT:
+		return HELD_RIGHT;
+	case ' ':
+		return HELD_SPACE;
+	}
+	return 0;
+}
+
+static int within(int at, int most)
+{
+	if (at < 0)
+		return 0;
+	return at > most ? most : at;
+}
+
+static void mouse_event(void)
+{
+	mouse_x = within(mouse_x + (int8_t)kernelEventData.u.mouse.delta.x, 639);
+	mouse_y = within(mouse_y + (int8_t)kernelEventData.u.mouse.delta.y, 479);
+	prog_mouse((u16)mouse_x, (u16)mouse_y, kernelEventData.u.mouse.delta.buttons);
+}
+#endif
+
 int main(int argc, char *argv[])
 {
 	u8 key, frames, now;
+#ifdef PROG_FRAME
+	u8 seen;
+#endif
 
 	find_home(argc, argv);
 	screen_start();
@@ -87,8 +126,17 @@ int main(int argc, char *argv[])
 		psg(key);
 	frames = kernelGetTimerAbsolute(TIMER_FRAMES);
 	prog_start(started_from, (u16)(kernelGetTimerAbsolute(TIMER_SECONDS) << 8 | frames));
+#ifdef PROG_FRAME
+	seen = frames;
+#endif
 	for (;;) {
 		now = kernelGetTimerAbsolute(TIMER_FRAMES);
+#ifdef PROG_FRAME
+		if (now != seen) {
+			seen = now;
+			prog_frame(held);
+		}
+#endif
 		if ((u8)(now - frames) >= 4) {          /* 60 / TICKS_A_SECOND */
 			frames = now;
 			prog_tick();
@@ -102,12 +150,21 @@ int main(int argc, char *argv[])
 				kernelCall(Yield);
 		} else if (kernelEventData.type == (byte)kernelEvent(key.PRESSED)) {
 			key = key_of();
+#ifdef PROG_FRAME
+			held |= held_key(key);
+#endif
 			if (key && prog_key(key) == KIT_LEAVE) {
 				psg(0x9f);
 				screen_end();
 				restart();
 			}
 		}
+#ifdef PROG_FRAME
+		else if (kernelEventData.type == (byte)kernelEvent(key.RELEASED))
+			held &= (u8)~held_key(key_of());
+		else if (kernelEventData.type == (byte)kernelEvent(mouse.DELTA))
+			mouse_event();
+#endif
 	}
 	return 0;
 }

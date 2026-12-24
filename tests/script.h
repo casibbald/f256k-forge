@@ -11,6 +11,13 @@
 #define IDLE()  do { } while (0)
 #endif
 
+#ifdef PROG_FRAME
+static u8 held_bit(u8 key)
+{
+	return key == KEY_UP ? HELD_UP : key == KEY_DOWN ? HELD_DOWN : key == KEY_LEFT ? HELD_LEFT : key == KEY_RIGHT ? HELD_RIGHT : key == ' ' ? HELD_SPACE : 0;
+}
+#endif
+
 /* test script steps out [/path ours ...]: those small files are on the card, and what is in them at the end is
  * written down too. */
 static int run_script(const char *home, int argc, char **argv)
@@ -19,6 +26,9 @@ static int run_script(const char *home, int argc, char **argv)
 	char kind, text[256];
 	int  i;
 	int  n;
+#ifdef PROG_FRAME
+	u8   held = 0;
+#endif
 
 	if (!in || !to)
 		return 1;
@@ -38,10 +48,22 @@ static int run_script(const char *home, int argc, char **argv)
 	IDLE();
 	host_dump(to);
 	while (fscanf(in, " %c %d", &kind, &n) == 2) {
-		if (kind == 'k')
+		if (kind == 'k' || kind == 'd') {
+#ifdef PROG_FRAME
+			if (kind == 'd')
+				held |= held_bit((u8)n);
+#endif
 			prog_key((u8)n);
+		}
+#ifdef PROG_FRAME
+		else if (kind == 'u')
+			held &= (u8)~held_bit((u8)n);
+#endif
 		else
 			while (n--) {
+#ifdef PROG_FRAME
+				prog_frame(held);
+#endif
 				prog_tick();
 				IDLE();
 			}

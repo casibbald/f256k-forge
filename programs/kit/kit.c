@@ -48,6 +48,33 @@ const char *digits(u16 n)
 	return digit_text + at;
 }
 
+u8 small_letter(u8 key)
+{
+	return key >= 'A' && key <= 'Z' ? (u8)(key + 32) : key;
+}
+
+/* In Bulgarian, from the phonetic keyboard; { and } are the square brackets there.  Capitals stay capitals. */
+u8 letter_typed(u8 key, u8 bulgarian)
+{
+	static const char keys[] = "abwgdevzijklmnoprstufhc`[]yx\\q";
+	u8 i, small = small_letter(key);
+
+	if (key < ' ' || key > '~')
+		return 0;
+	if (!bulgarian)
+		return key;
+	if (key == '{')
+		return '[';
+	if (key == '}')
+		return ']';
+	for (i = 0; keys[i]; i++)
+		if ((u8)keys[i] == small) {
+			small = (u8)(224 + (i < 27 ? i : i == 27 ? 28 : i + 2));
+			return key >= 'A' && key <= 'Z' ? (u8)(small - 32) : small;
+		}
+	return key;
+}
+
 u8 leaves(u8 key)
 {
 	return key == KEY_BREAK || key == KEY_ESC;

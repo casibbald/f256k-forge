@@ -20,6 +20,11 @@ PROGRAMS = {
     "chess-lessons": ("<up><up>", ARROWS + ["<tab>", "<tab>", "b", "t"], []),
     "chess-promotes": ("<enter>", ARROWS + ["<tab>", "<tab>", "<tab>", "t"],
                        ["/System/names.txt=tests/child/names.txt", "/System/1-chess.txt=tests/child/1-promote.txt"]),
+    "paint": ("<enter>", [f"<+{a}><{n}><-{a}>" for a in ("up", "down", "left", "right") for n in (12, 30)]
+              + [f"<+space><+{a}><{n}><-{a}><-space>" for a in ("up", "down", "left", "right") for n in (14, 25)]
+              + ["<+up><+right><25><-up><-right>", "<+down><+left><25><-down><-left>"]
+              + ["<space>"] * 8 + ["u", "<bs>", "<tab><right><enter>", "<tab><down><enter>", "<tab><left><left><enter>", "<tab><up><enter>",
+                 "...", ",", "1", "4", "6", "8", "9", "m<right><down><left><enter>", "a"], []),
     "spelling": ("", ARROWS + list("aeiourstlnbd") + ["<50>"],
                  [f"{SPELL}/{x}/words.txt=programs/spelling-b/languages/{x}/words.txt" for x in ("Bulgarian", "English")]),
 }

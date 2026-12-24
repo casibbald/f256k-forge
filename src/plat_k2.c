@@ -389,6 +389,17 @@ u8 plat_delete(const char *path)
 	return !kernelError && file_event() == (byte)kernelEvent(file.DELETED);
 }
 
+u8 plat_rename(const char *path, const char *to)
+{
+	name_a_file(path);
+	to++;
+	kernelArgs->u.common.ext = (const uint8_t *)to;
+	kernelArgs->u.common.extlen = text_length(to);
+	kernelArgs->u.file.rename.drive = 0;
+	kernelCall(File.Rename);
+	return !kernelError && file_event() == (byte)kernelEvent(file.RENAMED);
+}
+
 #define EOF (-1)
 
 u32 plat_free_kb(void)

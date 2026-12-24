@@ -20,8 +20,9 @@ static const unsigned char text_colour[TEXT_COLOURS][3] = {
 	{ 0x2a, 0x82, 0x4e }    /* green */
 };
 
-/* The page that Turtle and Paint draw on (programs/kit/page.h): 0 is see-through, then white, black, red... */
-#define PAGE_COLOURS    13
+/* The page that Turtle and Paint draw on (programs/kit/page.h): 0 is see-through, then white, black, red...
+ * Turtle has names for the first twelve. */
+#define PAGE_COLOURS    33
 
 static const unsigned char page_colour[PAGE_COLOURS][3] = {
 	{ 0, 0, 0 },
@@ -36,7 +37,27 @@ static const unsigned char page_colour[PAGE_COLOURS][3] = {
 	{ 0x4c, 0xa8, 0xec },   /* sky */
 	{ 0xf8, 0xcc, 0x30 },   /* yellow */
 	{ 0x80, 0x44, 0xa8 },   /* purple */
-	{ 0x90, 0x98, 0x98 }    /* grey */
+	{ 0x90, 0x98, 0x98 },   /* grey */
+	{ 0x80, 0x18, 0x18 },   /* dark red */
+	{ 0xf8, 0x90, 0x88 },   /* light red */
+	{ 0x10, 0x1c, 0x68 },   /* navy */
+	{ 0xa0, 0xc8, 0xf8 },   /* light blue */
+	{ 0x18, 0x88, 0x88 },   /* teal */
+	{ 0x88, 0xd8, 0xd0 },   /* light teal */
+	{ 0x10, 0x50, 0x28 },   /* dark green */
+	{ 0x98, 0xe0, 0x70 },   /* light green */
+	{ 0xc8, 0xf0, 0x50 },   /* lime */
+	{ 0x50, 0x2c, 0x14 },   /* dark brown */
+	{ 0xc8, 0x90, 0x58 },   /* tan */
+	{ 0xf8, 0xd0, 0xb0 },   /* light skin */
+	{ 0xd8, 0xa0, 0x78 },   /* darker skin */
+	{ 0xf8, 0xf0, 0xc8 },   /* cream */
+	{ 0xf8, 0xf0, 0x88 },   /* light yellow */
+	{ 0xd0, 0xd4, 0xd4 },   /* light grey */
+	{ 0x50, 0x58, 0x5c },   /* dark grey */
+	{ 0xc8, 0xa0, 0xe8 },   /* lilac */
+	{ 0x40, 0x18, 0x5c },   /* dark purple */
+	{ 0xf8, 0xc0, 0xd8 }    /* light pink */
 };
 
 static const unsigned char icon_colour[ICON_COLOURS][3] = {

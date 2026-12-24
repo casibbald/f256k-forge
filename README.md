@@ -6,7 +6,8 @@ It starts when the K2 is switched on, and replaces the BASIC prompt with folders
 ![The desktop](docs/images/desktop.png)
 
 **Now:** the desktop works on a real K2. It shows the SD card, makes its menus from it, and starts any
-`.pgz` program and SuperBASIC. The file commander, terminal, editor and compiler come next.
+`.pgz` program and SuperBASIC. Programs for children come first; the file commander, terminal, editor
+and compiler come after them.
 
 ## Try it
 
@@ -22,8 +23,9 @@ must be off. Turn it on, or take the cartridge out, to get the BASIC prompt back
 Press RUN STOP for the menu, the arrows to move and RETURN to open. The bottom line of the screen always shows
 the keys. All of them are in [the design](docs/DESIGN.md).
 
-`make` also builds **Spelling B**, a spelling game, **Sums**, for plus, minus, times and divide, and
-**Drafts**, **Chess**, and **Turtle**, which draws what it is told, all in English and Bulgarian. Copy their folders from `build/card/Applications` to `Applications` on the card.
+`make` also builds programs for children, in English and Bulgarian: **Paint**, **Spelling B**, **Sums**,
+**Drafts**, **Chess**, and **Turtle**, which draws what it is told. Copy their folders from
+`build/card/Applications` to `Applications` on the card.
 
 Programs go in a folder of their own in `Applications` on the card, such as `Applications/Snake/snake.pgz`.
 

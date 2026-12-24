@@ -51,6 +51,7 @@ u8   plat_load(const char *path, char *into, u8 room);          /* how many byte
 u8   plat_save(const char *path, const char *from, u8 length);  /* in place of what was there; 0: could not */
 u8   plat_make_folder(const char *path);
 u8   plat_delete(const char *path);
+u8   plat_rename(const char *path, const char *to);             /* both whole paths, in the same folder */
 u32  plat_free_kb(void);           /* as the last whole listing found it; 0 = not known */
 
 #endif

@@ -76,7 +76,58 @@ void plat_icon_off(u8 slot)
 }
 
 /* ---- the page to draw on ---- */
-u8 host_page[240][320], host_page_on;
+u8 host_page[240][320], host_page_on, host_page_mixed[PAGE_COLOURS][3];
+static u8 store[PAGE_STORE][256], mixed_any;
+
+void page_mix(u8 colour, const u8 *rgb)
+{
+	if (!mixed_any)
+		memcpy(host_page_mixed, page_colour, sizeof page_colour);
+	mixed_any = 1;
+	memcpy(host_page_mixed[colour], rgb, 3);
+}
+
+u8 page_at(u16 x, u8 y)
+{
+	if (x >= 320 || y >= 240)
+		host_wild++;
+	return host_page[y % 240][x % 320];
+}
+
+u16 page_run(u16 x, u8 y)
+{
+	u16 n = 0;
+
+	while (x + n < 320 && host_page[y][x + n] == host_page[y][x])
+		n++;
+	return n;
+}
+
+u16 page_run_back(u16 x, u8 y)
+{
+	u16 n = 0;
+
+	while (n <= x && host_page[y][x - n] == host_page[y][x])
+		n++;
+	return n;
+}
+
+u8 page_part_of(u16 x, u8 y)
+{
+	return (u8)((y * 320 + x) / 256 - 15);
+}
+
+void page_part(u8 part, u16 place, u8 back)
+{
+	u8 *at = (u8 *)host_page + (part + 15) * 256;
+
+	if (part >= PAGE_PARTS || place >= PAGE_STORE)
+		host_wild++;
+	else if (back)
+		memcpy(at, store[place], 256);
+	else
+		memcpy(store[place], at, 256);
+}
 
 void page_show(u8 on)
 {
@@ -97,7 +148,7 @@ void page_dot(u16 x, u8 y, u8 colour)
 		host_page[y][x] = colour;
 }
 
-void page_box(u16 x, u8 y, u8 width, u8 height, u8 colour)
+void page_box(u16 x, u8 y, u16 width, u8 height, u8 colour)
 {
 	int i, k;
 
@@ -120,8 +171,8 @@ void page_sprite(u8 slot, u8 kind, int x, int y)
 }
 
 /* ---- files that have been saved, beside those on the card ---- */
-#define SAVED_MAX 24
-static struct { char path[PATH_MAX_LEN], text[12000]; int used; } saved[SAVED_MAX];
+#define SAVED_MAX 220
+static struct { char path[PATH_MAX_LEN], text[130000]; int used; size_t length; } saved[SAVED_MAX];
 static int next_saved;
 int host_locked;
 
@@ -152,6 +203,7 @@ void host_put_file(const char *path, const char *text)
 	saved[i].used = 1;
 	snprintf(saved[i].path, sizeof saved[i].path, "%s", path);
 	snprintf(saved[i].text, sizeof saved[i].text, "%s", text);
+	saved[i].length = strlen(text);
 }
 
 void host_forget_files(void)
@@ -163,6 +215,7 @@ void host_forget_files(void)
 const char *host_mount, *host_mounted;
 static FILE *reading;
 static const char *reading_text;
+static size_t reading_left;
 
 u8 plat_open(const char *path)
 {
@@ -177,6 +230,7 @@ u8 plat_open(const char *path)
 		return reading != 0;
 	}
 	reading_text = host_file_text(path);
+	reading_left = reading_text ? saved[saved_at(path)].length : 0;
 	return reading_text != 0;
 }
 
@@ -186,11 +240,12 @@ u8 plat_read(char *into, u8 room)
 
 	if (reading)
 		return (u8)fread(into, 1, room > 97 ? 97 : room, reading);      /* less than asked, as a card may */
-	n = strlen(reading_text);
+	n = reading_left;
 	if (n > room)
 		n = room;
 	memcpy(into, reading_text, n);
 	reading_text += n;
+	reading_left -= n;
 	return (u8)n;
 }
 
@@ -216,9 +271,11 @@ u8 plat_write(const char *from, u8 length)
 {
 	int i = saved_at(writing);
 
-	if (length > READ_ROOM || strlen(saved[i].text) + length >= sizeof saved[i].text)
+	if (length > READ_ROOM || saved[i].length + length >= sizeof saved[i].text)
 		return 0;
-	strncat(saved[i].text, from, length);
+	memcpy(saved[i].text + saved[i].length, from, length);
+	saved[i].length += length;
+	saved[i].text[saved[i].length] = 0;
 	return 1;
 }
 
@@ -261,6 +318,16 @@ u8 plat_delete(const char *path)
 	if (i < 0 || streams)
 		return 0;
 	saved[i].used = 0;
+	return 1;
+}
+
+u8 plat_rename(const char *path, const char *to)
+{
+	int i = saved_at(path);
+
+	if (i < 0 || saved_at(to) >= 0 || streams || host_locked)
+		return 0;
+	snprintf(saved[i].path, sizeof saved[i].path, "%s", to);
 	return 1;
 }
 
@@ -362,7 +429,7 @@ int host_picture(const char *file)
 		for (x = 0; x < 640; x++) {
 			dot = gen_font[host_char[y / 8][x / 8] * 8 + y % 8] >> (7 - x % 8) & 1;
 			colour = host_colour[y / 8][x / 8];
-			c = host_page_on && host_page[y / 2][x / 2] ? page_colour[host_page[y / 2][x / 2]] : ground_colour;
+			c = host_page_on && host_page[y / 2][x / 2] ? (mixed_any ? (const u8 (*)[3])host_page_mixed : page_colour)[host_page[y / 2][x / 2]] : ground_colour;
 			for (i = ICON_SLOTS - 1; i >= 0; i--)           /* the first is in front */
 				if (icons[i].on) {
 					int across = x / 2 - icons[i].x + ICON_EDGE, down = y / 2 - icons[i].y + ICON_EDGE, p;

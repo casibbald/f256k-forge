@@ -1,7 +1,7 @@
 # Programs for Forge
 
 What a child finds in the Applications menu. Each has its own requirements in `programs/`,
-and they are built in this order. Piano Coach and Xenon 2 are projects of their own.
+and the numbers are those of its page. Piano Coach and Xenon 2 are projects of their own.
 
 | | Program | | State |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ and they are built in this order. Piano Coach and Xenon 2 are projects of their 
 | 5 | [Turtle](programs/05-turtle.md) | Drawing by giving orders. The step before BASIC. | Works in the emulator |
 | 6 | [Chess](programs/06-chess.md) | Chess against the K2 or each other, from very gentle to hard. | Works in the emulator |
 | 7 | [Calculator](programs/07-calculator.md) | Basic and Scientific, with one key between them. |  |
-| 8 | [Paint](programs/08-paint.md) | A page to draw on. |  |
+| 8 | [Paint](programs/08-paint.md) | A page to draw on, with tools, stamps and undo. | Works in the emulator |
 | 9 | [Pixels](programs/09-pixels.md) | The bitmap editor: small pictures, dot by dot, for games. |  |
 | 10 | [PETSCII editor](programs/10-petscii.md) | Pictures from characters, as on old home computers. |  |
 | 11 | [Solitaire](programs/11-solitaire.md) | Klondike, the one most people know. |  |
@@ -22,8 +22,22 @@ and they are built in this order. Piano Coach and Xenon 2 are projects of their 
 | 15 | [World](programs/15-world.md) | Where things are: countries, capitals and flags. |  |
 | 16 | [Story](programs/16-story.md) | Adventures where the reader chooses, and which a child can also write. |  |
 
-The first six were put in this order on 24 December 2026. Drafts is before Chess because Chess uses its board, its keys
-and its way of searching.
+## In which order
+
+The first six were put in order on 24 December 2026; Drafts came before Chess because Chess uses its board, its keys
+and its way of searching. After them, on the same day: first what the children will use right away, and what is for
+programming last.
+
+1. Paint
+2. Memory and Four in a Row
+3. Typing
+4. Solitaire
+5. Calculator
+6. Writer
+7. World
+8. Story
+9. Pixels and the PETSCII editor
+10. The tools for programming, which are milestones 3 to 7 of the [roadmap](ROADMAP.md)
 
 ## What others have made
 

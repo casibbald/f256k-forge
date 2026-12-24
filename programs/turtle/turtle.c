@@ -21,6 +21,7 @@ static u8 language, speed;                      /* 1 slow, 2 quick, 3 at once */
 /* ---- the turtle ---- */
 #define ONE             16384L                  /* a dot; places are kept finer than that */
 #define FAR             2000
+#define NAMED           12                      /* colours that have names: white, black, red ... */
 static long place_x, place_y;                   /* from the middle, up and to the right */
 static int  heading;                            /* degrees: up is 0, then round to the right */
 static u8   pen, pen_colour, pen_width, seen;
@@ -329,7 +330,7 @@ void turtle_do(u8 what, int n)
 	case SAY_COLOUR:                                /* 0 is white; the others go round */
 		if (n < 0)
 			n = -n;
-		pen_colour = (u8)(n ? (n - 1) % (PAGE_COLOURS - 2) + 2 : PAGE_WHITE);
+		pen_colour = (u8)(n ? (n - 1) % (NAMED - 1) + 2 : PAGE_WHITE);
 		break;
 	case SAY_WIDTH:
 		pen_width = (u8)(n < 1 ? 1 : n > 9 ? 9 : n);
@@ -742,27 +743,6 @@ static void take_out(void)                      /* the letter before */
 	text_n--;
 }
 
-/* A letter as it is typed: in Bulgarian, from the phonetic keyboard; { and } are the square brackets there. */
-static u8 typed(u8 key)
-{
-	static const char keys[] = "abwgdevzijklmnoprstufhc`[]yx\\q";
-	u8 i;
-
-	if (key < ' ' || key > '~')
-		return 0;
-	if (!language)
-		return key;
-	if (key == '{')
-		return '[';
-	if (key == '}')
-		return ']';
-	key = small(key);
-	for (i = 0; keys[i]; i++)
-		if ((u8)keys[i] == key)
-			return (u8)(224 + (i < 27 ? i : i == 27 ? 28 : i + 2));
-	return key;
-}
-
 /* Is "end" all there is in the last line, and has it just been typed?  Then it goes.  (Step by step: oscar64 made one
  * long condition of this wrong.) */
 static u8 last_is_end(void)
@@ -829,7 +809,7 @@ static void edit_key(u8 key)
 		put_in('\n');
 		break;
 	default:
-		c = typed(key);
+		c = letter_typed(key, language);
 		if (!c)
 			return;
 		put_in((char)c);
@@ -938,7 +918,7 @@ static void line_key(u8 key)
 		line_n--;
 		break;
 	default:
-		c = typed(key);
+		c = letter_typed(key, language);
 		if (!c || line_n == LINE_MOST)
 			return;
 		for (i = (u8)(line_n + 1); i > line_at; i--)

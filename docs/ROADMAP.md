@@ -1,6 +1,7 @@
 # Roadmap
 
-In order. Each step can be used on its own.
+Each step can be used on its own. Programs for children (at the end) come first now; steps 3 to 7, for programming, after
+them.
 
 ## 1. Foundations: part done
 
@@ -59,6 +60,7 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 Beside the milestones above: [PROGRAMS.md](PROGRAMS.md) has the list, what exists already, and the order.
 
 - [x] Names: who is at the K2
+- [x] Paint: tried in the emulator; still to try on a real K2 with a mouse, and to have the Bulgarian read
 - [x] Chess: tried in the emulator; still to try on a real K2, and to have the Bulgarian read
 - [x] Turtle: tried in the emulator; still to try on a real K2, and to have the Bulgarian read
 - [x] Drafts: played in the emulator; still to try on a real K2, and to have the Bulgarian read

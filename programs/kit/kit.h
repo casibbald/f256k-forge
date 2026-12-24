@@ -16,6 +16,16 @@
 void prog_start(const char *home, u16 seed);    /* home: the folder the program is in */
 u8   prog_key(u8 key);
 void prog_tick(void);
+#ifdef PROG_FRAME                                       /* keys that are held down, and a mouse */
+#define HELD_UP         1
+#define HELD_DOWN       2
+#define HELD_LEFT       4
+#define HELD_RIGHT      8
+#define HELD_ARROWS     15
+#define HELD_SPACE      16
+void prog_frame(u8 held);                       /* 60 times a second, or as often as there is time */
+void prog_mouse(u16 x, u16 y, u8 buttons);      /* it has moved, or a button has: 640 x 480 */
+#endif
 #ifdef PROG_IDLE
 u8   prog_idle(void);                            /* a little work when there are no keys; 0: there is none */
 #endif
@@ -35,6 +45,8 @@ void chance_from(u16 seed);
 u16  roll(void);                                /* any number */
 u8   same(const char *a, const char *b);
 const char *digits(u16 n);                      /* good until the next one */
+u8   small_letter(u8 key);                      /* never a capital */
+u8   letter_typed(u8 key, u8 bulgarian);        /* the letter in the font; 0: it is none */
 u8   leaves(u8 key);                            /* RUN STOP, or ESC */
 
 /* ---- drawing ---- */

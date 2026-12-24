@@ -1,0 +1,46 @@
+# What Paint says.  English | Bulgarian.  tools/make_says.py makes gen_says.h from it.
+# A native speaker has still to read the Bulgarian.
+NAME        | English                     | Български
+TITLE       | Paint                       | Рисуване
+LANGUAGE    | Language                    | Език
+SOUND       | Sound                       | Звук
+ON          | On                          | Да
+OFF         | Off                         | Не
+PICTURE     | Picture                     | Рисунка
+NEW         | New picture                 | Нова рисунка
+START       | Draw                        | Рисувай
+BRUSH       | Brush                       | Четка
+SPRAY       | Spray                       | Спрей
+RUBBER      | Rubber                      | Гума
+FILL        | Fill                        | Запълване
+LINE        | Line                        | Линия
+STAMP       | Stamp                       | Печат
+BOX         | Box                         | Рамка
+BLOCK       | Full box                    | Правоъгълник
+RING        | Circle                      | Окръжност
+DISC        | Full circle                 | Кръг
+LETTERS     | Letters                     | Букви
+PICK        | Pick a colour               | Вземи цвят
+SIZE        | Size                        | Дебелина
+RED_PART    | Red                         | Червено
+GREEN_PART  | Green                       | Зелено
+BLUE_PART   | Blue                        | Синьо
+SAVING      | Putting it on the card      | Записвам на картата
+SAVED       | It is on the card           | Записано на картата
+E_SAVE      | It could not be written on the card  | Не може да се запише на картата
+E_LOAD      | This picture cannot be read          | Тази рисунка не може да се прочете
+TWO_ENDS    | Now go to the other end, and SPACE   | Сега иди до другия край и SPACE
+TYPE_IT     | Type the letters                     | Напиши буквите
+ARROWS      | Arrows                      | Стрелки
+MOVE        | Move                        | Движи
+CHOOSE      | Choose                      | Избери
+DRAW        | Draw                        | Рисувай
+PAINT_BOX   | Tools                       | Кутия
+UNDO        | Undo                        | Върни
+COLOUR      | Colour                      | Цвят
+OTHER       | Another                     | Друг
+CHANGE      | Change                      | Промени
+MIX         | Mix                         | Смеси
+STOP        | Stop                        | Спри
+LEAVE       | Leave                       | Изход
+READY       | Ready                       | Готово

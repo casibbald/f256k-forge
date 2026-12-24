@@ -2,6 +2,8 @@
 HOSTCC  ?= cc
 PYTHON  ?= python3
 OSCAR64 ?= third_party/oscar64/bin/oscar64
+# It can go round and round for ever: stop it, or what was built before is taken for the new one.
+IN_TIME  = perl -e 'alarm 120; exec @ARGV'
 F256LIB ?= third_party/f256lib-oscar64/f256lib
 # The K2's USB debug port.  A K2 on a Mac has four: this is the one ending in 2.
 PORT    ?= $(firstword $(wildcard /dev/cu.usbserial-*2))
@@ -31,12 +33,13 @@ help:
 # The programs for children.  Each has a folder in programs/, a test, and a folder as it goes on a card, in
 # build/card/Applications.  They share programs/kit.
 KIT       := $(wildcard programs/kit/*.[ch])
-PROGRAMS  := spelling sums drafts turtle chess
+PROGRAMS  := spelling sums drafts turtle chess paint
 DIR_spelling := programs/spelling-b
 DIR_sums     := programs/sums
 DIR_drafts   := programs/drafts
 DIR_turtle   := programs/turtle
 DIR_chess    := programs/chess
+DIR_paint    := programs/paint
 ON_CARD   := build/card/Applications
 
 programs/%/gen_assets.h: programs/%/icons.txt assets/font.txt assets/icons.txt tools/make_assets.py
@@ -51,7 +54,7 @@ build/$(1)_prog_test: tests/$(1)_test.c tests/plat_host.c src/names.c src/ui.c $
 
 build/$(1).pgz: $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(SOURCES) tools/pgz_split.py
 	@mkdir -p build
-	$$(OSCAR64) -tm=f256k -n -i=$$(F256LIB) -i=src -i=programs/kit -o=build/$(1).raw.pgz $(2)/main.c
+	$(IN_TIME) $$(OSCAR64) -tm=f256k -n -i=$$(F256LIB) -i=src -i=programs/kit -o=build/$(1).raw.pgz $(2)/main.c
 	$$(PYTHON) tools/pgz_split.py build/$(1).raw.pgz $$@
 endef
 $(eval $(call PROGRAM,spelling,$(DIR_spelling),))
@@ -59,18 +62,21 @@ $(eval $(call PROGRAM,sums,$(DIR_sums),$(DIR_sums)/gen_says.h))
 $(eval $(call PROGRAM,drafts,$(DIR_drafts),$(DIR_drafts)/gen_says.h))
 $(eval $(call PROGRAM,turtle,$(DIR_turtle),$(DIR_turtle)/gen_says.h))
 $(eval $(call PROGRAM,chess,$(DIR_chess),$(DIR_chess)/gen_says.h))
+$(eval $(call PROGRAM,paint,$(DIR_paint),$(DIR_paint)/gen_says.h))
 
 programs: $(PROGRAMS:%=build/%.pgz)
-	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts $(ON_CARD)/Turtle $(ON_CARD)/Chess
+	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts $(ON_CARD)/Turtle $(ON_CARD)/Chess $(ON_CARD)/Paint
 	cp build/spelling.pgz $(ON_CARD)/Spelling\ B/
 	cp -R $(DIR_spelling)/languages/. $(ON_CARD)/Spelling\ B/
 	cp build/sums.pgz $(ON_CARD)/Sums/
 	cp build/drafts.pgz $(ON_CARD)/Drafts/
 	cp build/turtle.pgz $(ON_CARD)/Turtle/
 	cp build/chess.pgz $(ON_CARD)/Chess/
+	cp build/paint.pgz $(ON_CARD)/Paint/
 
 # The programs as the K2 gets them, on a simulated 6502: is every screen what this computer's tests make of it?
 SIM       := .venv/bin/python tests/k2_sim.py
+PAINT_SIM := $(SIM) build/paint.pgz build/paint_prog_test
 CHESS_SIM := $(SIM) build/chess.pgz build/chess_prog_test
 TURTLE_SIM := $(SIM) build/turtle.pgz build/turtle_prog_test
 DRAFTS_SIM := $(SIM) build/drafts.pgz build/drafts_prog_test
@@ -84,6 +90,8 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(SUMS_SIM) "<up><up><up><up><up><right><right><left><up><right><up><right><right><right><down><down><right><up><up><up><down><enter><enter><down><down><enter><down><enter><enter><up><up><up><enter><up><up><enter>12<40><enter><enter><stop><stop>"
 	for k in "" "<right>" "<right><right>" "<right><right><right>" "<right><right><right><right>"; do for l in "" "<right>" "<right><right>" "<left>"; do \
 		$(SUMS_SIM) "<down><down>$$k<down>$$l<up><up><up><enter>$(SUMS_KEYS)" || exit 1; done; done
+	$(PAINT_SIM) "<enter><space><+space><+right><30><-right><-space><1><tab><right><right><right><enter><space><tab><right><enter>...<space><+up><+right><20><-up><-right><space><tab><right><enter>.6<space><tab><down><enter>7<space>uu<tab><left><enter><space><+left><30><-left><space><tab><up><down><down><right><down><right>m<right><enter><stop><up><enter><enter>9<space><stop><up><up><left><enter><stop><stop>"
+	$(PAINT_SIM) "<enter><tab><down><left><left><enter>hello<enter>5a<bs><tab><up><enter><stop><up><up><enter><stop><down><right><stop>" $(CHILD) /System/1-paint.txt=tests/child/1-paint.txt
 	$(CHESS_SIM) "<enter><right><right><enter><bs><tab><enter><enter><12>h<enter><enter><12>tb<tab><enter><enter><12><stop><up><up><right><up><up><up><up><right><stop>"
 	$(CHESS_SIM) "<up><up><right><right><right><right><right><enter><enter><up><enter><enter><down><enter><stop><right><right><enter><enter><enter>b<tab><enter><enter>t<stop><stop>"
 	$(CHESS_SIM) "<enter><tab><enter><enter><12><stop><stop>" $(CHILD) /System/1-chess.txt=tests/child/1-chess.txt
@@ -128,29 +136,30 @@ pictures: build/pictures $(PROGRAMS:%=build/%_prog_test)
 	build/drafts_prog_test pictures
 	build/turtle_prog_test pictures
 	build/chess_prog_test pictures
+	build/paint_prog_test pictures
 	@mkdir -p docs/images
 	$(PYTHON) tools/ppm2png.py docs/images build/*.ppm
 
 build/forge.pgz: $(SOURCES) tools/pgz_split.py
 	@mkdir -p build
-	$(OSCAR64) -tm=f256k -n -i=$(F256LIB) -o=build/forge.raw.pgz src/main.c
+	$(IN_TIME) $(OSCAR64) -tm=f256k -n -i=$(F256LIB) -o=build/forge.raw.pgz src/main.c
 	$(PYTHON) tools/pgz_split.py build/forge.raw.pgz $@
 
 build/forge-try.pgz: $(SOURCES) tools/pgz_split.py tools/test_keys.py FORCE
 	@mkdir -p build
 	$(PYTHON) tools/test_keys.py $(KEYS) > build/test_keys.h
-	$(OSCAR64) -tm=f256k -n -dTEST_KEYS -i=$(F256LIB) -o=build/forge-try.raw.pgz src/main.c
+	$(IN_TIME) $(OSCAR64) -tm=f256k -n -dTEST_KEYS -i=$(F256LIB) -o=build/forge-try.raw.pgz src/main.c
 	$(PYTHON) tools/pgz_split.py build/forge-try.raw.pgz $@
 FORCE:
 
 # The cartridge: an installer to copy to the card, which asks first, and one for the cable, which does not.
 build/cart_%.raw.pgz: tools/k2/cart_%.c
 	@mkdir -p build
-	$(OSCAR64) -tm=f256k -n -i=$(F256LIB) -o=$@ $<
+	$(IN_TIME) $(OSCAR64) -tm=f256k -n -i=$(F256LIB) -o=$@ $<
 
 build/cart_install_now.raw.pgz: tools/k2/cart_install.c
 	@mkdir -p build
-	$(OSCAR64) -tm=f256k -n -dNO_ASK -i=$(F256LIB) -o=$@ $<
+	$(IN_TIME) $(OSCAR64) -tm=f256k -n -dNO_ASK -i=$(F256LIB) -o=$@ $<
 
 build/forge-cartridge.pgz: build/forge.pgz build/cart_install.raw.pgz tools/make_cart.py
 	$(PYTHON) tools/make_cart.py build/forge.pgz build/cart_install.raw.pgz build/forge-cartridge.bin $@

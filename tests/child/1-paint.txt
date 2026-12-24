@@ -1,0 +1,4 @@
+Paint 1
+words 1
+quiet
+picture 3

@@ -99,10 +99,14 @@ oscar64, built from the `f256k-support` branch. It has quirks:
   A small table instead of the comparison helped.
 - It has put nothing on the board where `board[*at++]` and then `board[*at]` in a loop did it; a number instead of the
   pointer worked.
+- It has made one call of two that differ in the order of what they are given, and mixed that up. `__noinline` on the
+  function that is called helps.
 - It has left out part of a function: three calls in a row that differed in one small sum (`y - 1`, `y`, `y + 1`).
   `make test-k2` finds such things.
 - It has crashed on a tiny function that filled a small array and passed it on, and made wrong code for long `||` chains.
   When it crashes, `python3 tools/blame.py programs/turtle` empties functions until it stops, and names those.
+- It has never finished with a function, saying "locked in infinite loop". The Makefile stops it after two minutes; a loop
+  put into a function of its own helped.
 - Use its default optimisation; other programs found `-O2` and `-Os` making wrong code.
 
 `scripts/deps.sh` fetches it, the hardware library and the uploader at fixed versions.
