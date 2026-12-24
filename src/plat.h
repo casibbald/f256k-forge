@@ -31,6 +31,13 @@ void plat_icon_off(u8 slot);
 u8   plat_dir_open(const char *path);                           /* 0: there is no such folder, or no card */
 u8   plat_dir_next(char *name, u8 *is_folder, u32 *sectors);    /* 0: no more */
 void plat_dir_close(void);
+/* Small files, whole: at most 240 bytes. */
+#define LOAD_NONE       254     /* there is no such file */
+#define LOAD_TROUBLE    255     /* there is, and it cannot be read */
+u8   plat_load(const char *path, char *into, u8 room);          /* how many bytes, or one of those */
+u8   plat_save(const char *path, const char *from, u8 length);  /* in place of what was there; 0: could not */
+u8   plat_make_folder(const char *path);
+u8   plat_delete(const char *path);
 u32  plat_free_kb(void);           /* as the last whole listing found it; 0 = not known */
 
 #endif

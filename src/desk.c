@@ -1,5 +1,6 @@
 #include "desk.h"
 #include "gen_assets.h"
+#include "names.h"
 #include "ui.h"
 
 #include <stddef.h>
@@ -31,14 +32,26 @@
 #define HINT_ROW        58
 #define ICON_CELLS      6
 
-#define SLOT_WIN        0       /* which icon slots each of them has */
-#define SLOT_DRIVE      8
-#define SLOT_DOCK       10
+#define FACE_Y          18      /* who is here, under the card */
+
+#define WHO_X           10      /* the box that asks */
+#define WHO_Y           12
+#define WHO_WIDTH       60
+#define WHO_HEIGHT      32
+#define WHO_ICON_X(i)   ((u8)(WHO_X + 6 + (i) % 4 * 14))
+#define WHO_ICON_Y(i)   ((u8)(WHO_Y + 6 + (i) / 4 * 11))
+
+#define SLOT_WHO        0       /* which icon slots each of them has: the first are in front */
+#define SLOT_WIN        8
+#define SLOT_DRIVE      16
+#define SLOT_FACE       17
+#define SLOT_DOCK       18
 
 /* ---- what the keys go to ---- */
 #define ZONE_WINDOW     0
 #define ZONE_DOCK       1
 #define ZONE_DRIVE      2
+#define ZONE_FACE       3
 
 /* ---- menus ---- */
 #define MENU_NONE       0xff
@@ -62,6 +75,7 @@
 #define CMD_AGAIN       9
 #define CMD_MOVE        10
 #define CMD_DRIVE       11
+#define CMD_WHO         12
 #define CMD_MENU        0x40    /* + the menu it opens */
 #define CMD_APP         0x80    /* + which program */
 
@@ -97,11 +111,21 @@ static u8   window_open, card_in;
 static u8   win_x = WIN_HOME_X, win_y = WIN_HOME_Y;
 static u8   moving;                     /* the arrow keys move the window */
 static u8   held, held_x, held_y;       /* the mouse has the title bar, this far from its corner */
-static u8   zone, chosen[3], first;     /* first: the first entry in the window */
+static u8   zone, chosen[4], first;     /* first: the first entry in the window */
 static u8   dock_app[DOCK_MAX], dock_count;     /* programs; the last is BASIC */
 static u8   clock_hours = 0xff, clock_minutes;
 static const char *box_title, *box_line[3];
-static char box_words[24];
+static char box_words[36];
+static u8   after_box;                  /* what the machine must do when the box is closed */
+
+#define WHO_OFF         0
+#define WHO_PICK        1               /* choose yourself, or New */
+#define WHO_TYPE        2               /* a new name */
+#define WHO_FACE        3               /* and its picture */
+#define WHO_SURE        4               /* off the list? */
+static struct kids known;
+static u8   kids_state, who, who_at, who_length;
+static char who_name[KID_LETTERS + 1];
 
 static const char *const bar_words[BAR_MENUS] = { "K2", "Applications", "File", "View" };
 static const u8 bar_x[BAR_MENUS] = { 0, 13, 27, 33 };   /* the running program's name is after K2 */
@@ -295,6 +319,76 @@ static void draw_drives(void)
 	icon_label(DRIVE_X, DRIVE_Y + ICON_CELLS + 1, card_in ? "C: SD card" : "No card", zone == ZONE_DRIVE, C_CLEAR);
 }
 
+static void draw_face(void)
+{
+	const struct kid *one;
+
+	if (known.now == KID_NONE) {
+		plat_icon(SLOT_FACE, ICON_FACE_GUEST, DRIVE_X, FACE_Y, ON_GROUND);
+		icon_label(DRIVE_X, FACE_Y + ICON_CELLS + 1, "Who is here?", zone == ZONE_FACE, C_CLEAR);
+	} else {
+		one = &known.kid[known.now];
+		plat_icon(SLOT_FACE, (u8)(ICON_FACE_CAT + one->face), DRIVE_X, FACE_Y, ON_GROUND);
+		icon_label(DRIVE_X, FACE_Y + ICON_CELLS + 1, one->name, zone == ZONE_FACE, C_CLEAR);
+	}
+}
+
+static void draw_typed(void)
+{
+	plat_fill(WHO_X + 22, WHO_Y + 14, ' ', KID_LETTERS + 1, INK(C_INK, C_WHITE));
+	ui_text(WHO_X + 22, WHO_Y + 14, who_name, INK(C_INK, C_WHITE));
+	plat_fill((u8)(WHO_X + 22 + who_length), WHO_Y + 14, G_FULL, 1, INK(C_BLUE, C_WHITE));
+}
+
+/* The box that asks who is here, in one of its four forms. */
+static void draw_who(void)
+{
+	static const char *const title[5] = { "", "Who is here?", "What is your name?", "Choose a picture", "Off the list?" };
+	u8 i, x, y, shown = 0;
+
+	if (who == WHO_PICK)
+		shown = known.count < KIDS_MAX ? (u8)(known.count + 1) : KIDS_MAX;
+	else if (who == WHO_FACE)
+		shown = FACES;
+	for (i = shown; i < KIDS_MAX; i++)
+		plat_icon_off((u8)(SLOT_WHO + i));
+	if (!who)
+		return;
+	ui_box(WHO_X, WHO_Y, WHO_WIDTH, WHO_HEIGHT, C_WHITE);
+	ui_shadow(WHO_X, WHO_Y, WHO_WIDTH, WHO_HEIGHT);
+	ui_bar(WHO_X + 1, WHO_Y + 2, WHO_WIDTH - 2, C_BLUE, C_WHITE);
+	ui_text(WHO_X + 3, WHO_Y + 2, title[who], INK(C_WHITE, C_BLUE));
+	for (i = 0; i < shown; i++) {
+		x = WHO_ICON_X(i);
+		y = WHO_ICON_Y(i);
+		clear_for_icon(x, y);
+		if (who == WHO_FACE) {
+			plat_icon((u8)(SLOT_WHO + i), (u8)(ICON_FACE_CAT + i), x, y, ON_WHITE);
+			if (i == who_at)
+				ui_bar((u8)(x - 1), (u8)(y + ICON_CELLS + 1), ICON_CELLS + 2, C_BLUE, C_WHITE);
+		} else if (i < known.count) {
+			plat_icon((u8)(SLOT_WHO + i), (u8)(ICON_FACE_CAT + known.kid[i].face), x, y, ON_WHITE);
+			icon_label(x, (u8)(y + ICON_CELLS + 1), known.kid[i].name, i == who_at, C_WHITE);
+		} else {
+			plat_icon((u8)(SLOT_WHO + i), ICON_FACE_GUEST, x, y, ON_WHITE);
+			icon_label(x, (u8)(y + ICON_CELLS + 1), "New", i == who_at, C_WHITE);
+		}
+	}
+	if (who == WHO_TYPE) {
+		ui_box(WHO_X + 20, WHO_Y + 12, KID_LETTERS + 5, 5, C_WHITE);
+		draw_typed();
+		ui_text(WHO_X + 3, WHO_Y + WHO_HEIGHT - 3, "Up to 10 letters, then RETURN", INK(C_DIM, C_WHITE));
+	} else if (who == WHO_SURE) {
+		ui_text(WHO_X + 3, WHO_Y + 7, known.kid[who_at].name, INK(C_BLUE, C_WHITE));
+		ui_text(WHO_X + 3, WHO_Y + 10, "will be taken off the list, and everything", INK(C_INK, C_WHITE));
+		ui_text(WHO_X + 3, WHO_Y + 12, "kept for that name thrown away.", INK(C_INK, C_WHITE));
+		ui_text(WHO_X + 3, WHO_Y + 16, "Y", INK(C_RED, C_WHITE));
+		ui_text(WHO_X + 5, WHO_Y + 16, "Yes, take it off", INK(C_INK, C_WHITE));
+		ui_text(WHO_X + 3, WHO_Y + 18, "Any other key: no", INK(C_INK, C_WHITE));
+	} else if (who == WHO_PICK && who_at < known.count)
+		ui_text(WHO_X + 3, WHO_Y + WHO_HEIGHT - 3, "RETURN: that is me     D: take off the list", INK(C_DIM, C_WHITE));
+}
+
 static void draw_item(const struct menu *m, u8 i)
 {
 	const struct item *it = &m->item[i];
@@ -362,6 +456,12 @@ static void draw_hints(void)
 	if (moving) {
 		x = hint(x, "Arrows", "Move the window");
 		hint(x, "RETURN", "Done");
+	} else if (who) {
+		if (who != WHO_TYPE && who != WHO_SURE)
+			x = hint(x, "Arrows", "Move");
+		if (who != WHO_SURE)
+			x = hint(x, "RETURN", "Choose");
+		hint(x, "RUN STOP", "Leave it");
 	} else if (depth) {
 		x = hint(x, "Arrows", "Move");
 		x = hint(x, "RETURN", "Choose");
@@ -384,11 +484,13 @@ static void draw_all(void)
 		plat_fill(0, i, ' ', COLS, INK(C_INK, C_CLEAR));
 	draw_bar();
 	draw_drives();
+	draw_face();
 	draw_dock();
 	draw_window();                                  /* it may be over the others */
 	draw_hints();
 	for (i = 0; i < depth; i++)
 		draw_menu(&open_menu[i]);
+	draw_who();
 	if (box_title)
 		draw_box();
 }
@@ -397,6 +499,7 @@ static void draw_all(void)
 static void draw_icons(void)
 {
 	draw_drives();
+	draw_face();
 	draw_dock();
 	if (win_x != WIN_HOME_X || win_y != WIN_HOME_Y)
 		draw_window();
@@ -429,6 +532,7 @@ static void read_card(void)
 	if (chosen[ZONE_DOCK] >= dock_count)
 		chosen[ZONE_DOCK] = 0;
 	read_folder();
+	kids_state = names_load(&known);
 }
 
 /* ---- menus ---- */
@@ -474,6 +578,7 @@ static void push_menu(u8 which, u8 x, u8 y)
 	case MENU_K2:
 		add_item(m, "About this K2", 0, CMD_ABOUT);
 		add_item(m, "", 0, CMD_RULE);
+		add_item(m, "Who is here", 0, CMD_WHO);
 		add_item(m, "System", 0, CMD_MENU + MENU_SYSTEM);
 		add_item(m, "", 0, CMD_RULE);
 		add_item(m, "Restart", 0, CMD_RESTART);
@@ -659,6 +764,140 @@ static void close_window(void)
 		zone = ZONE_DRIVE;                      /* RETURN opens it again */
 }
 
+/* ---- who is here ---- */
+static void open_who(void)
+{
+	if (!card_in)
+		say("Who is here?", "There is no card, so nothing can be kept.", 0, 0);
+	else if (kids_state == NAMES_TROUBLE)
+		say("The names cannot be read", "The file names.txt in the folder System", "is damaged. A grown-up can mend it on", "another computer, or throw it away.");
+	else {
+		who = WHO_PICK;
+		who_at = known.now == KID_NONE ? 0 : known.now;
+	}
+}
+
+static void keep_names(void)
+{
+	if (names_save(&known))
+		kids_state = NAMES_FINE;
+	else
+		say("That could not be kept", "The card would not take it.", "It may be full, or locked.", 0);
+}
+
+/* Everything in /System that belongs to a number.  One listing can be open at a time, and nothing may be
+ * deleted during it, so each file is looked for afresh. */
+static void throw_away(u8 number)
+{
+	char path[PATH_MAX_LEN], name[NAME_MAX_LEN + 1];
+	u32  sectors;
+	u8   is_folder, found, tries;
+
+	for (tries = 0; tries < 50; tries++) {
+		found = 0;
+		if (!plat_dir_open(NAMES_FOLDER))
+			return;
+		while (plat_dir_next(name, &is_folder, &sectors))
+			if (!found && names_is_file(name, number)) {
+				shorten(path, NAMES_FOLDER, NAME_MAX_LEN);
+				found = path_add(path, name);
+			}
+		plat_dir_close();
+		if (!found || !plat_delete(path))
+			return;
+	}
+}
+
+static void who_step(u8 key, u8 count)
+{
+	if (key == KEY_LEFT && who_at)
+		who_at--;
+	else if (key == KEY_RIGHT && who_at + 1 < count)
+		who_at++;
+	else if (key == KEY_UP && who_at >= 4)
+		who_at -= 4;
+	else if (key == KEY_DOWN && who_at + 4 < count)
+		who_at += 4;
+}
+
+static void who_key(u8 key)
+{
+	u8 number, was = who;
+
+	if (key == KEY_BREAK || key == KEY_ESC) {
+		who = who == WHO_PICK ? WHO_OFF : WHO_PICK;
+		who_at = 0;
+	} else switch (who) {
+	case WHO_PICK:
+		who_step(key, known.count < KIDS_MAX ? (u8)(known.count + 1) : KIDS_MAX);
+		if (key == KEY_BACKSPACE)
+			who = WHO_OFF;
+		else if ((key | 32) == 'd' && who_at < known.count)
+			who = WHO_SURE;
+		else if (key == KEY_ENTER && who_at < known.count) {
+			known.now = who_at;
+			who = WHO_OFF;
+			keep_names();
+		} else if (key == KEY_ENTER) {
+			who = WHO_TYPE;
+			who_length = 0;
+			who_name[0] = 0;
+		}
+		break;
+	case WHO_TYPE:
+		if (key == KEY_BACKSPACE) {
+			if (who_length)
+				who_name[--who_length] = 0;
+		} else if (key == KEY_ENTER) {
+			while (who_length && who_name[who_length - 1] == ' ')
+				who_name[--who_length] = 0;
+			if (who_length) {
+				who = WHO_FACE;
+				who_at = 0;
+			}
+		} else if (key >= ' ' && key < 127 && who_length < KID_LETTERS && (who_length || key != ' ')) {
+			if (!who_length && key >= 'a' && key <= 'z')
+				key -= 32;                      /* a name starts with a capital */
+			who_name[who_length++] = (char)key;
+			who_name[who_length] = 0;
+		}
+		break;
+	case WHO_FACE:
+		who_step(key, FACES);
+		if (key == KEY_BACKSPACE)
+			who = WHO_TYPE;
+		else if (key == KEY_ENTER) {
+			who = WHO_OFF;
+			if (names_add(&known, who_name, who_at))
+				keep_names();
+		}
+		break;
+	case WHO_SURE:
+		who = WHO_PICK;
+		if ((key | 32) == 'y') {
+			number = known.kid[who_at].number;
+			names_remove(&known, who_at);
+			keep_names();
+			throw_away(number);
+			who_at = 0;
+		}
+		break;
+	}
+	if (box_title || !who || who != was)
+		draw_all();
+	else if (who == WHO_TYPE)               /* one letter: no need for the whole screen */
+		draw_typed();
+	else
+		draw_who();
+}
+
+/* SuperBASIC does not say how to leave it. */
+static void open_basic(void)
+{
+	say("SuperBASIC", "To come back to Forge, type", "/forge", "and press RETURN.");
+	after_box = DO_BASIC;
+}
+
 static u8 open_zone(void)               /* Enter, or a click on what is chosen */
 {
 	u8 action = DO_NOTHING;
@@ -667,8 +906,10 @@ static u8 open_zone(void)               /* Enter, or a click on what is chosen *
 		action = open_entry();
 	else if (zone == ZONE_DRIVE)
 		open_window();
+	else if (zone == ZONE_FACE)
+		open_who();
 	else if (chosen[ZONE_DOCK] + 1 == dock_count)
-		action = DO_BASIC;
+		open_basic();
 	else
 		action = run(programs.app[dock_app[chosen[ZONE_DOCK]]].path);
 	draw_all();
@@ -696,8 +937,11 @@ static u8 command(u8 what)
 	case CMD_RESTART:
 		action = DO_RESTART;
 		break;
+	case CMD_WHO:
+		open_who();
+		break;
 	case CMD_BASIC:
-		action = DO_BASIC;
+		open_basic();
 		break;
 	case CMD_OPEN:
 		return open_zone();
@@ -806,7 +1050,14 @@ static void move(u8 key)
 		draw_icons();
 		return;
 	}
-	if (zone == ZONE_DRIVE || !files.count)
+	if (zone == ZONE_DRIVE || zone == ZONE_FACE) {
+		if (key == KEY_DOWN || key == KEY_UP) {
+			zone = key == KEY_DOWN ? ZONE_FACE : ZONE_DRIVE;
+			draw_icons();
+		}
+		return;
+	}
+	if (!files.count)
 		return;
 	last = (u8)(files.count - 1);
 	if (key == KEY_LEFT && at)
@@ -886,7 +1137,7 @@ static void find_letter(u8 letter)
 /* ---- what the machine calls ---- */
 void desk_start(void)
 {
-	depth = moving = held = 0;
+	depth = moving = held = who = after_box = 0;
 	box_title = NULL;
 	window_open = 0;                                /* the desktop is clear until something is opened */
 	zone = ZONE_DOCK;
@@ -904,7 +1155,7 @@ const char *desk_run_path(void)
 
 void desk_trouble(const char *title, const char *line)
 {
-	depth = 0;
+	depth = who = after_box = 0;
 	say(title, line, 0, 0);
 	draw_all();
 }
@@ -920,9 +1171,17 @@ void desk_clock(u8 hours, u8 minutes)
 
 u8 desk_key(u8 key)
 {
+	u8 action;
+
 	if (box_title) {
 		box_title = NULL;
 		draw_all();
+		action = after_box;
+		after_box = DO_NOTHING;
+		return key == KEY_BREAK || key == KEY_ESC ? DO_NOTHING : action;
+	}
+	if (who) {
+		who_key(key);
 		return DO_NOTHING;
 	}
 	if (depth)
@@ -939,7 +1198,7 @@ u8 desk_key(u8 key)
 		break;
 	case KEY_TAB:
 		do
-			zone = zone == ZONE_DRIVE ? ZONE_WINDOW : (u8)(zone + 1);
+			zone = zone == ZONE_FACE ? ZONE_WINDOW : (u8)(zone + 1);
 		while (zone == ZONE_WINDOW && !window_open);
 		draw_icons();
 		break;
@@ -1011,12 +1270,36 @@ static u8 click_menu(u8 x, u8 y)
 	return DO_NOTHING;
 }
 
+/* In the box that asks who is here: a click chooses, a second one takes it. */
+static void click_who(u8 x, u8 y)
+{
+	u8 i, count = who == WHO_FACE ? FACES : known.count < KIDS_MAX ? (u8)(known.count + 1) : KIDS_MAX;
+
+	if (!within(x, y, WHO_X, WHO_Y, WHO_WIDTH, WHO_HEIGHT))
+		who_key(KEY_BREAK);
+	else if (who == WHO_PICK || who == WHO_FACE)
+		for (i = 0; i < count; i++)
+			if (within(x, y, (u8)(WHO_ICON_X(i) - 3), WHO_ICON_Y(i), 12, 9)) {
+				if (i == who_at)
+					who_key(KEY_ENTER);
+				else {
+					who_at = i;
+					draw_all();
+				}
+				return;
+			}
+}
+
 u8 desk_click(u8 x, u8 y)
 {
 	u8 i, left;
 
 	if (box_title)
 		return desk_key(KEY_ENTER);
+	if (who) {
+		click_who(x, y);
+		return DO_NOTHING;
+	}
 	moving = 0;
 	if (y < BAR_ROWS) {
 		for (i = 0; i < BAR_MENUS; i++)
@@ -1052,6 +1335,8 @@ u8 desk_click(u8 x, u8 y)
 	}
 	if (within(x, y, DRIVE_X - 3, DRIVE_Y, 12, 9))
 		return click_icon(ZONE_DRIVE, 0);
+	if (within(x, y, DRIVE_X - 3, FACE_Y, 12, 9))
+		return click_icon(ZONE_FACE, 0);
 	for (i = 0; i < dock_count; i++) {
 		left = (u8)((COLS - dock_count * DOCK_PITCH) / 2 + i * DOCK_PITCH);
 		if (within(x, y, left, DOCK_Y, DOCK_PITCH, 9))

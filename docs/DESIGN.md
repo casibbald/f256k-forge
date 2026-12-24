@@ -38,6 +38,13 @@ mouse, drag its title bar.
 
 With a mouse, a click chooses and a second click opens.
 
+## Who is here
+
+![The box that asks who is here, with three names and New](images/names.png)
+
+The picture under the card is whoever is playing. RETURN on it, or K2 menu, Who is here, opens this box. A new child
+types a name and chooses one of eight pictures. What is kept, and where: [Names](programs/01-names.md).
+
 ## File commander
 
 Not built yet: this is the design.

@@ -55,6 +55,8 @@ flowchart LR
   waits for an answer about its first file must skip it.
 - **No DMA for small copies.** Many small transfers by Vicky's DMA can stop a real K2 for good; emulators do not show
   it. Piano Coach and Xenon 2 draw with the CPU instead (`src/f256k_draw.c` in Piano Coach).
+- **Who is playing.** `src/names.h`: `names_load()` gives the children and who is here now; `names_file()` the path of
+  that child's results for a program. Forge throws those files away with the name.
 - **The way back.** Restarting the K2 through the kernel (`restart()` in `main.c`) starts Forge again.
 
 ## The screen
@@ -62,7 +64,7 @@ flowchart LR
 - 80 x 60 characters of 8 x 8 dots, over sprites. The font goes in font set 1, so set 0 stays as the
   kernel left it for other programs.
 - Icons are sprites of 32 x 32 dots, two screen dots each. The middle 24 x 24 is the picture and takes
-  6 x 6 characters.
+  6 x 6 characters. They are packed in the program, 288 bytes each, and unpacked to `$010000`.
 - Paper colour 0 is see-through. Any other covers the icons, so windows and menus hide what is under
   them without the icons being moved.
 

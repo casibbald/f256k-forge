@@ -57,3 +57,7 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 ## Programs for children
 
 Beside the milestones above: [PROGRAMS.md](PROGRAMS.md) has the list, what exists already, and the order.
+
+- [x] Names: who is at the K2
+- [ ] Spelling B
+- [ ] SuperBASIC: an `EXIT` command ([proposal](SUPERBASIC-EXIT.md)); until then `/forge`

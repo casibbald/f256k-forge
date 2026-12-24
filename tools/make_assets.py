@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SIZE = 24                       # an icon's width and height: 6 x 6 text cells
 EDGE = 4                        # more of what it stands on, all round: the K2 shows a line of the ground
                                 # where see-through paper meets opaque paper, and this is behind it
-STANDS_ON = 1
+                                # (the program puts it round them: src/plat_k2.c)
 
 
 def read_font(path):
@@ -44,8 +44,6 @@ def read_icons(path):
     for name, rows in icons:
         if len(rows) != SIZE:
             sys.exit(f"{path}: {name} has {len(rows)} rows, not {SIZE}")
-        rows[:] = [[STANDS_ON] * (SIZE + 2 * EDGE)] * EDGE + [
-            [STANDS_ON] * EDGE + row + [STANDS_ON] * EDGE for row in rows] + [[STANDS_ON] * (SIZE + 2 * EDGE)] * EDGE
     return icons
 
 
@@ -61,8 +59,9 @@ def main():
     out += [f"#define ICON_{name.upper()} {i}" for i, (name, _) in enumerate(icons)]
     out += [f"#define ICONS {len(icons)}", "",
             "static const unsigned char gen_font[2048] = {", c_bytes(font), "};", "",
-            f"static const unsigned char gen_icons[ICONS][ICON_SIZE * ICON_SIZE] = {{"]
-    out += ["{" + c_bytes([p for row in rows for p in row]) + "}," for _, rows in icons]
+            "/* Two dots in a byte, the left one in its upper half; without the edge. */",
+            "#define ICON_BYTES 288", "static const unsigned char gen_icons[ICONS][ICON_BYTES] = {"]
+    out += ["{" + c_bytes([row[x] << 4 | row[x + 1] for row in rows for x in range(0, SIZE, 2)]) + "}," for _, rows in icons]
     out += ["};", "", "#endif", ""]
     (ROOT / "src/gen_assets.h").write_text("\n".join(out))
 

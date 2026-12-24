@@ -92,7 +92,10 @@ int main(void)
 	CHECK(action == DO_RUN && !strcmp(desk_run_path(), "/Applications/Games/Snake/snake.pgz"));
 	CHECK(!host_sees("SuperBASIC"));
 	CHECK(press(BREAK RIGHT DOWN ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
-	CHECK(press(BREAK RIGHT UP ENTER) == DO_BASIC);
+	CHECK(press(BREAK RIGHT UP ENTER) == DO_NOTHING && host_sees("/forge"));
+	CHECK(press(" ") == DO_BASIC);
+	press(BREAK RIGHT UP ENTER);
+	CHECK(press(BREAK) == DO_NOTHING && press("x") == DO_NOTHING);  /* thought better of it */
 	press(BREAK LEFT);
 	CHECK(host_sees("Read the card again"));
 	press(LEFT);
@@ -117,7 +120,7 @@ int main(void)
 	start(sample_card);
 	press(TAB);
 	CHECK(press(ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
-	CHECK(press(RIGHT RIGHT RIGHT RIGHT ENTER) == DO_BASIC);
+	CHECK(press(RIGHT RIGHT RIGHT RIGHT ENTER " ") == DO_BASIC);
 	press(BREAK LEFT LEFT UP ENTER);                /* close the window */
 	CHECK(!host_sees("C:/ "));
 	press(TAB ENTER);
@@ -184,6 +187,54 @@ int main(void)
 	desk_drop();
 	CHECK(host_row("C:/ ") == (int)i);
 
+	/* who is here */
+	host_forget_files();
+	bare_start(sample_card);
+	CHECK(host_sees("Who is here?"));
+	press(TAB TAB ENTER);
+	CHECK(host_sees("New") && !host_sees("that is me"));
+	press(ENTER);
+	CHECK(host_sees("What is your name?"));
+	press(ENTER " " "anna" BACK "a Marinaaaa" ENTER);
+	CHECK(host_sees("Choose a picture"));
+	press(DOWN RIGHT ENTER);
+	CHECK(host_sees("Anna Marin") && !host_sees("Who is here?"));
+	CHECK(!strcmp(host_file_text("/System/names.txt"), "Forge names 1\nnext 2\nnow 1\n1 5 Anna Marin\n"));
+	bare_start(sample_card);                        /* and still, after the K2 has been off */
+	CHECK(host_sees("Anna Marin"));
+	press(BREAK DOWN ENTER RIGHT ENTER "Ben" ENTER ENTER);      /* from the menu */
+	CHECK(host_sees("Ben") && !host_sees("Anna Marin"));
+	press(BREAK DOWN ENTER LEFT ENTER);
+	CHECK(host_sees("Anna Marin"));
+	host_put_file("/System/1-spelling.txt", "x");
+	host_put_file("/System/1-sums.txt", "x");
+	host_put_file("/System/2-sums.txt", "x");
+	press(BREAK DOWN ENTER "dn");
+	CHECK(host_sees("Anna Marin") && host_sees("take off the list"));
+	press("dy");
+	CHECK(!host_sees("Anna Marin") && !host_file_text("/System/1-spelling.txt") && !host_file_text("/System/1-sums.txt"));
+	CHECK(host_file_text("/System/2-sums.txt") != 0);
+	press(BREAK);
+	CHECK(host_sees("Who is here?"));
+	desk_click(72, 20);
+	desk_click(72, 20);
+	desk_click(18, 20);                             /* Ben, with the mouse */
+	CHECK(host_sees("Ben") && !host_sees("Who is here?"));
+	host_locked = 1;
+	press(BREAK DOWN ENTER ENTER);
+	CHECK(host_sees("That could not be kept"));
+	host_locked = 0;
+	host_put_file("/System/names.txt", "rubbish");
+	bare_start(sample_card);
+	press(BREAK DOWN ENTER);
+	CHECK(host_sees("The names cannot be read"));
+	press(" ");
+	bare_start(0);
+	press(BREAK DOWN ENTER);
+	CHECK(host_sees("nothing can be kept"));
+	press(" ");
+	host_forget_files();
+
 	/* odd cards */
 	start(odd_card);
 	CHECK(host_sees("elise.dat") && host_sees(" ? "));
@@ -196,7 +247,7 @@ int main(void)
 
 	/* a monkey: nothing is ever drawn off the screen, and nothing crashes */
 	for (i = 0; i < 200000; i++) {
-		static const char keys[] = UP DOWN LEFT RIGHT ENTER ENTER BREAK BACK TAB "pagze\001\005";
+		static const char keys[] = UP DOWN LEFT RIGHT ENTER ENTER BREAK BACK TAB "pagzedy\001\005";
 
 		roll = roll * 1103515245u + 12345u;
 		if (roll >> 16 & 7)

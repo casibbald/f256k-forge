@@ -17,6 +17,10 @@ extern int host_wild;                           /* how often something was drawn
 void host_clear(void);
 int  host_sees(const char *words);              /* are they on the screen, in one row? */
 int  host_row(const char *words);
+const char *host_file_text(const char *path);  /* what has been saved there; 0 = nothing */
+void host_put_file(const char *path, const char *text);
+void host_forget_files(void);
+extern int host_locked;                         /* saving fails */
 int  host_picture(const char *file);            /* what the K2 would show, as a .ppm of 640 x 480 */
 
 #endif

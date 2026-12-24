@@ -202,5 +202,6 @@ int main(int argc, char *argv[])
 
 #include "ui.c"
 #include "card.c"
+#include "names.c"
 #include "desk.c"
 #include "plat_k2.c"

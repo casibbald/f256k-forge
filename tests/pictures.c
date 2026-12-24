@@ -5,6 +5,7 @@
 static void take(const char *name, const char *keys)
 {
 	host_card = sample_card;
+	host_put_file("/System/names.txt", "Forge names 1\nnow 2\n1 0 Anna\n2 6 Boris\n3 3 Mila\n");
 	host_clear();
 	desk_start();
 	desk_clock(15, 45);
@@ -19,5 +20,7 @@ int main(void)
 	take("build/menus.ppm", "\003\006\006");
 	take("build/folder.ppm", "\011\015p\015\015\016\016");
 	take("build/about.ppm", "\003\015");
+	take("build/names.ppm", "\003\016\015");
+	take("build/faces.ppm", "\003\016\015\006\006\015Viktor\015\006\006");
 	return 0;
 }

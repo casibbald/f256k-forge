@@ -7,10 +7,10 @@ F256LIB ?= third_party/f256lib-oscar64/f256lib
 PORT    ?= $(firstword $(wildcard /dev/cu.usbserial-*2))
 HOSTFLAGS := -std=c99 -D_DEFAULT_SOURCE -Wall -Wextra -pedantic -Werror -g -fsanitize=address,undefined
 
-CORE    := src/card.c src/ui.c src/desk.c
+CORE    := src/card.c src/names.c src/ui.c src/desk.c
 HEADERS := $(wildcard src/*.h) src/gen_assets.h tests/check.h tests/plat_host.h tests/sample_card.h
 SOURCES := $(wildcard src/*.c) $(HEADERS)
-TESTS   := card desk
+TESTS   := card names desk
 KEYS    ?=
 
 .PHONY: all help deps toolchain test test-cart pictures run try cartridge cart-info clean

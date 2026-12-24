@@ -71,6 +71,89 @@ void plat_icon_off(u8 slot)
 	icons[slot].on = 0;
 }
 
+/* ---- files that have been saved, beside those on the card ---- */
+#define SAVED_MAX 24
+static struct { char path[PATH_MAX_LEN], text[256]; int used; } saved[SAVED_MAX];
+static int next_saved;
+int host_locked;
+
+static int saved_at(const char *path)
+{
+	int i;
+
+	for (i = 0; i < SAVED_MAX; i++)
+		if (saved[i].used && !strcasecmp(saved[i].path, path))
+			return i;
+	return -1;
+}
+
+const char *host_file_text(const char *path)
+{
+	int i = saved_at(path);
+
+	return i < 0 ? 0 : saved[i].text;
+}
+
+void host_put_file(const char *path, const char *text)
+{
+	int i = saved_at(path);
+
+	for (; i < 0;)
+		for (i = 0; saved[i].used; i++)
+			;
+	saved[i].used = 1;
+	snprintf(saved[i].path, sizeof saved[i].path, "%s", path);
+	snprintf(saved[i].text, sizeof saved[i].text, "%s", text);
+}
+
+void host_forget_files(void)
+{
+	memset(saved, 0, sizeof saved);
+	host_locked = 0;
+}
+
+u8 plat_load(const char *path, char *into, u8 room)
+{
+	const char *text = host_card ? host_file_text(path) : 0;
+	size_t n;
+
+	if (!text)
+		return LOAD_NONE;
+	n = strlen(text);
+	if (n > room)
+		n = room;
+	memcpy(into, text, n);
+	return (u8)n;
+}
+
+u8 plat_save(const char *path, const char *from, u8 length)
+{
+	char text[256];
+
+	if (!host_card || host_locked || streams)
+		return 0;
+	memcpy(text, from, length);
+	text[length] = 0;
+	host_put_file(path, text);
+	return 1;
+}
+
+u8 plat_make_folder(const char *path)
+{
+	(void)path;
+	return !host_locked;
+}
+
+u8 plat_delete(const char *path)
+{
+	int i = saved_at(path);
+
+	if (i < 0 || streams)
+		return 0;
+	saved[i].used = 0;
+	return 1;
+}
+
 u8 plat_dir_open(const char *path)
 {
 	const struct host_file *f;
@@ -85,6 +168,7 @@ u8 plat_dir_open(const char *path)
 		return 0;
 	snprintf(open_path, sizeof open_path, "%s%s", path, path[1] ? "/" : "");
 	next_file = host_card;
+	next_saved = 0;
 	streams++;
 	return 1;
 }
@@ -100,6 +184,13 @@ u8 plat_dir_next(char *name, u8 *is_folder, u32 *sectors)
 			*is_folder = next_file->folder;
 			*sectors = next_file->sectors;
 			next_file++;
+			return 1;
+		}
+	for (; next_saved < SAVED_MAX; next_saved++)
+		if (saved[next_saved].used && !strncasecmp(saved[next_saved].path, open_path, n)) {
+			strcpy(name, saved[next_saved++].path + n);
+			*is_folder = 0;
+			*sectors = 1;
 			return 1;
 		}
 	return 0;
@@ -152,7 +243,11 @@ int host_picture(const char *file)
 
 					if (across < 0 || across >= ICON_SIZE || down < 0 || down >= ICON_SIZE)
 						continue;
-					p = gen_icons[icons[i].kind][down * ICON_SIZE + across];
+					across -= ICON_EDGE;
+					down -= ICON_EDGE;
+					p = 1;
+					if (across >= 0 && across < 24 && down >= 0 && down < 24)
+						p = gen_icons[icons[i].kind][down * 12 + across / 2] >> (across & 1 ? 0 : 4) & 15;
 					if (p)
 						c = p == 1 && icons[i].ground ? ground_colour : icon_colour[p];
 				}

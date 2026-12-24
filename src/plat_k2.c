@@ -15,6 +15,9 @@
 #define ARGS_PATH       0x0102
 #define ARGS_LIST       0x0174          /* (PATH_MAX_LEN keeps the path below this) */
 
+#define ICONS_AT        0x010000ul      /* the pictures, unpacked: 1 KB each, for the graphics chip */
+#define ICONS_BLOCK     8               /* the same, as a block of 8 KB */
+
 static u32  free_kb;             /* (the kernel's documents say sectors, but it is kilobytes) */
 static volatile u8 answer[4];    /* the kernel writes here behind the compiler's back */
 static u8   stream;
@@ -59,14 +62,37 @@ u8 plat_colour_at(u8 x, u8 y)
 	return colour;
 }
 
-/* An icon is a sprite of 32 x 32 dots, two screen dots each; its edge of 4 is what it stands on.  The program's
- * memory is the same RAM at the same addresses for the graphics chip. */
+/* The pictures go where only the graphics chip looks, seen meanwhile in place of the tables at $A000. */
+static void unpack_icons(void)
+{
+	const unsigned char *from = gen_icons[0];
+	volatile byte *to;
+	u8 kind, x, y, two, was = PEEK(MMU_MEM_BANK_5);
+
+	for (kind = 0; kind < ICONS; kind++) {
+		POKE(MMU_MEM_BANK_5, ICONS_BLOCK + (kind >> 3));
+		to = (volatile byte *)(0xa000u + ((u16)(kind & 7) << 10));
+		for (y = 0; y < ICON_SIZE; y++) {
+			for (x = 0; x < ICON_SIZE; x += 2) {
+				two = 0x11;                     /* the edge: what the icon stands on */
+				if (y >= ICON_EDGE && y < ICON_SIZE - ICON_EDGE && x >= ICON_EDGE && x < ICON_SIZE - ICON_EDGE)
+					two = *from++;
+				to[x] = two >> 4;
+				to[x + 1] = two & 15;
+			}
+			to += ICON_SIZE;
+		}
+	}
+	POKE(MMU_MEM_BANK_5, was);
+}
+
+/* An icon is a sprite of 32 x 32 dots, two screen dots each; its edge of 4 is what it stands on. */
 void plat_icon(u8 slot, u8 kind, u8 x, u8 y, u8 on)
 {
 	uint16_t sprite = VKY_SP0_CTRL + slot * 8;
 
 	POKE(sprite, 0);
-	POKEA(sprite + 1, (uint32_t)(uint16_t)gen_icons[kind]);
+	POKEA(sprite + 1, ICONS_AT + ((uint32_t)kind << 10));
 	POKEW(sprite + 4, (uint16_t)x * 4 + 32 - ICON_EDGE);
 	POKEW(sprite + 6, (uint16_t)y * 4 + 32 - ICON_EDGE);
 	POKE(sprite, on << 1 | 1);                      /* 32 x 32; its colours; shown */
@@ -91,6 +117,7 @@ static void screen_start(void)
 	u8 y;
 
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
+	unpack_icons();
 	POKE(VKY_BRDR_CTRL, 0);
 	POKE(VKY_CRSR_CTRL, 0);
 	for (i = 0; i < 64; i++)
@@ -207,6 +234,129 @@ void plat_dir_close(void)
 	if (!kernelError)
 		while (folder_event() != (byte)kernelEvent(directory.CLOSED))
 			;
+}
+
+/* The same for files.  An answer about a file that is not ours to wait for is passed over by the caller. */
+static u8 file_event(void)
+{
+	for (;;) {
+		kernelNextEvent();
+		if (kernelError)
+			kernelCall(Yield);
+		else if (kernelEventData.type >= (byte)kernelEvent(file.NOT_FOUND)
+		      && kernelEventData.type <= (byte)kernelEvent(file.ERROR))
+			return kernelEventData.type;
+	}
+}
+
+static volatile u8 file_bytes[256];             /* the kernel reads and writes here behind the compiler's back */
+
+static void name_a_file(const char *path)
+{
+	path++;
+	kernelArgs->u.common.buf = (const uint8_t *)path;
+	kernelArgs->u.common.buflen = text_length(path);
+}
+
+static u8 open_file(const char *path, u8 mode)
+{
+	u8 type;
+
+	name_a_file(path);
+	kernelArgs->u.file.open.drive = 0;
+	kernelArgs->u.file.open.mode = mode;
+	stream = kernelCall(File.Open);
+	if (kernelError)
+		return 0;
+	do
+		type = file_event();
+	while (type != (byte)kernelEvent(file.OPENED) && type != (byte)kernelEvent(file.NOT_FOUND)
+	    && type != (byte)kernelEvent(file.ERROR));
+	return type == (byte)kernelEvent(file.OPENED);
+}
+
+static void close_file(void)
+{
+	u8 type;
+
+	kernelArgs->u.file.close.stream = stream;
+	kernelCall(File.Close);
+	if (kernelError)
+		return;
+	do
+		type = file_event();
+	while (type != (byte)kernelEvent(file.CLOSED) && type != (byte)kernelEvent(file.ERROR));
+}
+
+u8 plat_load(const char *path, char *into, u8 room)
+{
+	u8 have = 0, type, n, i, trouble = 0;
+
+	if (!open_file(path, 0))
+		return LOAD_NONE;
+	while (have < room) {
+		kernelArgs->u.file.read.stream = stream;
+		kernelArgs->u.file.read.buflen = (byte)(room - have);
+		kernelCall(File.Read);
+		if (kernelError) {
+			trouble = 1;
+			break;
+		}
+		type = file_event();
+		if (type == (byte)kernelEvent(file.DATA)) {
+			n = kernelEventData.u.file.u.data.delivered;
+			kernelArgs->u.common.buf = (const uint8_t *)file_bytes;
+			kernelArgs->u.common.buflen = n;
+			kernelCall(ReadData);
+			for (i = 0; i < n && have < room; i++)
+				into[have++] = (char)file_bytes[i];
+		} else {
+			trouble = type != (byte)kernelEvent(file.EOF);
+			break;
+		}
+	}
+	close_file();
+	return trouble ? LOAD_TROUBLE : have;
+}
+
+u8 plat_save(const char *path, const char *from, u8 length)
+{
+	u8 done = 0, i, type;
+
+	if (!open_file(path, 1))
+		return 0;
+	while (done < length) {
+		for (i = 0; done + i < length; i++)
+			file_bytes[i] = (u8)from[done + i];
+		kernelArgs->u.file.write.stream = stream;
+		kernelArgs->u.common.buf = (const uint8_t *)file_bytes;
+		kernelArgs->u.common.buflen = i;
+		kernelCall(File.Write);
+		if (kernelError)
+			break;
+		type = file_event();
+		if (type != (byte)kernelEvent(file.WROTE) || !kernelEventData.u.file.u.data.delivered)
+			break;
+		done += kernelEventData.u.file.u.data.delivered;
+	}
+	close_file();
+	return done == length;
+}
+
+u8 plat_make_folder(const char *path)
+{
+	name_a_file(path);
+	kernelArgs->u.directory.mkdir.drive = 0;
+	kernelCall(Directory.MkDir);
+	return !kernelError && folder_event() == (byte)kernelEvent(directory.CREATED);
+}
+
+u8 plat_delete(const char *path)
+{
+	name_a_file(path);
+	kernelArgs->u.file.del.drive = 0;
+	kernelCall(File.Delete);
+	return !kernelError && file_event() == (byte)kernelEvent(file.DELETED);
 }
 
 #define EOF (-1)
