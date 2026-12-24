@@ -36,12 +36,20 @@ They live in `programs/` in this repository, under the same licence.
 
 ## Spelling B
 
-- The word is heard, or shown for a moment and then hidden. Then the child types it.
-- The K2 can play recorded sound from the card, so words can be spoken by a real person. A word with no recording is
-  shown instead, so the program works from the first day.
-- A language is a folder: `words.txt` (UTF-8: level, word, a sentence with a gap), and `sounds/` for recordings. A new
+- **It is played like Hangman** (asked for on 24 December 2026). The word is a row of empty places, with a clue: the
+  sentence with a gap, and later a picture or the word spoken. The child picks letters.
+- Instead of a gallows, something kinder: a bee on its way to a flower. Each wrong letter blows it back a step.
+- All the letters stand on the screen, 26 or 30, and grey out once used. They are picked with the arrows and RETURN, or
+  typed. So Bulgarian needs no Cyrillic keyboard, and no letters on the keys.
+- Two ways to play, with the same words:
+  1. **Guess**: Hangman itself. It teaches which letters a word has.
+  2. **Spell**: the letters must come in order, from the first. It teaches the spelling. The word is heard, or
+     shown for a moment and then hidden.
+- A word that went wrong comes back later in the same game.
+- The K2 can play recorded sound from the card, so words can be spoken by a real person. Guess needs no recordings.
+- A language is a folder: `words.txt` (UTF-8: level, word, a sentence with a gap; its first line lists the alphabet), and `sounds/` for recordings. A new
   language needs no programming, as long as the font has its letters.
-- Bulgarian needs Cyrillic letters in the font, and a phonetic keyboard (A for А, B for Б) shown on the screen.
+- Bulgarian needs Cyrillic letters in the font. For those who type, the keys are phonetic: A for А, B for Б.
 - Our own short lists, a few hundred words at three levels, rather than a dictionary: the free Bulgarian ones
   hold every form of every word, and are not made for children. A native speaker checks them.
 
