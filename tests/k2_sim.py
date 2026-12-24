@@ -7,6 +7,7 @@ steps: letters are keys; <up> <down> <left> <right> <enter> <stop> <bs>; <N> = N
 a file is put on the pretend card, and those of a child (under 240 bytes) are compared at the end; the program's own test must have the same ones in its "script" mode
 """
 import pathlib
+import random
 import re
 import subprocess
 import sys
@@ -35,6 +36,9 @@ class Left(Exception):
 class Memory:
     def __init__(self):
         self.ram, self.map, self.ctrl, self.io = bytearray(0x80000), list(range(8)), 0x33, 0
+        random.Random(5).shuffle(noise := bytearray(range(256)) * 64)
+        for at in range(0x200, 0x80000 - len(noise), len(noise)):       # what was there before is anything
+            self.ram[at:at + len(noise)] = noise
         self.pages = [bytearray(0x2000) for _ in range(4)]
 
     def __getitem__(self, at):
