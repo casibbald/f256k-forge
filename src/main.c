@@ -66,6 +66,24 @@ static void tell_time(void)
 	desk_clock(from_bcd(now.hours), from_bcd(now.minutes));
 }
 
+/* Start the K2 afresh, by the kernel's own way in: a cartridge first, then SuperBASIC.  Not f256Reset(): on
+ * a K2 its reset does nothing, and it then puts memory where the kernel is and jumps to what lies there. */
+static void restart(void)
+{
+	u8 from = kernelGetTimerAbsolute(TIMER_FRAMES);
+
+	do                                        /* the key must be up, or what starts next gets it too */
+		kernelNextEvent();
+	while (kernelEventData.type != kernelEvent(key.RELEASED) && (u8)(kernelGetTimerAbsolute(TIMER_FRAMES) - from) < 60);
+	__asm volatile { sei }
+	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
+	POKE(VKY_MSTR_CTRL_1, 0);
+	POKE(VKY_MSTR_CTRL_0, 1);                 /* letters only */
+	POKE_MEMMAP(MMU_MEM_CTRL, 0xb3);
+	POKE_MEMMAP(MMU_MEM_BANK_7, 0x7f);        /* the kernel's start, in flash */
+	__asm volatile { jmp ($fffc) }
+}
+
 static void act(u8 action)
 {
 	switch (action) {
@@ -82,7 +100,8 @@ static void act(u8 action)
 		desk_trouble("That did not start", "SuperBASIC is not in this K2.");
 		break;
 	case DO_RESTART:
-		f256Reset();
+		screen_end();
+		restart();
 		break;
 	}
 }
