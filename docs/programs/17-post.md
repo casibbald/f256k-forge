@@ -1,69 +1,325 @@
-# 17. Post
+# 17. Post: PRD
 
-Send a report to a teacher, and get letters only from people a parent has chosen.
+Letters for children: a report to a teacher, a letter to Granny, and answers only from people a parent has chosen.
 
 Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRAMS.md).
+The screens can be clicked through in [the design](https://claude.ai/artifact/WCRHejtGrzbUXxL7mBg5CH) (private to Charles).
 
-**State:** an idea, with nothing built. The test below comes first.
+**State, 24 December 2026:** designed, nothing built. A test of the K2's Wi-Fi comes first (milestone 0).
 
-## How it goes
+![Post: the child's people](../images/design-post-people.png)
 
-1. In the Editor, **Send**. Choose a name: Teacher, Granny.
-2. In Post, **Get my letters**. Only those from the people on the list come.
-3. Read a letter, and answer it in the Editor.
+## Summary
 
-## The list
+Post is mail turned round. A child does not see addresses, folders or an inbox. A child sees **people**, and the letters
+between them. Behind it is an ordinary mailbox, over SMTP and IMAP, so a teacher or a grandmother needs nothing special.
 
-- Each child has a list of names and addresses. Only a parent changes it
-- It is for both ways: nothing can be sent to, or fetched from, anyone else
-- Everything else stays on the mail server, unread and untouched. The child is not told of it
+A parent keeps one list for each child: who the child may write to, and whose letters come. Everyone else does not exist
+here. Their mail stays on the server, unread, for a parent to look at on a telephone or a computer.
+
+## Goals and limits
+
+| Goal | Measure |
+| --- | --- |
+| A child sends a report without help | From the finished page in the Editor to "It has gone" in 4 keys or fewer, and under a minute |
+| Nobody else reaches the child | In the tests, no mail from outside the list, or with a forged sender, ever leaves the server |
+| A child cannot write to a stranger | There is no place to type an address, except behind the PIN |
+| Nothing is lost | Pulling the power at any moment loses no letter, and sends none twice without saying so |
+| A parent sets it up once | Under 15 minutes, with the mailbox ready |
+
+**Not in version 1:** pictures and other attachments coming in, letters to several people at once, folders, searching,
+mail arriving by itself, and any address outside the list.
+
+**Only for the F256K2,** because it uses its Wi-Fi module, and only with the Forge cartridge, where the settings are kept.
+
+## Who uses it
+
+- **The child,** from about 8: writes, sends, reads, answers.
+- **The parent:** sets up Wi-Fi and mailbox, keeps the list, and can look at the mailbox itself at any time.
+- **The other side:** a teacher or a relative with any mail program.
+
+## What the child does
+
+### People and letters
+
+![One person, every letter](../images/design-post-person.png)
+
+| | Requirement |
+| --- | --- |
+| C1 | The first screen shows the people on the child's list: a picture, a name, and how many letters are new |
+| C2 | Opening a person shows all letters both ways, newest first, with "new", "waits to go" and "perhaps gone" where it applies |
+| C3 | A name is always the one the parent gave. The name a sender gives himself is never shown |
+| C4 | A letter is shown in large type, on paper like the Editor's. Web addresses in it are only words |
+| C5 | What stayed behind is said: "1 picture stayed behind" |
+| C6 | Answer is offered only if the child may write to that person |
+| C7 | Throwing a letter away asks first, and takes it off the card only, never off the server |
+
+![Reading](../images/design-post-letter.png)
+
+### Writing and sending
+
+| | Requirement |
+| --- | --- |
+| C8 | Letters are written in the [Editor](13-editor.md), with everything it has. There is no second editor |
+| C9 | In the Editor, CTRL P or the Post menu asks who a page is for. Only people the child may write to are shown |
+| C10 | Before it goes, one screen says what goes to whom, and who gets a copy |
+| C11 | A page goes as an `.rtf` attachment, with its plain words in the letter too, so that it can be read on a telephone. A letter goes as plain words alone |
+| C12 | Without Wi-Fi the letter waits on the card and goes the next time |
+
+![One look before it goes](../images/design-post-send.png)
+
+### Fetching
+
+| | Requirement |
+| --- | --- |
+| C13 | Letters are fetched when the child asks, and after each sending. Never by themselves |
+| C14 | The screen says what is happening in plain words, and RUN STOP always stops it, with nothing lost |
+| C15 | Trouble is explained in one sentence, with what happens to the letter |
+
+![Sending and fetching](../images/design-post-going.png) ![When it does not work](../images/design-post-trouble.png)
+
+## What the parent does
+
+![The list](../images/design-post-list.png)
+
+| | Requirement |
+| --- | --- |
+| P1 | One list for each child, of up to 8 people: picture, name, address, "Send to" and "Get from" |
+| P2 | "Send to" and "Get from" are separate, so either can be No |
+| P3 | An address counts only letter for letter, capitals aside. No "everyone at the school" in version 1 |
+| P4 | Each child has a mailbox: address, and a password made only for this K2 |
+| P5 | "Try it" checks sending, fetching, and that the server is who it says, before anything is kept |
+| P6 | A copy of everything a child sends can go to a parent. The child is told so on the screen before sending |
+| P7 | The Wi-Fi is one for the whole K2 |
+| P8 | All of this is behind the PIN. It locks itself after 2 minutes without a key, and when Post is left |
+
+![Adding someone](../images/design-post-someone.png) ![Mailbox](../images/design-post-mailbox.png) ![Wi-Fi](../images/design-post-wifi.png)
+
+## The PIN, and what it can and cannot do
+
+**Yes, the lists are locked, for changing and also for looking.** The child sees the names all the time; addresses,
+mailbox and Wi-Fi are behind the PIN. A PIN of 6 digits rather than a password: a parent can remember it, and types it
+on a children's keyboard.
+
+![The door](../images/design-post-pin.png)
+
+| | Requirement |
+| --- | --- |
+| L1 | The first parent to open "For parents" makes the PIN, twice |
+| L2 | After 5 wrong tries it waits 5 minutes, and longer after each 5 more. Switching off does not start the count again |
+| L3 | Forgotten: start again, which takes off all people, mailboxes and the Wi-Fi. So it is of no use to a child who wants a longer list: it leaves an empty one |
+| L4 | Letters already on the card stay |
+
+![Forgotten the PIN](../images/design-post-forgotten.png)
+
+### Where the settings are kept
+
+A PIN on a file on the SD card would be worth little: any computer opens the card, and the list and the mailbox's
+password with it. So **they are not on the card. They are in the Forge cartridge**, in its last two blocks of 8 KB. No
+other computer reads it, and Forge's installer changes only the blocks that Forge itself takes, so they outlive an update.
+
+- Two copies, a block each, written in turn with a number and a checksum. Power lost while writing leaves the other one
+- The PIN is kept as a salted checksum, not as itself
+- Each wrong try clears one bit, which this kind of memory allows without erasing the block first
+- Without the cartridge, Post says so and does not start
+
+### What is left
+
+| Who | What stops them |
+| --- | --- |
+| A child who is curious | The PIN, and the start-again that leaves nothing |
+| Someone with the SD card | They can read letters already fetched, but no password and no address |
+| Someone who can program the K2 | Not much: the whole memory can be read from BASIC, and the K2 must have the password to use it. So the mailbox is one for nothing else, and its password can be taken back at the provider |
+| A stranger | Is not on the list; the server's own check catches a forged address |
+
+Locking it harder needs something outside the K2. The mailbox can have filters of its own; or the helper on a computer at
+home (below) can keep the list and the password, and then nothing done to the K2 can change them. That is for later, if
+at all.
 
 ## How letters are fetched
 
-IMAP, from the child's own mailbox. For each address on the list:
+For each person with "Get from", in one encrypted connection:
 
-1. Ask the server for unread letters from it (`UID SEARCH UNSEEN FROM "..."`). Nothing else is looked at.
-2. Read only the sender, the subject and the date, with `BODY.PEEK`, which leaves a letter unread.
-3. Check that the sender's address is the one on the list, letter for letter: the server's search also finds parts of
-   addresses.
-4. Check what the mail server itself found about the sender (`Authentication-Results`), because a sender's address is
-   easy to forge. If it did not pass, leave the letter where it is.
-5. Fetch the plain text only, up to a limit. No pictures, no attachments, and links are only letters.
-6. When it is safely on the card, mark that letter as read.
+1. Ask the server for unread letters from that address (`UID SEARCH UNSEEN FROM "..."`). Nothing else is listed.
+2. Read sender, date, subject, and the server's own verdict, with `BODY.PEEK`, which leaves a letter unread.
+3. The sender's address must be the one on the list: the server's search also finds parts of addresses.
+4. The verdict must be good: `Authentication-Results`, the topmost, written by our own provider, with `dmarc=pass`. A
+   sender's address alone is easy to forge.
+5. From the letter's plan (`BODYSTRUCTURE`) choose the plain words, or failing that the web page's words without its
+   marks. Fetch those only, 30,000 letters at most.
+6. Write it to the card. Then, and only then, mark it as read.
 
-Sending is SMTP, encrypted from the start, with the report as an `.rtf` attachment.
+A letter that fails 3 or 4 is left as it was. The child is not told; a parent finds it in the mailbox, unread.
+
+The letter's number on the server (its UID) is kept, so that one is never fetched twice.
+
+```mermaid
+sequenceDiagram
+    participant K as Post on the K2
+    participant W as Wi-Fi module
+    participant S as Mail provider
+    K->>W: Join the Wi-Fi
+    K->>W: Connect, encrypted, port 465
+    W->>S: SMTP
+    K->>S: Letters that wait, one after the other
+    S-->>K: Accepted: each is marked as gone
+    K->>W: Close. Connect, encrypted, port 993
+    W->>S: IMAP
+    K->>S: Unread from Granny? From Miss Petrova?
+    S-->>K: Two numbers
+    K->>S: Sender, subject, verdict, without marking it
+    K->>S: The words
+    K->>K: On the card
+    K->>S: Mark as read
+    K->>W: Close, and leave the Wi-Fi
+```
+
+## How letters are sent
+
+- SMTP, encrypted from the start (port 465). The recipient is checked against the list again just before it goes, not
+  only when it was chosen.
+- The letter is written to the card first, and is "waiting" until the server has accepted it.
+- If the connection breaks after the last byte and before the answer, nobody can know. It becomes **"perhaps gone"**, and
+  the child or a parent chooses whether to send it again. It is never sent twice in silence.
+- Each letter has its own `Message-ID`, kept from the first try, so that many mail programs show a repeat only once.
+- Date and time come from the K2's clock, or from the internet through the module, and the parent sets the time zone.
+- Nothing a child types can become part of the mail's own language: ends of lines are taken out of the subject, and a line
+  that begins with a dot is doubled.
+
+## Letters of the alphabet
+
+- Going out: UTF-8, English and Bulgarian.
+- Coming in: UTF-8, Windows-1251, KOI8-R and ISO-8859, in quoted-printable or base64, also in subjects. What the K2's
+  letters do not have becomes the nearest one, or `?`. Smileys become `:)` where there is one for it.
 
 ## The K2's network
 
-- The WizFi360 module does Wi-Fi, TCP and the encryption, and is told what to do in text at `$DD80`-`$DD85`
-- One encrypted connection at a time: first send, then fetch
-- The Ethernet chip has no encryption, so it is not used
+| What | Used |
+| --- | --- |
+| WizFi360 Wi-Fi module, at `$DD80`-`$DD85` | Yes. It is told what to do in text, and does the Wi-Fi, TCP and the encryption |
+| Ethernet chip (W6100) | No: it has no encryption, and ours would be too slow |
+| The kernel's own network | No: only over a serial line |
+
+From [its manual](https://docs.wiznet.io/img/products/wizfi360/wizfi360ds/wizfi360_atset_v1117e.pdf): one encrypted connection
+at a time, a buffer of 2 to 4 KB for it, and the server's certificate checked if we ask. **The manual does not say which
+version of TLS it has.** Mail providers want 1.2 or newer. That is the one thing that can change this whole plan, so it is
+tested before anything is built.
+
+### If the module's encryption is too old
+
+First, newer firmware for the module. Otherwise **a helper on a computer at home**: a small program that the K2 talks to
+over the home Wi-Fi, and which talks to the provider. It would then keep the password and the list as well. It must be on
+when letters go, which is why it is the second choice.
 
 ## Which mailboxes
 
-- Gmail: with an app password, which needs 2-Step Verification
-- A school's own domain is often Google Workspace or Microsoft 365. Microsoft takes no passwords from mail programs any
-  more; at Google the school decides
-- Any mailbox that gives IMAP and SMTP a password of their own
+| Mailbox | |
+| --- | --- |
+| Gmail, a private account | With an [app password](https://support.google.com/accounts/answer/185833), which needs 2-Step Verification. Whether an account under a parent's supervision can have one is still to be seen |
+| A school on Google Workspace | The school [can switch app passwords off](https://support.google.com/a/answer/9176599) |
+| A school on Microsoft 365 | No: [passwords are no longer taken](https://learn.microsoft.com/exchange/clients-and-mobile-in-exchange-online/deprecation-of-basic-authentication-exchange-online) for IMAP |
+| Another provider | If it gives IMAP and SMTP a password, and writes `Authentication-Results` |
 
-## On the card
+Best is a mailbox made only for this, one for each child. The teacher writes from the school's address as always: that
+address is on the list.
 
-- `System/<number>-post.txt`: the list and the mailbox. **The password can be read by anyone with the card**, so it is one
-  made only for the K2, for a mailbox used for nothing else
-- `Documents/Letters/`
+## How it is built
 
-## The test that comes first
+```mermaid
+flowchart LR
+    subgraph Forge
+        E["Editor<br>writes letters and reports"]
+    end
+    subgraph Post
+        P["post.pgz<br>people, letters, For parents"]
+        M["postman.pgz<br>Wi-Fi, SMTP, IMAP"]
+    end
+    E -- "this page, please" --> P
+    P -- "write to Granny" --> E
+    P -- "go" --> M
+    M -- "done" --> P
+    P <--> C["SD card<br>letters"]
+    M <--> C
+    P <--> F["Cartridge<br>list, mailboxes, PIN"]
+    M --> F
+    M <--> W["Wi-Fi module"]
+```
 
-A small program on the real K2, which shows each answer:
+- **Two programs, not one.** A K2 program sees about 40 KB, and the Editor alone fills that. The postman has no pictures and
+  hardly a screen, so it has room for the mail's language. They hand over through the card, and each can be tested alone.
+- **The network is in the kit** (`programs/kit/net.c`: join, connect, send, read, close), so that Piano Coach can fetch songs
+  with it later.
+- **The settings too** (`programs/kit/safe.c`).
 
-1. Does the module answer, and with which firmware?
-2. Does it join the Wi-Fi?
-3. Does it make an encrypted connection to the mail provider, on port 465 and on 993?
-4. Does it do so with the server's certificate checked?
+### From the Editor
 
-If 3 fails, a small helper on a computer at home does the encryption, and also keeps the password.
+| Its part | In Post |
+| --- | --- |
+| `sheet`, large letters on paper | Reading a letter |
+| `view.c`, wrapping and moving | The same |
+| `doc.c`, the text in far memory | The letter that is open |
+| `files.c`, UTF-8 and RTF | Letters on the card; the attachment is the Editor's file as it is |
+| The Editor itself | All writing. It gets a Post menu, a strip with the person above the paper, and starts Post with the file's name |
 
-## Finished when
+The Editor has only a few hundred bytes left, so making room is part of milestone 3.
 
-- A report written on the K2 is opened by the teacher
-- A letter from someone not on the list, or with a forged sender, never reaches the card, and is still unread on the server
+### On the card
+
+- `Documents/Letters/<child>/<number>.txt`: each letter's words, plain UTF-8
+- `System/<child>-post.txt`: a line for each letter: which way, whose, its state, date, server's number, subject. If it is
+  damaged, the letters are still there, and it is made again without what only it knew
+- Taking a child off in Forge takes these, and that child's part of the cartridge
+
+### In the cartridge
+
+Room for 8 children, each with 8 people (picture, name of 12 letters, address of up to 64, two marks) and a mailbox; one
+Wi-Fi, the PIN, the time zone. About 7 KB, in a block of 8.
+
+## Milestones
+
+| | | Finished when |
+| --- | --- | --- |
+| 0 | **The test.** A small program on the real K2 that shows each answer | We know: does the module answer, and with which firmware; does it join; does it connect encrypted to ports 465 and 993; does it refuse a wrong certificate; how fast is it |
+| 1 | **The mail's language,** on the Mac: SMTP, IMAP, MIME, against servers of our own | Every kind of letter in the test set is read right, also cut into pieces at every byte |
+| 2 | **For parents:** PIN, list, mailbox, Wi-Fi, in the cartridge | Power pulled at every step of writing leaves the old settings or the new |
+| 3 | **Send,** from the Editor | The teacher opens a report written on the K2 |
+| 4 | **Fetch and read** | The six points above hold against a server full of traps |
+| 5 | **Both children, a week** | They use it without being helped, and nothing had to be mended by hand |
+
+## Tests
+
+- The postman's own code against a pretend module and pretend servers in `tests/k2_sim.py`: slow, cut off at every byte, full,
+  answering nonsense, wrong password.
+- **The server of traps:** mail from strangers, from `granny@example.com.evil.example`, with Granny's name and another
+  address, with a forged address, with two verdicts of which the sender wrote one, with a line break in the subject, with
+  nothing but a picture, of 20 MB. For each: did the right thing reach the card, and is the rest still unread?
+- The settings: power cut after every byte written, both copies damaged, 5 wrong tries with a restart between.
+- Random keys, as for every program.
+- With real mailboxes only at the end, and never with a child's.
+
+## Risks
+
+| Risk | Response |
+| --- | --- |
+| The module's encryption is too old for the providers | Milestone 0, before anything else. Then newer firmware, or the helper |
+| The module restarts when it runs short of memory | Never more than one connection; the postman can always begin again |
+| Providers stop giving passwords to programs | The helper could do the newer way of signing in |
+| Post does not fit in 40 KB | Two programs from the start; "For parents" can become a third |
+| Someone finds the PIN by watching | A new PIN takes a minute |
+| A parent expects more from the PIN than it gives | The setting-up says what it does and does not do |
+
+## Still to decide
+
+| Question | Suggestion |
+| --- | --- |
+| May brothers and sisters open each other's letters? "Who is here?" has no lock | Version 1 as it is; later a secret picture for each child |
+| Does everything a child sends go to a parent as a copy? | Yes at first, and always told to the child |
+| Should parents see, behind the PIN, who else has written, to add them in one step? | Yes, after version 1 |
+| Does a teacher's corrected `.rtf` come back to the K2? | After version 1: only `.rtf` and `.txt`, only from the list |
+| Which provider for the children's mailboxes? | Whichever passes milestone 0; Gmail is tried first |
+
+## Later
+
+- Reports with the teacher's corrections; pictures from Paint in a letter
+- The number of new letters on Forge's desktop
+- Letters between two K2s at home, without a mail provider
