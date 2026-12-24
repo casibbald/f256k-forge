@@ -104,6 +104,22 @@ Found on hardware on 24 December 2026, with MicroKernel 19/02/25. None of it sho
 | The library's f256Reset() does not restart a K2: it runs the same program again, or jumps to nothing | restart() in main.c: put the kernel's block $7F at $E000 and jump through $FFFC |
 | Only one listing can be open on a drive | Programs are found one folder at a time |
 
+## The network
+
+`programs/kit/net.h`: which networks there are, join, connect encrypted, send, read, close. `net.c` speaks the Wi-Fi module's
+language (WizFi360, "AT" commands), `net_k2.c` is its wires.
+
+| Address, in I/O page 0 | |
+| --- | --- |
+| `$DD80` | Control. 0 is what the examples write |
+| `$DD81` | The next byte, both ways |
+| `$DD82`, `$DD83` | How many bytes have come. We take only 12 of the 16 bits to be good, as with the MIDI chip, which is built alike |
+| `$DD84`, `$DD85` | How many are still to go |
+
+- 115,200 baud is a byte every 550 cycles or so. There is no way to say "wait": what is not fetched in time is lost.
+- Each call waits until it is done. It watches RUN STOP, and tells the program four times a second (`net_waits()`).
+- None of this has met the real module yet. What the real one does differently belongs here.
+
 ## The compiler
 
 oscar64, built from the `f256k-support` branch. It has quirks:
@@ -139,6 +155,9 @@ oscar64, built from the `f256k-support` branch. It has quirks:
 them on a simulated 6502 with the K2's screen, sprites and kernel calls (`tests/k2_sim.py`), presses the same keys
 in both, and compares every screen, and the saved files at the end. It finds code that the compiler made wrong.
 `make test-random` does the same with random keys, and has found what neither the tests nor playing had.
+
+Wi-Fi Test has a pretend module on the simulated K2 instead (`tests/wifi_sim.py`), as slow as the real wire. `make test-wifi` gives that
+module real connections, made by this computer. No mailbox and no password is needed for it.
 
 - `make test` runs every key, menu and click against the pretend machine, then 200,000 random ones, and
   checks that nothing is drawn off the screen. Memory errors stop the tests.

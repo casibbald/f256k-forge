@@ -15,7 +15,7 @@ SOURCES := $(wildcard src/*.c) $(HEADERS)
 TESTS   := card names desk
 KEYS    ?=
 
-.PHONY: all programs test-k2 test-random help deps toolchain test test-cart pictures run try cartridge cart-info clean
+.PHONY: all programs test-k2 test-random test-wifi help deps toolchain test test-cart pictures run try cartridge cart-info clean
 all: test build/forge.pgz build/forge-cartridge.pgz programs
 
 help:
@@ -27,13 +27,14 @@ help:
 	@echo "make cartridge  write it to the flash cartridge in the K2, over the cable"
 	@echo "make cart-info  show what is on the cartridge (changes nothing)"
 	@echo "make test-k2    the programs as the K2 gets them, on a simulated 6502, screen by screen"
+	@echo "make test-wifi  Wi-Fi Test on a simulated K2, connected to the real mail servers through this computer"
 	@echo "make test-cart  try the cartridge's loader and installer in a simulated 6502"
 	@echo "make try KEYS='stop down right'   the same, pressing keys by itself"
 
 # The programs for children.  Each has a folder in programs/, a test, and a folder as it goes on a card, in
 # build/card/Applications.  They share programs/kit.
 KIT       := $(wildcard programs/kit/*.[ch])
-PROGRAMS  := spelling sums drafts turtle chess paint memory four typing editor
+PROGRAMS  := spelling sums drafts turtle chess paint memory four typing editor wifi
 DIR_spelling := programs/spelling-b
 DIR_sums     := programs/sums
 DIR_drafts   := programs/drafts
@@ -44,6 +45,7 @@ DIR_memory   := programs/memory
 DIR_four     := programs/four
 DIR_typing   := programs/typing
 DIR_editor   := programs/editor
+DIR_wifi     := programs/wifi
 FLAGS_editor := -Os
 ON_CARD   := build/card/Applications
 
@@ -76,10 +78,11 @@ $(eval $(call PROGRAM,memory,$(DIR_memory),$(DIR_memory)/gen_says.h))
 $(eval $(call PROGRAM,four,$(DIR_four),$(DIR_four)/gen_says.h))
 $(eval $(call PROGRAM,typing,$(DIR_typing),$(DIR_typing)/gen_says.h $(DIR_typing)/gen_words.h))
 $(eval $(call PROGRAM,editor,$(DIR_editor),$(DIR_editor)/gen_says.h))
+$(eval $(call PROGRAM,wifi,$(DIR_wifi),))
 
 programs: $(PROGRAMS:%=build/%.pgz)
 	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts $(ON_CARD)/Turtle $(ON_CARD)/Chess $(ON_CARD)/Paint \
-		$(ON_CARD)/Memory $(ON_CARD)/Four\ in\ a\ Row $(ON_CARD)/Typing $(ON_CARD)/Editor
+		$(ON_CARD)/Memory $(ON_CARD)/Four\ in\ a\ Row $(ON_CARD)/Typing $(ON_CARD)/Editor $(ON_CARD)/Wi-Fi\ Test
 	cp build/spelling.pgz $(ON_CARD)/Spelling\ B/
 	cp -R $(DIR_spelling)/languages/. $(ON_CARD)/Spelling\ B/
 	cp build/sums.pgz $(ON_CARD)/Sums/
@@ -91,6 +94,7 @@ programs: $(PROGRAMS:%=build/%.pgz)
 	cp build/four.pgz $(ON_CARD)/Four\ in\ a\ Row/
 	cp build/typing.pgz $(ON_CARD)/Typing/
 	cp build/editor.pgz $(ON_CARD)/Editor/
+	cp build/wifi.pgz $(ON_CARD)/Wi-Fi\ Test/
 
 # The programs as the K2 gets them, on a simulated 6502: is every screen what this computer's tests make of it?
 SIM       := .venv/bin/python tests/k2_sim.py
@@ -109,6 +113,7 @@ SPELL_CARD := $(foreach l,Bulgarian English,"$(SPELL_AT)/$(l)/words.txt=$(DIR_sp
 CHILD     := /System/names.txt=tests/child/names.txt
 SUMS_KEYS := 1<enter><enter>2<bs>30<enter><enter>9<enter><enter><20>8<enter><20>99<enter><enter><stop>
 test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
+	.venv/bin/python tests/wifi_sim.py
 	$(SUMS_SIM) "<up><up><up><up><up><right><right><left><up><right><up><right><right><right><down><down><right><up><up><up><down><enter><enter><down><down><enter><down><enter><enter><up><up><up><enter><up><up><enter>12<40><enter><enter><stop><stop>"
 	for k in "" "<right>" "<right><right>" "<right><right><right>" "<right><right><right><right>"; do for l in "" "<right>" "<right><right>" "<left>"; do \
 		$(SUMS_SIM) "<down><down>$$k<down>$$l<up><up><up><enter>$(SUMS_KEYS)" || exit 1; done; done
@@ -139,7 +144,7 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 
 # The same with random keys.
 test-random: programs $(PROGRAMS:%=build/%_prog_test) .venv
-	for p in $(PROGRAMS) chess-lessons chess-promotes memory-letters memory-sums four-two typing-bds typing-rain editor-basic editor-pascal editor-open; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
+	for p in $(filter-out wifi,$(PROGRAMS)) chess-lessons chess-promotes memory-letters memory-sums four-two typing-bds typing-rain editor-basic editor-pascal editor-open; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
 
 deps:
 	scripts/deps.sh
@@ -174,6 +179,7 @@ pictures: build/pictures build/desk_test $(PROGRAMS:%=build/%_prog_test)
 	build/four_prog_test pictures
 	build/typing_prog_test pictures
 	build/editor_prog_test pictures
+	build/wifi_prog_test pictures
 	@mkdir -p docs/images
 	$(PYTHON) tools/ppm2png.py docs/images build/*.ppm
 
@@ -209,6 +215,10 @@ cartridge: build/cartridge-now.pgz .venv
 
 cart-info: build/cart_info.raw.pgz .venv
 	scripts/run_on_k2.sh "$(PORT)" $<
+
+# Wi-Fi Test on the simulated K2 with real connections, which this computer makes for it.
+test-wifi: build/wifi.pgz .venv
+	.venv/bin/python tests/wifi_sim.py real
 
 test-cart: build/cartridge-now.pgz .venv
 	.venv/bin/python tests/cart_test.py build/forge.pgz build/cartridge-now.pgz

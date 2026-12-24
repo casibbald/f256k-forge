@@ -21,7 +21,7 @@ and the numbers are those of its page. Piano Coach and Xenon 2 are projects of t
 | 14 | [Memory and Four in a Row](programs/14-two-games.md) | Two small games for two at one keyboard, and for the youngest. | Work in the emulator |
 | 15 | [World](programs/15-world.md) | Where things are: countries, capitals and flags. |  |
 | 16 | [Story](programs/16-story.md) | Adventures where the reader chooses, and which a child can also write. |  |
-| 17 | [Post](programs/17-post.md) | Reports to a teacher, and letters only from people a parent has chosen. | Designed; a test of the K2's Wi-Fi comes first |
+| 17 | [Post](programs/17-post.md) | Reports to a teacher, and letters only from people a parent has chosen. | Designed. [Wi-Fi Test](programs/17-post.md#milestone-0-wi-fi-test) works on the simulated K2, and has to be run on the real one |
 
 ## In which order
 

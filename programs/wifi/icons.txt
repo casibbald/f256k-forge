@@ -1,0 +1,2 @@
+# No pictures of its own; the maker of gen_assets.h wants at least one.
+borrow face_star

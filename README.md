@@ -26,6 +26,7 @@ the keys. All of them are in [the design](docs/DESIGN.md).
 `make` also builds programs for children, in English and Bulgarian: **Paint**, **Spelling B**, **Sums**,
 **Memory**, **Four in a Row**, **Typing**, **Drafts**, **Chess**, and **Turtle**, which draws what it is
 told. The **[Editor](docs/programs/13-editor.md)** writes pages with bold and italic letters, and programs in colour.
+**[Wi-Fi Test](docs/programs/17-post.md#milestone-0-wi-fi-test)** is for a parent: can this K2 send and fetch mail?
 Copy their folders from `build/card/Applications` to `Applications` on the card.
 
 Programs go in a folder of their own in `Applications` on the card, such as `Applications/Snake/snake.pgz`.

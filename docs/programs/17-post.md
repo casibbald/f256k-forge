@@ -5,7 +5,8 @@ Letters for children: a report to a teacher, a letter to Granny, and answers onl
 Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRAMS.md).
 The screens can be clicked through in [the design](https://claude.ai/artifact/WCRHejtGrzbUXxL7mBg5CH) (private to Charles).
 
-**State, 24 December 2026:** designed, nothing built. A test of the K2's Wi-Fi comes first (milestone 0).
+**State, 24 December 2026:** designed. The network part of the kit and [Wi-Fi Test](#milestone-0-wi-fi-test) are built and work on the
+simulated K2, with a pretend module and the real Gmail. On the real K2, with its real module, it has still to be run.
 
 ![Post: the child's people](../images/design-post-people.png)
 
@@ -317,6 +318,37 @@ Wi-Fi, the PIN, the parents' two addresses, the time zone. About 7 KB, in a bloc
 | 3 | **Send,** from the Editor | The teacher opens a report written on the K2 |
 | 4 | **Fetch and read** | The points under "How letters are fetched" hold against a server full of traps |
 | 5 | **Both children, a week** | They use it without being helped, and nothing had to be mended by hand |
+
+### Milestone 0: Wi-Fi Test
+
+`programs/wifi`, for a parent. Choose the network, type its password, wait a minute or two. It signs in nowhere and sends no
+letter.
+
+![Wi-Fi Test at its end](../images/wifi-end.png)
+
+| Check | What it shows |
+| --- | --- |
+| The module answers | Its firmware. The certificate commands came with 1.0.5.1 |
+| It joins the Wi-Fi | |
+| It fetches the time | Forge's clock can be set from it later |
+| Encrypted to `smtp.gmail.com:465` and `imap.gmail.com:993` | Whether its TLS is new enough. Both servers must also say that they take a password |
+| It accepts Google's certificate | With only Google's root given to it, R1 and failing that R4 |
+| It refuses a false certificate | The same server is first tried without looking at certificates, so that "refused" means something |
+| It refuses a certificate with another name | Gmail asked for by its number. If it is let through, the module checks who signed, but not **for whom**: anyone with a certificate from the same signer, which costs nothing, could stand between |
+| It fetches a page, nothing lost | 12 KB as fast as it comes, counted |
+
+The result stays on the screen, and is on the card as `Applications/Wi-Fi Test/report.txt`. The network's name, its password and
+the home's public address are not in it. The password is kept in memory only, and wiped at the end. Afterwards the module trusts
+nobody and checks nothing, as when it was new; a certificate that somebody else had put into it is gone.
+
+What building it has settled for the later milestones:
+
+- **Nothing can tell the module to wait.** What the K2 does not take in time is lost, silently. So letters are fetched in
+  pieces of 2,000 bytes (`BODY.PEEK[1]<0.2000>`), the next one asked for when the last is on the card.
+- The module can start again in the middle of anything. The kit says so (`net_fell`), and the program joins again and goes on.
+
+`make test-wifi` runs the K2's own program on the simulated K2 with real connections, which the computer makes for it, with TLS
+1.2 at most. So everything but the module itself has already spoken with Gmail.
 
 ## Tests
 
