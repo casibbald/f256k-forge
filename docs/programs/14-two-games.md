@@ -4,7 +4,7 @@ Two small games for two at one keyboard, and for the youngest. Each has its own 
 
 Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRAMS.md).
 
-**State:** version 1 of both works on the simulated K2, in English and Bulgarian. Not yet tried on a real one.
+**State:** version 1 of both works in the emulator, in English and Bulgarian. Not yet tried on a real K2.
 The code is in [`programs/memory`](../../programs/memory) and [`programs/four`](../../programs/four).
 
 ## Memory
