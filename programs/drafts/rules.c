@@ -25,9 +25,15 @@ void board_new(void)
 	side = RED;
 }
 
+/* (From a table: comparing the number of the square with 8 and 37, oscar64 decided that it could never be.) */
+static const u8 king_side[BOARD] = {
+	0, 0, 0, 0, 0,  WHITE, WHITE, WHITE, WHITE,  0,  0, 0, 0, 0,  0, 0, 0, 0,  0,  0, 0, 0, 0,
+	0, 0, 0, 0,  0,  0, 0, 0, 0,  0, 0, 0, 0,  0,  RED, RED, RED, RED,  0, 0, 0, 0, 0
+};
+
 u8 king_row(u8 at, u8 for_side)
 {
-	return for_side == RED ? at >= 37 : at <= 8;
+	return king_side[at] == for_side;
 }
 
 u16 move_next(u16 at)

@@ -1,5 +1,7 @@
 # Spelling B's own pictures, drawn for it.  The colours are those of assets/icons.txt.
 
+borrow face_bee
+
 icon flower
 ........................
 ..........kkkk..........

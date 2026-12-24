@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Turn assets/font.txt and assets/icons.txt into src/gen_assets.h.  Only the standard library.
 
-usage: make_assets.py [output.h icons.txt ...]      a program's own file, with these icons in this order
+usage: make_assets.py [output.h assets/icons.txt icons.txt]     a program's own file: its own icons, after those of
+                                                                 Forge's that it asks for with "borrow <name>"
 """
 import sys
 from pathlib import Path
@@ -34,7 +35,7 @@ def read_font(path):
     return font
 
 
-def read_icons(path, colours):
+def read_icons(path, colours, borrowed):
     icons = []
     for number, line in enumerate(path.read_text().splitlines(), 1):
         if not line or line.startswith("#"):
@@ -42,6 +43,8 @@ def read_icons(path, colours):
         word = line.split()
         if word[0] == "colour":                 # colour <letter> <index>
             colours[word[1]] = int(word[2])
+        elif word[0] == "borrow":
+            borrowed.append(word[1])
         elif word[0] == "icon":
             icons.append((word[1], []))
         elif len(line) == SIZE and all(c in colours for c in line):
@@ -60,10 +63,14 @@ def c_bytes(data):
 
 def main():
     font = read_font(ROOT / "assets/font.txt")
-    colours, icons = {}, []
+    colours, icons, borrowed = {}, [], []
     output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/gen_assets.h"
     for path in map(Path, sys.argv[2:] or [ROOT / "assets/icons.txt"]):
-        icons += read_icons(path, colours)
+        icons.append(read_icons(path, colours, borrowed))
+    if len(icons) == 2:
+        forge = dict(icons[0])
+        icons[0] = [(name, forge[name]) for name in borrowed]
+    icons = sum(icons, [])
     out = ["/* Made by tools/make_assets.py from assets/: do not edit. */",
            "#ifndef GEN_ASSETS_H", "#define GEN_ASSETS_H", "", f"#define ICON_EDGE {EDGE}", f"#define ICON_SIZE {SIZE + 2 * EDGE}"]
     out += [f"#define ICON_{name.upper()} {i}" for i, (name, _) in enumerate(icons)]

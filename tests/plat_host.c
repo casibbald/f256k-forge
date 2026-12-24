@@ -5,12 +5,13 @@
 #endif
 #include HOST_ASSETS
 #include "../src/palette.h"
+#include "../programs/kit/page.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
 
-struct icon { u8 on, kind, x, y, ground; };
+struct icon { u8 on, kind, ground; int x, y; };                  /* in dots of the graphics */
 
 const struct host_file *host_card;
 u8  host_char[60][80], host_colour[60][80];
@@ -61,7 +62,7 @@ u8 plat_colour_at(u8 x, u8 y)
 
 void plat_icon(u8 slot, u8 kind, u8 x, u8 y, u8 on)
 {
-	struct icon i = { 1, kind, x, y, on == ON_GROUND };
+	struct icon i = { 1, kind, on == ON_GROUND, x * 4, y * 4 };
 
 	if (slot >= ICON_SLOTS || kind >= ICONS || x > 74 || y > 54)
 		host_wild++;
@@ -74,9 +75,41 @@ void plat_icon_off(u8 slot)
 	icons[slot].on = 0;
 }
 
+/* ---- the page to draw on ---- */
+u8 host_page[240][320], host_page_on;
+
+void page_show(u8 on)
+{
+	host_page_on = on;
+}
+
+void page_clear(u8 colour)
+{
+	memset(host_page, 0, sizeof host_page);
+	memset(host_page[PAGE_TOP], colour, (PAGE_END - PAGE_TOP) * 320);
+}
+
+void page_dot(u16 x, u8 y, u8 colour)
+{
+	if (x >= 320 || y < PAGE_TOP || y >= PAGE_END || colour >= PAGE_COLOURS)
+		host_wild++;
+	else
+		host_page[y][x] = colour;
+}
+
+void page_sprite(u8 slot, u8 kind, int x, int y)
+{
+	struct icon i = { 1, kind, 1, x, y };
+
+	if (slot >= ICON_SLOTS || kind >= ICONS || x < -27 || x > 320 || y < -27 || y > 240)
+		host_wild++;
+	else
+		icons[slot] = i;
+}
+
 /* ---- files that have been saved, beside those on the card ---- */
 #define SAVED_MAX 24
-static struct { char path[PATH_MAX_LEN], text[256]; int used; } saved[SAVED_MAX];
+static struct { char path[PATH_MAX_LEN], text[12000]; int used; } saved[SAVED_MAX];
 static int next_saved;
 int host_locked;
 
@@ -154,6 +187,27 @@ void plat_shut(void)
 	if (reading)
 		fclose(reading);
 	reading = 0;
+}
+
+static char writing[PATH_MAX_LEN];
+
+u8 plat_create(const char *path)
+{
+	if (!host_card || host_locked || streams)
+		return 0;
+	host_put_file(path, "");
+	snprintf(writing, sizeof writing, "%s", path);
+	return 1;
+}
+
+u8 plat_write(const char *from, u8 length)
+{
+	int i = saved_at(writing);
+
+	if (length > READ_ROOM || strlen(saved[i].text) + length >= sizeof saved[i].text)
+		return 0;
+	strncat(saved[i].text, from, length);
+	return 1;
 }
 
 u8 plat_load(const char *path, char *into, u8 room)
@@ -276,6 +330,10 @@ void host_dump(FILE *to)
 	for (i = 0; i < ICON_SLOTS; i++)
 		if (icons[i].on)
 			fprintf(to, "%d %d %d %d\n", i, icons[i].kind, icons[i].x, icons[i].y);
+	if (host_page_on) {
+		fprintf(to, "page\n");
+		fwrite(host_page, 1, sizeof host_page, to);
+	}
 	fprintf(to, "\n--\n");
 }
 
@@ -292,16 +350,16 @@ int host_picture(const char *file)
 		for (x = 0; x < 640; x++) {
 			dot = gen_font[host_char[y / 8][x / 8] * 8 + y % 8] >> (7 - x % 8) & 1;
 			colour = host_colour[y / 8][x / 8];
-			c = ground_colour;
+			c = host_page_on && host_page[y / 2][x / 2] ? page_colour[host_page[y / 2][x / 2]] : ground_colour;
 			for (i = ICON_SLOTS - 1; i >= 0; i--)           /* the first is in front */
 				if (icons[i].on) {
-					int across = x / 2 - icons[i].x * 4 + ICON_EDGE, down = y / 2 - icons[i].y * 4 + ICON_EDGE, p;
+					int across = x / 2 - icons[i].x + ICON_EDGE, down = y / 2 - icons[i].y + ICON_EDGE, p;
 
 					if (across < 0 || across >= ICON_SIZE || down < 0 || down >= ICON_SIZE)
 						continue;
 					across -= ICON_EDGE;
 					down -= ICON_EDGE;
-					p = 1;
+					p = gen_icons[icons[i].kind][0] >> 4;   /* the edge is as the corner */
 					if (across >= 0 && across < 24 && down >= 0 && down < 24)
 						p = gen_icons[icons[i].kind][down * 12 + across / 2] >> (across & 1 ? 0 : 4) & 15;
 					if (p)

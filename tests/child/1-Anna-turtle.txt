@@ -1,0 +1,4 @@
+to tri n
+repeat 3 [forward n right 120]
+end
+

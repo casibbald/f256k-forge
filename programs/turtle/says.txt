@@ -1,0 +1,115 @@
+# What Turtle says and understands.  English | Bulgarian.  tools/make_says.py makes gen_says.h from it.
+# A native speaker has still to read the Bulgarian.
+NAME        | English                     | Български
+TITLE       | Turtle                      | Костенурка
+LANGUAGE    | Language                    | Език
+SPEED       | Speed                       | Скорост
+SPEED_1     | Slow                        | Бавно
+SPEED_2     | Quick                       | Бързо
+SPEED_3     | At once                     | Веднага
+SOUND       | Sound                       | Звук
+ON          | On                          | Да
+OFF         | Off                         | Не
+PICTURES    | Pictures to copy            | Рисунки за пример
+START       | Draw                        | Рисувай
+# The orders.  The first word is the one that is shown; the others work too.
+FORWARD     | forward fd                  | напред нп
+BACK        | back backward bk            | назад нз
+LEFT        | left lt                     | наляво нл
+RIGHT       | right rt                    | надясно нд
+PENUP       | penup pu                    | вдигни вм
+PENDOWN     | pendown pd                  | свали см
+COLOUR      | colour color                | цвят
+WIDTH       | width                       | дебелина
+HOME        | home                        | дом
+CLEAR       | clear cs                    | изчисти
+HIDE        | hide ht                     | скрий
+SHOW        | show st                     | покажи
+REPEAT      | repeat                      | повтори
+IF          | if                          | ако
+ELSE        | else                        | иначе
+STOP        | stop                        | спри
+LET         | let make                    | нека
+SLOW        | slow                        | бавно
+QUICK       | quick                       | бързо
+FAST        | fast                        | веднага
+TO          | to                          | научи
+END         | end                         | край
+EDIT        | edit                        | поправи
+FORGET      | forget                      | забрави
+WORDS       | words                       | думи
+HELP        | help                        | помощ
+RANDOM      | random                      | случайно
+COUNT       | count                       | брой
+WHITE       | white                       | бяло
+BLACK       | black                       | черно
+RED         | red                         | червено
+BLUE        | blue                        | синьо
+GREEN       | green                       | зелено
+ORANGE      | orange                      | оранжево
+PINK        | pink                        | розово
+BROWN       | brown                       | кафяво
+SKY         | sky                         | небесно
+YELLOW      | yellow                      | жълто
+PURPLE      | purple                      | лилаво
+GREY        | grey gray                   | сиво
+# Mistakes
+E_WORD      | I do not know this word                    | Не знам тази дума
+E_NUMBER    | A number is missing here                   | Тук липсва число
+E_ORDER     | An order goes here                         | Тук трябва да има команда
+E_OPEN      | This one closes nothing                    | Тази скоба не затваря нищо
+E_CLOSE     | This one is never closed                   | Тази скоба не е затворена
+E_BLOCK     | Orders in brackets are missing here        | Тук липсват команди в скоби
+E_SIGN      | I do not know this sign                    | Не знам този знак
+E_BIG       | This number is too big                     | Това число е твърде голямо
+E_ZERO      | Nothing can be shared by 0                 | Не може да се дели на 0
+E_FAR       | The turtle has gone too far away           | Костенурката отиде твърде далече
+E_DEEP      | The words go round in circles              | Думите се въртят в кръг
+E_NAME      | A new name is missing here                 | Тук липсва ново име
+E_TAKEN     | This name is taken: choose another         | Името е заето: избери друго
+E_ROOM      | There is no more room                      | Няма повече място
+E_CARD      | It could not be written on the card        | Не може да се запише на картата
+IN          | In the word                                | В думата
+STOPPED     | Stopped                                    | Спряно
+LEARNED     | I know a new word:                         | Знам нова дума:
+NO_WORDS    | No words yet. Try: to square               | Още няма думи. Опитай: научи квадрат
+MY_WORDS    | My words                                   | Моите думи
+HELLO       | Type an order, like: forward 50            | Напиши команда, например: напред 50
+COPY        | Now you! Type this:                        | Сега ти! Напиши това:
+# The help
+H1  | forward 50    back 20         go that many steps              | напред 50    назад 20       върви толкова крачки
+H2  | right 90    left 45           turn: 90 is a corner            | надясно 90    наляво 45     завий: 90 е прав ъгъл
+H3  | repeat 4 [forward 50 right 90]     do it 4 times              | повтори 4 (напред 50 надясно 90)     прави го 4 пъти
+H4  | colour red    width 3         the pen                         | цвят червено    дебелина 3      моливът
+H5  | penup    pendown              go without drawing, and draw    | вдигни    свали             върви без да рисуваш, и рисувай
+H6  | home    clear    hide    show                                 | дом    изчисти    скрий    покажи
+H7  | to square                     teach me a new word             | научи квадрат               научи ме на нова дума
+H8  | to square size                ... that takes a number         | научи квадрат страна        ... с число
+H9  | edit square    forget square    words                         | поправи квадрат    забрави квадрат    думи
+H10 | let n 10    forward n * 2     a number with a name            | нека а 10    напред а * 2   число с име
+H11 | if n > 10 [stop] else [right 90]                              | ако а > 10 (спри) иначе (надясно 90)
+H12 | random 100    count           by chance; which time it is     | случайно 100    брой        случайно число; кой път е
+H13 | slow    quick    fast         how the turtle walks            | бавно    бързо    веднага   как върви костенурката
+# The pictures
+P1  | Square                      | Квадрат
+P2  | Triangle                    | Триъгълник
+P3  | Star                        | Звезда
+P4  | Circle                      | Кръг
+P5  | House                       | Къща
+P6  | Sun                         | Слънце
+P7  | Spiral                      | Спирала
+P8  | Snowflake                   | Снежинка
+P9  | Flower                      | Цвете
+P10 | Rose of squares             | Роза от квадрати
+# Keys
+ARROWS      | Arrows                      | Стрелки
+MOVE        | Move                        | Движи
+CHOOSE      | Choose                      | Избери
+DO          | Do it                       | Направи го
+BEFORE      | The line before             | Предишният ред
+SHOW_HELP   | Help                        | Помощ
+NEXT        | Go on                       | Напред
+NEW_LINE    | New line                    | Нов ред
+READY       | Ready                       | Готово
+STOP_IT     | Stop                        | Спри
+LEAVE       | Leave                       | Изход

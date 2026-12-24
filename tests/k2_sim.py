@@ -196,8 +196,9 @@ class K2:
             s = self.m.pages[0][SPRITES + i * 8:SPRITES + i * 8 + 8]
             if s[0] & 1:
                 address, x, y = int.from_bytes(s[1:4], "little"), s[4] | s[5] << 8, s[6] | s[7] << 8
-                sprites.append(f"{i} {(address - 0x10000) >> 10} {(x - 28) // 4} {(y - 28) // 4}")
-        return bytes(chars[:4800]), bytes(colours[:4800]), sprites
+                sprites.append(f"{i} {(address - 0x10000) >> 10} {x - 28} {y - 28}")
+        page = bytes(self.m.ram[0x20000:0x20000 + 320 * 240]) if self.m.pages[0][0x1000] & 8 else b""
+        return bytes(chars[:4800]), bytes(colours[:4800]), sprites, page
 
 
 def steps_of(text):
@@ -213,6 +214,8 @@ def main():
     pgz, test, text = sys.argv[1:4]
     files, small = {}, []
     for pair in sys.argv[4:]:
+        if pair == "--show":                            # the K2's last screen
+            continue
         path, ours = pair.split("=", 1)
         files[path] = pathlib.Path(ours).read_bytes()
         if len(files[path]) < 240:
@@ -231,8 +234,12 @@ def main():
         if n and n == len(steps) and steps[-1] == ("key", NAMED["stop"]) and k2.m.ctrl == 0xB3:
             break                                       # left: the screen is Forge's again
         done = "at the start" if not n else f"after step {n}, {steps[n - 1]}"
-        chars, colours, sprites = k2.screen()
-        w_chars, w_colours, w_sprites = want[n][:4800], want[n][4800:9600], want[n][9600:].decode().split("\n")
+        chars, colours, sprites, page = k2.screen()
+        w_chars, w_colours, w_sprites = want[n][:4800], want[n][4800:9600], want[n][9600:]
+        w_sprites, _, w_page = w_sprites.partition(b"page\n")
+        w_sprites = w_sprites.decode().split("\n")
+        if "--show" in sys.argv and n == len(steps):
+            print("\n".join(shown(chars[y * 80:y * 80 + 80]) for y in range(60) if chars[y * 80:y * 80 + 80].strip()))
         for y in range(60):
             a, b = y * 80, y * 80 + 80
             if chars[a:b] != w_chars[a:b] or colours[a:b] != w_colours[a:b]:
@@ -240,6 +247,9 @@ def main():
                          f"  colours {colours[a:b].hex()}\n  wanted  {w_colours[a:b].hex()}")
         if sprites != [s for s in w_sprites if s]:
             sys.exit(f"{pgz}: {done}, the pictures are {sprites}, not {w_sprites}")
+        if page != w_page:
+            at = next((i for i in range(len(w_page)) if page[i:i + 1] != w_page[i:i + 1]), 0)
+            sys.exit(f"{pgz}: {done}, the page differs first at {at % 320}, {at // 320}")
         if n < len(steps):
             kind, value = steps[n]
             began = k2.cpu.processorCycles

@@ -13,6 +13,7 @@ struct host_file
 
 extern const struct host_file *host_card;       /* ends with a path of 0; 0 itself = no card */
 extern u8  host_char[60][80], host_colour[60][80];
+extern u8  host_page[240][320], host_page_on;   /* programs/kit/page.h */
 extern int host_wild;                           /* how often something was drawn off the screen */
 
 void host_clear(void);

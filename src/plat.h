@@ -41,6 +41,8 @@ void plat_dir_close(void);
 u8   plat_open(const char *path);                               /* 0: there is no such file */
 u8   plat_read(char *into, u8 room);                            /* how many bytes; 0 = the end */
 void plat_shut(void);
+u8   plat_create(const char *path);                             /* a new one, in place of what was there */
+u8   plat_write(const char *from, u8 length);                   /* more of it, 240 at most; 0: could not */
 
 /* Small files, whole: at most 240 bytes. */
 #define LOAD_NONE       254     /* there is no such file */

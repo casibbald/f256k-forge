@@ -102,6 +102,10 @@ int main(int argc, char **argv)
 	for (k = 0; k < SQUARES; k++)
 		CHECK(number_of(SQUARE(k)) == k);
 
+	for (k = 5; k < 41; k++)
+		if (board[k] != EDGE)
+			CHECK(king_row(k, RED) == (k >= 37) && king_row(k, WHITE) == (k <= 8));
+
 	/* a king that goes round takes four and ends where it began; a man that becomes a king stops */
 	set_board(".... .... .r.. .rr. .... .rr. W... ....", WHITE);
 	(void)n;

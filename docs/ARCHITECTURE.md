@@ -92,12 +92,15 @@ Found on hardware on 24 December 2026, with MicroKernel 19/02/25. None of it sho
 
 oscar64, built from the `f256k-support` branch. It has quirks:
 
-- It crashes on a variable named like its struct (`struct menu menu`).
+- It crashes on a variable or a function named like a struct (`struct menu menu`), also one in a library: the kernel's
+  has a `struct call`.
 - `sizeof` needs brackets, and `x ? pointer : 0` needs `NULL`.
+- It works out what values a number can have, and has got that wrong: a comparison that is sometimes true became "never".
+  A small table instead of the comparison helped.
 - It has left out part of a function: three calls in a row that differed in one small sum (`y - 1`, `y`, `y + 1`).
   `make test-k2` finds such things.
 - It has crashed on a tiny function that filled a small array and passed it on, and made wrong code for long `||` chains.
-  When it crashes, empty one function at a time until it stops.
+  When it crashes, `python3 tools/blame.py programs/turtle` empties functions until it stops, and names those.
 - Use its default optimisation; other programs found `-O2` and `-Os` making wrong code.
 
 `scripts/deps.sh` fetches it, the hardware library and the uploader at fixed versions.
@@ -107,6 +110,7 @@ oscar64, built from the `f256k-support` branch. It has quirks:
 `make test` tries everything on this computer. `make test-k2` takes the programs exactly as they go on the card, runs
 them on a simulated 6502 with the K2's screen, sprites and kernel calls (`tests/k2_sim.py`), presses the same keys
 in both, and compares every screen, and the saved files at the end. It finds code that the compiler made wrong.
+`make test-random` does the same with random keys, and has found what neither the tests nor playing had.
 
 - `make test` runs every key, menu and click against the pretend machine, then 200,000 random ones, and
   checks that nothing is drawn off the screen. Memory errors stop the tests.

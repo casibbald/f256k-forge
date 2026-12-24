@@ -66,4 +66,9 @@ void note_save(const char *program);                            /* a guest's is 
 u8   note_load(const char *program);                            /* finds out who is here too; 0: nothing */
 const char *note_line(void);                                    /* the next one, NULL at the end */
 
+/* ---- text files of any length, in UTF-8; what is read and written is in the font's code ---- */
+u8   text_open(const char *path);                               /* plat_shut() when done */
+u8   text_letter(void);                                         /* the next one, 0 at the end; "?" is one the font does not have */
+u8   text_write(const char *words);                             /* after plat_create(); 0: it could not */
+
 #endif

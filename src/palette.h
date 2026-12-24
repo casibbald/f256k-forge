@@ -20,6 +20,25 @@ static const unsigned char text_colour[TEXT_COLOURS][3] = {
 	{ 0x2a, 0x82, 0x4e }    /* green */
 };
 
+/* The page that Turtle and Paint draw on (programs/kit/page.h): 0 is see-through, then white, black, red... */
+#define PAGE_COLOURS    13
+
+static const unsigned char page_colour[PAGE_COLOURS][3] = {
+	{ 0, 0, 0 },
+	{ 0xff, 0xff, 0xff },   /* white */
+	{ 0x10, 0x18, 0x20 },   /* black */
+	{ 0xd8, 0x30, 0x28 },   /* red */
+	{ 0x1b, 0x3f, 0xc0 },   /* blue */
+	{ 0x2a, 0x92, 0x4e },   /* green */
+	{ 0xf0, 0x80, 0x18 },   /* orange */
+	{ 0xf0, 0x78, 0xa8 },   /* pink */
+	{ 0x8c, 0x58, 0x32 },   /* brown */
+	{ 0x4c, 0xa8, 0xec },   /* sky */
+	{ 0xf8, 0xcc, 0x30 },   /* yellow */
+	{ 0x80, 0x44, 0xa8 },   /* purple */
+	{ 0x90, 0x98, 0x98 }    /* grey */
+};
+
 static const unsigned char icon_colour[ICON_COLOURS][3] = {
 	{ 0, 0, 0 },            /* see-through */
 	{ 0xff, 0xff, 0xff },   /* what it stands on: white, or the ground */

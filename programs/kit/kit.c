@@ -228,3 +228,74 @@ const char *note_line(void)
 	note_text[note_at++] = 0;
 	return note_text + from;
 }
+
+/* ---- text files, in UTF-8 ---- */
+static char read_bytes[READ_ROOM];                /* for writing too: never both at once */
+static u8   bytes_have, bytes_at, bytes_ended;
+
+u8 text_open(const char *path)
+{
+	bytes_have = bytes_at = bytes_ended = 0;
+	return plat_open(path);
+}
+
+static u8 next_byte(void)               /* 0 = the end */
+{
+	if (bytes_at == bytes_have) {
+		if (bytes_ended)
+			return 0;
+		bytes_have = plat_read(read_bytes, READ_ROOM);
+		bytes_at = 0;
+		if (!bytes_have || bytes_have == READ_TROUBLE) {
+			bytes_ended = 1;
+			bytes_have = 0;
+			return 0;
+		}
+	}
+	return (u8)read_bytes[bytes_at++];
+}
+
+/* A letter from UTF-8, in the font's code; what the font does not have is "?". */
+u8 text_letter(void)
+{
+	u8  b = next_byte(), more;
+	u16 code;
+
+	if (b < 0x80)
+		return b;
+	if (b >= 0xf0) {
+		code = 0;
+		more = 3;
+	} else if (b >= 0xe0) {
+		code = b & 15;
+		more = 2;
+	} else {
+		code = b & 31;
+		more = 1;
+	}
+	for (; more; more--)
+		code = (u16)(code << 6 | (next_byte() & 63));
+	if (code >= 0x410 && code <= 0x44f)
+		return (u8)(code - 0x410 + 192);
+	return code == 0xfeff ? ' ' : '?';      /* some editors start a file with that one */
+}
+
+u8 text_write(const char *words)
+{
+	u8 n = 0, c;
+
+	for (; *words; words++) {
+		c = (u8)*words;
+		if (n > READ_ROOM - 2) {
+			if (!plat_write(read_bytes, n))
+				return 0;
+			n = 0;
+		}
+		if (c >= 192) {                         /* U+0410 and on */
+			read_bytes[n++] = (char)(c < 240 ? 0xd0 : 0xd1);
+			c = (u8)(c < 240 ? c - 192 + 0x90 : c - 240 + 0x80);
+		}
+		read_bytes[n++] = (char)c;
+	}
+	return !n || plat_write(read_bytes, n);
+}

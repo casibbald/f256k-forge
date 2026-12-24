@@ -1,4 +1,5 @@
 #include "words.h"
+#include "kit.h"
 
 #define POOL            5200
 #define LINE            112
@@ -22,56 +23,14 @@ static u8   word_count;
 static char alphabet[LETTERS_MAX + 1], alphabet_keys[LETTERS_MAX + 1];
 
 /* ---- reading ---- */
-static char read_bytes[READ_ROOM], line[LINE];
-static u8   read_have, read_at, read_ended;
-
-static u8 next_byte(void)               /* 0 = the end */
-{
-	if (read_at == read_have) {
-		if (read_ended)
-			return 0;
-		read_have = plat_read(read_bytes, READ_ROOM);
-		read_at = 0;
-		if (!read_have || read_have == READ_TROUBLE) {
-			read_ended = 1;
-			read_have = 0;
-			return 0;
-		}
-	}
-	return (u8)read_bytes[read_at++];
-}
-
-/* A letter from UTF-8, in the font's code; what the font does not have is "?". */
-static u8 next_letter(void)
-{
-	u8  b = next_byte(), more;
-	u16 code;
-
-	if (b < 0x80)
-		return b;
-	if (b >= 0xf0) {
-		code = 0;
-		more = 3;
-	} else if (b >= 0xe0) {
-		code = b & 15;
-		more = 2;
-	} else {
-		code = b & 31;
-		more = 1;
-	}
-	for (; more; more--)
-		code = (u16)(code << 6 | (next_byte() & 63));
-	if (code >= 0x410 && code <= 0x44f)
-		return (u8)(code - 0x410 + 192);
-	return code == 0xfeff ? ' ' : '?';      /* some editors start a file with that one */
-}
+static char line[LINE];
 
 static u8 next_line(void)               /* 0 = the end */
 {
 	u8 c, n = 0, any = 0;
 
 	for (;;) {
-		c = next_letter();
+		c = text_letter();
 		if (c)
 			any = 1;
 		if (!c || c == '\n')
@@ -171,8 +130,7 @@ u8 words_load(const char *folder, u8 level)
 	alphabet[0] = alphabet_keys[0] = 0;
 	for (i = 0; i < SAYS; i++)
 		say_at[i] = 0;
-	read_have = read_at = read_ended = 0;
-	if (!plat_open(path))
+	if (!text_open(path))
 		return 0;
 	while (next_line()) {
 		if (line[0] == '#')

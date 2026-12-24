@@ -67,14 +67,15 @@ static void unpack_icons(void)
 {
 	const unsigned char *from = gen_icons[0];
 	volatile byte *to;
-	u8 kind, x, y, two, was = PEEK(MMU_MEM_BANK_5);
+	u8 kind, x, y, two, edge, was = PEEK(MMU_MEM_BANK_5);
 
 	for (kind = 0; kind < ICONS; kind++) {
 		POKE(MMU_MEM_BANK_5, ICONS_BLOCK + (kind >> 3));
 		to = (volatile byte *)(0xa000u + ((u16)(kind & 7) << 10));
+		edge = (u8)((*from >> 4) * 17);         /* what the icon stands on, or nothing: as its corner */
 		for (y = 0; y < ICON_SIZE; y++) {
 			for (x = 0; x < ICON_SIZE; x += 2) {
-				two = 0x11;                     /* the edge: what the icon stands on */
+				two = edge;
 				if (y >= ICON_EDGE && y < ICON_SIZE - ICON_EDGE && x >= ICON_EDGE && x < ICON_SIZE - ICON_EDGE)
 					two = *from++;
 				to[x] = two >> 4;
@@ -335,12 +336,15 @@ u8 plat_load(const char *path, char *into, u8 room)
 	return n == READ_TROUBLE ? LOAD_TROUBLE : have;
 }
 
-u8 plat_save(const char *path, const char *from, u8 length)
+u8 plat_create(const char *path)
+{
+	return open_file(path, 1);
+}
+
+u8 plat_write(const char *from, u8 length)
 {
 	u8 done = 0, i, type;
 
-	if (!open_file(path, 1))
-		return 0;
 	while (done < length) {
 		for (i = 0; done + i < length; i++)
 			file_bytes[i] = (u8)from[done + i];
@@ -355,8 +359,18 @@ u8 plat_save(const char *path, const char *from, u8 length)
 			break;
 		done += kernelEventData.u.file.u.data.delivered;
 	}
-	close_file();
 	return done == length;
+}
+
+u8 plat_save(const char *path, const char *from, u8 length)
+{
+	u8 well;
+
+	if (!open_file(path, 1))
+		return 0;
+	well = plat_write(from, length);
+	close_file();
+	return well;
 }
 
 u8 plat_make_folder(const char *path)
