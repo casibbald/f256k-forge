@@ -89,11 +89,13 @@ mail arriving by itself, and any address outside the list.
 | P3 | An address counts only letter for letter, capitals aside. No "everyone at the school" in version 1 |
 | P4 | Each child has a mailbox: address, and a password made only for this K2 |
 | P5 | "Try it" checks sending, fetching, and that the server is who it says, before anything is kept |
-| P6 | A copy of everything a child sends can go to a parent. The child is told so on the screen before sending |
+| P6 | Every letter that any child sends goes to both parents too, as a hidden copy (Bcc). Two addresses, one setting for the whole K2 |
+| P6a | It cannot be switched off for a child or a letter. Until at least one address is there, nothing can be sent |
+| P6b | Whoever gets the letter does not see the copies or the parents' addresses. The child is told on the screen before sending |
 | P7 | The Wi-Fi is one for the whole K2 |
 | P8 | All of this is behind the PIN. It locks itself after 2 minutes without a key, and when Post is left |
 
-![Adding someone](../images/design-post-someone.png) ![Mailbox](../images/design-post-mailbox.png) ![Wi-Fi](../images/design-post-wifi.png)
+![Adding someone](../images/design-post-someone.png) ![Mailbox](../images/design-post-mailbox.png) ![Wi-Fi](../images/design-post-wifi.png) ![Copies](../images/design-post-copies.png)
 
 ## The PIN, and what it can and cannot do
 
@@ -178,6 +180,11 @@ sequenceDiagram
 
 - SMTP, encrypted from the start (port 465). The recipient is checked against the list again just before it goes, not
   only when it was chosen.
+- The parents' copies are further recipients of the same letter (`RCPT TO`), in one sending, and nothing in the letter itself
+  names them. A parent who is the recipient gets it once, not twice.
+- If the server refuses a parent's address, the letter waits, and the screen says that a parent must look at Copies. No letter
+  goes without its copies. An address that is accepted now and fails later sends a notice to the child's mailbox, which
+  only a parent opens.
 - The letter is written to the card first, and is "waiting" until the server has accepted it.
 - If the connection breaks after the last byte and before the answer, nobody can know. It becomes **"perhaps gone"**, and
   the child or a parent chooses whether to send it again. It is never sent twice in silence.
@@ -273,7 +280,7 @@ The Editor has only a few hundred bytes left, so making room is part of mileston
 ### In the cartridge
 
 Room for 8 children, each with 8 people (picture, name of 12 letters, address of up to 64, two marks) and a mailbox; one
-Wi-Fi, the PIN, the time zone. About 7 KB, in a block of 8.
+Wi-Fi, the PIN, the parents' two addresses, the time zone. About 7 KB, in a block of 8.
 
 ## Milestones
 
@@ -293,6 +300,8 @@ Wi-Fi, the PIN, the time zone. About 7 KB, in a block of 8.
 - **The server of traps:** mail from strangers, from `granny@example.com.evil.example`, with Granny's name and another
   address, with a forged address, with two verdicts of which the sender wrote one, with a line break in the subject, with
   nothing but a picture, of 20 MB. For each: did the right thing reach the card, and is the rest still unread?
+- Copies: every letter in the tests has reached all three; the recipient's own copy, read as it came, holds neither parent's
+  address; with one parent refused, none of the three has it.
 - The settings: power cut after every byte written, both copies damaged, 5 wrong tries with a restart between.
 - Random keys, as for every program.
 - With real mailboxes only at the end, and never with a child's.
@@ -308,12 +317,15 @@ Wi-Fi, the PIN, the time zone. About 7 KB, in a block of 8.
 | Someone finds the PIN by watching | A new PIN takes a minute |
 | A parent expects more from the PIN than it gives | The setting-up says what it does and does not do |
 
+## Decided
+
+- 24 December 2026: every letter a child sends goes to both parents as a hidden copy.
+
 ## Still to decide
 
 | Question | Suggestion |
 | --- | --- |
 | May brothers and sisters open each other's letters? "Who is here?" has no lock | Version 1 as it is; later a secret picture for each child |
-| Does everything a child sends go to a parent as a copy? | Yes at first, and always told to the child |
 | Should parents see, behind the PIN, who else has written, to add them in one step? | Yes, after version 1 |
 | Does a teacher's corrected `.rtf` come back to the K2? | After version 1: only `.rtf` and `.txt`, only from the list |
 | Which provider for the children's mailboxes? | Whichever passes milestone 0; Gmail is tried first |
