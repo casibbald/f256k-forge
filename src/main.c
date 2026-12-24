@@ -93,6 +93,8 @@ static u8 key_of(void)
 	if (!kernelEventData.u.key.flags && kernelEventData.u.key.ascii)
 		return kernelEventData.u.key.ascii;
 	switch (kernelEventData.u.key.raw) {
+	case 0x06:                              /* the Foenix key, left of SHIFT: the menu, as RUN STOP */
+	case 0x07: return KEY_ESC;
 	case 0x92: return KEY_BACKSPACE;
 	case 0x93: return KEY_TAB;
 	case 0x94: return KEY_ENTER;
@@ -125,6 +127,10 @@ static void mouse_moved(void)
 	POKE(PS2_M_MODE_EN, 1);
 	if (down && !mouse_down)
 		act(desk_click((u8)(mouse_x / 8), (u8)(mouse_y / 8)));
+	else if (down)
+		desk_drag((u8)(mouse_x / 8), (u8)(mouse_y / 8));
+	else if (mouse_down)
+		desk_drop();
 	mouse_down = down;
 }
 
@@ -147,8 +153,7 @@ static u8 test_key(void)
 
 int main(int argc, char *argv[])
 {
-	u16 idle = 0;
-	u8  key;
+	u8 key, second = 0, now;
 
 	screen_start();
 	desk_start();
@@ -156,8 +161,10 @@ int main(int argc, char *argv[])
 	for (;;) {
 		kernelNextEvent();
 		if (kernelError) {
-			if (++idle == 0)
+			now = kernelGetTimerAbsolute(TIMER_SECONDS);
+			if (now != second)
 				tell_time();
+			second = now;
 #ifdef TEST_KEYS
 			key = test_key();
 			if (key)

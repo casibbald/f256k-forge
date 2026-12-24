@@ -22,11 +22,17 @@ only folders in it becomes a submenu. Things not built yet are grey.
 | Key | On the desktop | In a menu |
 | --- | --- | --- |
 | Arrows | Move the choice | Move; right opens a submenu |
-| Enter | Open or start it | Choose it |
-| Backspace | Up a folder | Close the menu |
-| Break or Esc | Open the K2 menu | Close the menu |
-| Tab | Window, programs, drive | |
+| RETURN | Open or start it | Choose it |
+| BS | Up a folder | Close the menu |
+| RUN STOP, or the Foenix key | Open the K2 menu | Close the menu |
+| TAB | Window, programs, drive | |
 | A letter | The next name that starts with it | |
+
+The bottom line of the screen shows these keys, by the names printed on the K2's own keyboard. The kernel
+calls some of them something else (RUN STOP is "break"), and those names never appear.
+
+**The window moves:** View, then "Move the window", then the arrows, and RETURN when done. HOME puts it back. With a
+mouse, drag its title bar.
 
 With a mouse, a click chooses and a second click opens.
 

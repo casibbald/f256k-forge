@@ -9,23 +9,26 @@
 #define BAR_ROWS        3
 #define CLOCK_X         73
 
-#define WIN_X           4
-#define WIN_Y           20
+#define WIN_HOME_X      4       /* where the window is at first; it can be moved */
+#define WIN_HOME_Y      20
 #define WIN_WIDTH       58
 #define WIN_HEIGHT      26
 #define WIN_ACROSS      4
 #define WIN_SHOWN       8       /* two rows of four */
-#define WIN_ICON_X      9
-#define WIN_ICON_Y      24
+#define WIN_ICON_X      (win_x + 5)
+#define WIN_ICON_Y      (win_y + 4)
 #define WIN_PITCH_X     14
 #define WIN_PITCH_Y     10
-#define WIN_FOOT_Y      (WIN_Y + WIN_HEIGHT - 2)
+#define WIN_FOOT_Y      (win_y + WIN_HEIGHT - 2)
+#define WIN_X_MAX       (COLS - WIN_WIDTH - 1)
+#define WIN_Y_MAX       (HINT_ROW - WIN_HEIGHT - 1)
 
 #define DRIVE_X         70
 #define DRIVE_Y         6
 #define DOCK_Y          48
 #define DOCK_PITCH      16
 #define DOCK_MAX        5
+#define HINT_ROW        58
 #define ICON_CELLS      6
 
 #define SLOT_WIN        0       /* which icon slots each of them has */
@@ -56,6 +59,7 @@
 #define CMD_UP          7
 #define CMD_CLOSE       8
 #define CMD_AGAIN       9
+#define CMD_MOVE        10
 #define CMD_MENU        0x40    /* + the menu it opens */
 #define CMD_APP         0x80    /* + which program */
 
@@ -88,6 +92,9 @@ static u8   depth;                      /* menus open; 0 = none */
 static char folder[PATH_MAX_LEN];       /* what the window shows */
 static char run_path[PATH_MAX_LEN];
 static u8   window_open, card_in;
+static u8   win_x = WIN_HOME_X, win_y = WIN_HOME_Y;
+static u8   moving;                     /* the arrow keys move the window */
+static u8   held, held_x, held_y;       /* the mouse has the title bar, this far from its corner */
 static u8   zone, chosen[3], first;     /* first: the first entry in the window */
 static u8   dock_app[DOCK_MAX], dock_count;     /* programs; the last is BASIC */
 static u8   clock_hours = 0xff, clock_minutes;
@@ -182,32 +189,32 @@ static void clear_for_icon(u8 x, u8 y)
 static void draw_foot(void)             /* the whole name of what is chosen, and its size */
 {
 	char words[16];
-	u8   i = chosen[ZONE_WINDOW], n;
+	u8   i = chosen[ZONE_WINDOW], n, foot = (u8)WIN_FOOT_Y;
 
-	plat_fill(WIN_X + 1, WIN_FOOT_Y, ' ', WIN_WIDTH - 2, INK(C_INK, C_WHITE));
+	plat_fill((u8)(win_x + 1), foot, ' ', WIN_WIDTH - 2, INK(C_INK, C_WHITE));
 	if (!files.count) {
-		ui_text(WIN_X + 2, WIN_FOOT_Y, card_in ? "Nothing here yet" : "There is no card", INK(C_DIM, C_WHITE));
+		ui_text((u8)(win_x + 2), foot, card_in ? "Nothing here yet" : "There is no card", INK(C_DIM, C_WHITE));
 		return;
 	}
 	if (zone == ZONE_WINDOW) {
-		ui_text(WIN_X + 2, WIN_FOOT_Y, list_name(&files, i), INK(C_INK, C_WHITE));
+		ui_text((u8)(win_x + 2), foot, list_name(&files, i), INK(C_INK, C_WHITE));
 		if (files.kind[i] != KIND_FOLDER) {
 			n = size_words(words, files.sectors[i]);
-			ui_text((u8)(WIN_X + WIN_WIDTH - 5 - n), WIN_FOOT_Y, words, INK(C_DIM, C_WHITE));
+			ui_text((u8)(win_x + WIN_WIDTH - 5 - n), foot, words, INK(C_DIM, C_WHITE));
 		}
 	}
 	if (first)
-		plat_fill(WIN_X + WIN_WIDTH - 4, WIN_FOOT_Y, G_UP, 1, INK(C_BLUE, C_WHITE));
+		plat_fill((u8)(win_x + WIN_WIDTH - 4), foot, G_UP, 1, INK(C_BLUE, C_WHITE));
 	if (first + WIN_SHOWN < files.count)
-		plat_fill(WIN_X + WIN_WIDTH - 3, WIN_FOOT_Y, G_DOWN, 1, INK(C_BLUE, C_WHITE));
+		plat_fill((u8)(win_x + WIN_WIDTH - 3), foot, G_DOWN, 1, INK(C_BLUE, C_WHITE));
 }
 
 static void draw_inside(void)
 {
 	u8 i, at, x, y;
 
-	for (i = WIN_Y + 3; i < WIN_Y + WIN_HEIGHT - 3; i++)
-		plat_fill(WIN_X + 1, i, ' ', WIN_WIDTH - 2, INK(C_INK, C_WHITE));
+	for (i = (u8)(win_y + 3); i < win_y + WIN_HEIGHT - 3; i++)
+		plat_fill((u8)(win_x + 1), i, ' ', WIN_WIDTH - 2, INK(C_INK, C_WHITE));
 	for (at = 0; at < WIN_SHOWN; at++) {
 		i = (u8)(first + at);
 		if (i >= files.count) {
@@ -232,19 +239,19 @@ static void draw_window(void)
 			plat_icon_off((u8)(SLOT_WIN + i));
 		return;
 	}
-	ui_box(WIN_X, WIN_Y, WIN_WIDTH, WIN_HEIGHT, C_WHITE);
-	ui_shadow(WIN_X, WIN_Y, WIN_WIDTH, WIN_HEIGHT);
-	plat_fill(WIN_X + 1, WIN_Y, G_LINE_TOP, WIN_WIDTH - 2, INK(C_INK, C_PALE));
-	plat_fill(WIN_X, WIN_Y, G_TOP_LEFT, 1, INK(C_INK, C_PALE));
-	plat_fill(WIN_X + WIN_WIDTH - 1, WIN_Y, G_TOP_RIGHT, 1, INK(C_INK, C_PALE));
-	plat_fill(WIN_X, WIN_Y + 1, G_LINE_LEFT, 1, INK(C_INK, C_PALE));
-	plat_fill(WIN_X + 1, WIN_Y + 1, ' ', WIN_WIDTH - 2, INK(C_INK, C_PALE));
-	plat_fill(WIN_X + WIN_WIDTH - 1, WIN_Y + 1, G_LINE_RIGHT, 1, INK(C_INK, C_PALE));
-	plat_fill(WIN_X, WIN_Y + 2, G_BOTTOM_LEFT, 1, INK(C_INK, C_PALE));
-	plat_fill(WIN_X + 1, WIN_Y + 2, G_LINE_BOTTOM, WIN_WIDTH - 2, INK(C_INK, C_PALE));
-	plat_fill(WIN_X + WIN_WIDTH - 1, WIN_Y + 2, G_BOTTOM_RIGHT, 1, INK(C_INK, C_PALE));
+	ui_box(win_x, win_y, WIN_WIDTH, WIN_HEIGHT, C_WHITE);
+	ui_shadow(win_x, win_y, WIN_WIDTH, WIN_HEIGHT);
+	plat_fill((u8)(win_x + 1), win_y, G_LINE_TOP, WIN_WIDTH - 2, INK(C_INK, C_PALE));
+	plat_fill(win_x, win_y, G_TOP_LEFT, 1, INK(C_INK, C_PALE));
+	plat_fill((u8)(win_x + WIN_WIDTH - 1), win_y, G_TOP_RIGHT, 1, INK(C_INK, C_PALE));
+	plat_fill(win_x, (u8)(win_y + 1), G_LINE_LEFT, 1, INK(C_INK, C_PALE));
+	plat_fill((u8)(win_x + 1), (u8)(win_y + 1), ' ', WIN_WIDTH - 2, INK(C_INK, C_PALE));
+	plat_fill((u8)(win_x + WIN_WIDTH - 1), (u8)(win_y + 1), G_LINE_RIGHT, 1, INK(C_INK, C_PALE));
+	plat_fill(win_x, (u8)(win_y + 2), G_BOTTOM_LEFT, 1, INK(C_INK, C_PALE));
+	plat_fill((u8)(win_x + 1), (u8)(win_y + 2), G_LINE_BOTTOM, WIN_WIDTH - 2, INK(C_INK, C_PALE));
+	plat_fill((u8)(win_x + WIN_WIDTH - 1), (u8)(win_y + 2), G_BOTTOM_RIGHT, 1, INK(C_INK, C_PALE));
 
-	plat_fill(WIN_X + 2, WIN_Y + 1, G_CLOSE, 1, INK(C_INK, C_PALE));
+	plat_fill((u8)(win_x + 2), (u8)(win_y + 1), G_CLOSE, 1, INK(C_INK, C_PALE));
 	words[0] = 'C';
 	words[1] = ':';
 	n = text_length(folder);
@@ -254,12 +261,12 @@ static void draw_window(void)
 		words[2] = '~';
 		shorten(words + 3, folder + (n - 29), 30);
 	}
-	ui_text(WIN_X + 5, WIN_Y + 1, words, INK(C_INK, C_PALE));
+	ui_text((u8)(win_x + 5), (u8)(win_y + 1), words, INK(C_INK, C_PALE));
 	if (plat_free_kb()) {
 		n = free_words(words, plat_free_kb());
-		ui_text((u8)(WIN_X + WIN_WIDTH - 2 - n), WIN_Y + 1, words, INK(C_INK, C_PALE));
+		ui_text((u8)(win_x + WIN_WIDTH - 2 - n), (u8)(win_y + 1), words, INK(C_INK, C_PALE));
 	}
-	ui_rule(WIN_X, WIN_FOOT_Y - 1, WIN_WIDTH, C_WHITE);
+	ui_rule(win_x, (u8)(WIN_FOOT_Y - 1), WIN_WIDTH, C_WHITE);
 	draw_inside();
 }
 
@@ -334,6 +341,38 @@ static void draw_box(void)
 	ui_text((u8)(x + 3), (u8)(y + 12), "Press a key to go on", INK(C_DIM, C_WHITE));
 }
 
+/* The keys, by the names on the K2's own keyboard. */
+static u8 hint(u8 x, const char *key, const char *words)
+{
+	u8 length = text_length(key);
+
+	plat_fill(x, HINT_ROW, G_FULL, (u8)(length + 2), INK(C_WHITE, C_WHITE));
+	ui_text((u8)(x + 1), HINT_ROW, key, INK(C_INK, C_WHITE));
+	x = (u8)(x + length + 3);
+	ui_text(x, HINT_ROW, words, INK(C_INK, C_CLEAR));
+	return (u8)(x + text_length(words) + 3);
+}
+
+static void draw_hints(void)
+{
+	u8 x = 2;
+
+	if (moving) {
+		x = hint(x, "Arrows", "Move the window");
+		hint(x, "RETURN", "Done");
+	} else if (depth) {
+		x = hint(x, "Arrows", "Move");
+		x = hint(x, "RETURN", "Choose");
+		hint(x, "RUN STOP", "Close the menu");
+	} else {
+		x = hint(x, "RUN STOP", "Menu");
+		x = hint(x, "Arrows", "Move");
+		x = hint(x, "RETURN", "Open");
+		x = hint(x, "BS", "Back");
+		hint(x, "TAB", "Next");
+	}
+}
+
 static void draw_all(void)
 {
 	u8 i;
@@ -342,12 +381,24 @@ static void draw_all(void)
 		plat_fill(0, i, ' ', COLS, INK(C_INK, C_CLEAR));
 	draw_bar();
 	draw_drives();
-	draw_window();
 	draw_dock();
+	draw_window();                                  /* it may be over the others */
+	draw_hints();
 	for (i = 0; i < depth; i++)
 		draw_menu(&open_menu[i]);
 	if (box_title)
 		draw_box();
+}
+
+/* What stands on the desktop, again: the window last, when it may be over the rest. */
+static void draw_icons(void)
+{
+	draw_drives();
+	draw_dock();
+	if (win_x != WIN_HOME_X || win_y != WIN_HOME_Y)
+		draw_window();
+	else if (window_open)
+		draw_inside();
 }
 
 /* ---- the card ---- */
@@ -426,12 +477,13 @@ static void push_menu(u8 which, u8 x, u8 y)
 		add_item(m, "Restart", 0, CMD_RESTART);
 		break;
 	case MENU_FILE:
-		add_item(m, "Open", "Enter", CMD_OPEN);
-		add_item(m, "Go up a folder", "Backspace", CMD_UP);
+		add_item(m, "Open", "RETURN", CMD_OPEN);
+		add_item(m, "Go up a folder", "BS", CMD_UP);
 		add_item(m, "Close window", 0, CMD_CLOSE);
 		break;
 	case MENU_VIEW:
 		add_item(m, "Read the card again", 0, CMD_AGAIN);
+		add_item(m, "Move the window", 0, window_open ? CMD_MOVE : CMD_LATER);
 		break;
 	case MENU_APPS:
 		add_item(m, "Files", 0, CMD_LATER);
@@ -648,6 +700,9 @@ static u8 command(u8 what)
 	case CMD_AGAIN:
 		read_card();
 		break;
+	case CMD_MOVE:
+		moving = 1;
+		break;
 	}
 	draw_all();
 	return action;
@@ -735,7 +790,7 @@ static void move(u8 key)
 			chosen[zone]--;
 		else if (key == KEY_RIGHT && at + 1 < dock_count)
 			chosen[zone]++;
-		draw_dock();
+		draw_icons();
 		return;
 	}
 	if (zone == ZONE_DRIVE || !files.count)
@@ -755,6 +810,42 @@ static void move(u8 key)
 		at = last;
 	if (at != chosen[zone])
 		choose_entry(at);
+}
+
+/* The window goes to a place, or as near to it as it can be. */
+static void window_to(int16_t x, int16_t y)
+{
+	u8 was_x = win_x, was_y = win_y;
+
+	win_x = x < 0 ? 0 : x > WIN_X_MAX ? WIN_X_MAX : (u8)x;
+	win_y = y < BAR_ROWS + 1 ? BAR_ROWS + 1 : y > WIN_Y_MAX ? WIN_Y_MAX : (u8)y;
+	if (win_x != was_x || win_y != was_y)
+		draw_all();
+}
+
+static void move_window(u8 key)
+{
+	switch (key) {
+	case KEY_LEFT:
+		window_to(win_x - 2, win_y);
+		break;
+	case KEY_RIGHT:
+		window_to(win_x + 2, win_y);
+		break;
+	case KEY_UP:
+		window_to(win_x, win_y - 2);
+		break;
+	case KEY_DOWN:
+		window_to(win_x, win_y + 2);
+		break;
+	case KEY_HOME:
+		window_to(WIN_HOME_X, WIN_HOME_Y);
+		break;
+	default:                                        /* any other key: that is where it stays */
+		moving = 0;
+		draw_all();
+		break;
+	}
 }
 
 /* A letter goes to the next name that starts with it. */
@@ -782,7 +873,7 @@ static void find_letter(u8 letter)
 /* ---- what the machine calls ---- */
 void desk_start(void)
 {
-	depth = 0;
+	depth = moving = held = 0;
 	box_title = NULL;
 	open_window();
 	draw_all();
@@ -818,6 +909,10 @@ u8 desk_key(u8 key)
 	}
 	if (depth)
 		return menu_key(key);
+	if (moving) {
+		move_window(key);
+		return DO_NOTHING;
+	}
 	switch (key) {
 	case KEY_ESC:
 	case KEY_BREAK:
@@ -828,10 +923,7 @@ u8 desk_key(u8 key)
 		do
 			zone = zone == ZONE_DRIVE ? ZONE_WINDOW : (u8)(zone + 1);
 		while (zone == ZONE_WINDOW && !window_open);
-		if (window_open)
-			draw_inside();
-		draw_dock();
-		draw_drives();
+		draw_icons();
 		break;
 	case KEY_ENTER:
 		return open_zone();
@@ -902,6 +994,7 @@ u8 desk_click(u8 x, u8 y)
 
 	if (box_title)
 		return desk_key(KEY_ENTER);
+	moving = 0;
 	if (y < BAR_ROWS) {
 		for (i = 0; i < 3; i++)
 			if (within(x, 0, bar_x[i], 0, (u8)(text_length(bar_words[i]) + 2), 1)) {
@@ -915,12 +1008,18 @@ u8 desk_click(u8 x, u8 y)
 	}
 	if (depth)
 		return click_menu(x, y);
-	if (window_open && within(x, y, WIN_X, WIN_Y, WIN_WIDTH, WIN_HEIGHT)) {
-		if (within(x, y, WIN_X, WIN_Y, 5, 3))
+	if (window_open && within(x, y, win_x, win_y, WIN_WIDTH, WIN_HEIGHT)) {
+		if (within(x, y, win_x, win_y, 5, 3))
 			return command(CMD_CLOSE);
-		if (y == WIN_FOOT_Y && x == WIN_X + WIN_WIDTH - 4 && first)
+		if (y < win_y + 3) {
+			held = 1;
+			held_x = (u8)(x - win_x);
+			held_y = (u8)(y - win_y);
+			return DO_NOTHING;
+		}
+		if (y == WIN_FOOT_Y && x == win_x + WIN_WIDTH - 4 && first)
 			choose_entry((u8)(first - 1));
-		else if (y == WIN_FOOT_Y && x == WIN_X + WIN_WIDTH - 3 && first + WIN_SHOWN < files.count)
+		else if (y == WIN_FOOT_Y && x == win_x + WIN_WIDTH - 3 && first + WIN_SHOWN < files.count)
 			choose_entry((u8)(first + WIN_SHOWN));
 		else
 			for (i = 0; i < WIN_SHOWN && first + i < files.count; i++)
@@ -936,4 +1035,16 @@ u8 desk_click(u8 x, u8 y)
 			return click_icon(ZONE_DOCK, i);
 	}
 	return DO_NOTHING;
+}
+
+/* The mouse has moved with its button down, or the button is up again. */
+void desk_drag(u8 x, u8 y)
+{
+	if (held)
+		window_to((int16_t)x - held_x, (int16_t)y - held_y);
+}
+
+void desk_drop(void)
+{
+	held = 0;
 }

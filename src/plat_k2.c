@@ -25,7 +25,7 @@ void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour)
 
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_TEXT);
 	for (i = 0; i < length; i++)
-		at[i] = (byte)text[i];
+		at[i] = (byte)SHOWN(text[i]);
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_COLOR);
 	for (i = 0; i < length; i++)
 		at[i] = colour;

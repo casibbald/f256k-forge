@@ -130,9 +130,23 @@ u8 free_words(char *out, u32 kb)
 	return (u8)(n + copy(out + n, " GB free"));
 }
 
+/* The kernel says only how many sectors something has, and both a folder and an empty file have none.
+ * A name that ends in a dot and three letters is a file's. */
+static u8 file_name(const char *name)
+{
+	u8 n = length_of(name), i;
+
+	if (n < 5 || name[n - 4] != '.')
+		return 0;
+	for (i = (u8)(n - 3); i < n; i++)
+		if ((name[i] | 32) < 'a' || (name[i] | 32) > 'z')
+			return 0;
+	return 1;
+}
+
 static u8 kind_of(const char *name, u8 is_folder)
 {
-	if (is_folder)
+	if (is_folder && !file_name(name))
 		return KIND_FOLDER;
 	if (ends_with(name, ".pgz"))
 		return KIND_PROGRAM;
@@ -210,7 +224,7 @@ static u8 find_program(char *path, u8 *folders)
 	while (plat_dir_next(name, &is_folder, &sectors)) {
 		if (hidden(name))
 			continue;
-		if (is_folder)
+		if (is_folder && !file_name(name))
 			*folders = 1;
 		else if (ends_with(name, ".pgz") && (!found[0] || compare(name, found) < 0))
 			copy(found, name);

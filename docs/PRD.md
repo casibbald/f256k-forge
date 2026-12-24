@@ -204,7 +204,7 @@ A program gets the whole machine, so Forge does not stay in memory while it runs
 | Kernel checks the cartridge, then its own flash, for the first valid program | Boot switch 1 must be off; with it on, the kernel skips the cartridge |
 | A program sees about 48 KB at a time, in 8 KB blocks | Desktop, commander, editor and compiler are separate modules, swapped in as needed |
 | 2 MB of fast memory and 256 KB per cartridge | Room for source, compiled code and all four modules, but only through swapping |
-| Kernel handles FAT32 files, folders, keyboard and mouse. The K2’s keyboard has no plain Esc key (it is Shift and Break) | We write no disk drivers. Break opens the menu, as well as Esc |
+| Kernel handles FAT32 files, folders, keyboard and mouse. The K2’s keyboard has no plain Esc key (it is SHIFT with RUN STOP) | We write no disk drivers. RUN STOP opens the menu, as well as Esc |
 | Kernel has no current folder | Forge keeps full paths itself |
 | Rename works only within a folder | A move to another folder is a copy, a check, then a delete |
 | 65816 processor starts in 6502-compatible mode | Compiled programs target 65C02 instructions that both processors share |
@@ -225,7 +225,7 @@ Each milestone is usable on its own, and the riskiest questions come first.
 6. **Edit, compile and run.** One key from the editor, with errors shown at the right line.
 7. **Compiler, second and third stages.** After version 1: a wider set of original Turbo Pascal 3 programs.
 
-**State on 24 December 2026:** a real K2 now starts from the cartridge straight into the desktop, which reads the card, builds the menus from it, and starts Piano Coach and SuperBASIC. Still to do in milestones 1 and 2: swapping modules, returning to the same folder, one folder without a name that shows after a cartridge start, and trying the keyboard and mouse by hand.
+**State on 24 December 2026:** a real K2 now starts from the cartridge straight into the desktop, which reads the card, builds the menus from it, and starts Piano Coach and SuperBASIC. Still to do in milestones 1 and 2: swapping modules, returning to the same folder, one folder without a name that shows after a cartridge start, and trying a mouse by hand.
 
 Compiler work on the Mac can start at any time, because it does not depend on the desktop.
 

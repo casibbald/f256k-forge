@@ -4,7 +4,7 @@
 
 #include <string.h>
 
-/* The row the words are in; -1 = they are not on the screen. */
+/* Keys, one after the other; what the last of them asks for. */
 static u8 press(const char *keys)
 {
 	u8 action = DO_NOTHING;
@@ -130,6 +130,49 @@ int main(void)
 	desk_click(72, 8);
 	CHECK(host_sees("C:/ "));
 
+	/* the keys are named as they are on the keyboard */
+	start(sample_card);
+	CHECK(host_sees("RUN STOP") && host_sees("RETURN") && host_sees("BS"));
+	press(BREAK);
+	CHECK(host_sees("Close the menu"));
+
+	/* the window moves: with the keys, and by its title */
+	start(sample_card);
+	i = host_row("C:/ ");
+	press(BREAK LEFT DOWN ENTER);
+	CHECK(host_sees("Move the window"));
+	press(UP UP);
+	CHECK(host_row("C:/ ") == (int)i - 4);
+	press("\001");
+	CHECK(host_row("C:/ ") == (int)i);
+	press(DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN);
+	CHECK(host_row("C:/ ") > (int)i && host_sees("RUN STOP") == 0);
+	press("\001" ENTER);
+	CHECK(!host_sees("Move the window"));
+	desk_click(20, 21);
+	desk_drag(30, 15);
+	CHECK(host_row("C:/ ") == (int)i - 6);
+	desk_drop();
+	desk_drag(20, 21);
+	CHECK(host_row("C:/ ") == (int)i - 6);
+	press(TAB TAB TAB);
+	CHECK(host_sees("C:/ "));
+	desk_click(20, 15);
+	desk_drag(20, 21);
+	desk_drag(10, 21);
+	desk_drop();
+	CHECK(host_row("C:/ ") == (int)i);
+
+	/* odd cards */
+	start(odd_card);
+	CHECK(host_sees("elise.dat") && host_sees(" ? "));
+	press("e");
+	CHECK(host_sees("0 KB"));
+	press(ENTER);
+	CHECK(host_sees("Forge does not know what it is"));
+	press(" " "v" ENTER);
+	CHECK(host_sees("game.pgz"));
+
 	/* a monkey: nothing is ever drawn off the screen, and nothing crashes */
 	for (i = 0; i < 200000; i++) {
 		static const char keys[] = UP DOWN LEFT RIGHT ENTER ENTER BREAK BACK TAB "pagze\001\005";
@@ -139,6 +182,10 @@ int main(void)
 			desk_key((u8)keys[(roll >> 19) % (sizeof keys - 1)]);
 		else
 			desk_click((u8)((roll >> 8) % 80), (u8)((roll >> 20) % 60));
+		if ((roll >> 16 & 31) == 5)
+			desk_drag((u8)((roll >> 9) % 80), (u8)((roll >> 21) % 60));
+		if ((roll >> 16 & 63) == 9)
+			desk_drop();
 		if (i % 5000 == 0)
 			host_card = i % 15000 ? sample_card : 0;
 	}

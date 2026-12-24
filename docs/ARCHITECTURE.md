@@ -66,8 +66,9 @@ Found on hardware on 24 December 2026, with MicroKernel 19/02/25. None of it sho
 | The kernel fills in answers behind the compiler's back, so a plain variable read as zero | Answers go into a `volatile` buffer |
 | Where see-through paper meets opaque paper, one dot of paper colour 0 or of the ground shows | Icons have an edge of 4 dots; the cells beside them are drawn as letters; paper 0 has the ground's colour |
 | Writing our own mouse picture made a black square | The kernel has already put one there: leave it |
-| A folder and an empty file look the same: both have a size of 0 | Treated as a folder |
-| The keyboard has no plain Esc key | Break does the same |
+| A folder and an empty file look the same: both have a size of 0 | A folder, unless its name ends like a file's, such as `.dat` |
+| The keyboard has no plain Esc key, and no key marked Break: that is RUN STOP | RUN STOP and the Foenix key open the menu |
+| The kernel's Yield waits for the next interrupt, about 1/60 second | Never count loops to measure time: ask for the timer |
 | The USB debug port cannot see the cartridge: it reads as zeros | `make cart-info` asks from the K2 itself |
 | Asking the debug port for 2 KB at once stops it, with the processor paused, until a reset | Read at most 1 KB at a time |
 | Only one listing can be open on a drive | Programs are found one folder at a time |
@@ -86,7 +87,11 @@ oscar64, built from the `f256k-support` branch. It has quirks:
 
 - `make test` runs every key, menu and click against the pretend machine, then 200,000 random ones, and
   checks that nothing is drawn off the screen. Memory errors stop the tests.
-- `make try KEYS='break down right'` builds a copy that presses those keys itself, one a second, and
+- The [FoeniJS](https://www.white-flame.com/foenijs/) emulator runs the K2's real kernel and takes real
+  keys. To try the cartridge there, put `build/forge-cartridge.bin` in its memory at `$100000`
+  (`foenixMachine.ram`, from the browser's console) and reset. The K2 here has the kernel of 19 February 2025,
+  which is in [f256-firmware](https://github.com/FoenixRetro/f256-firmware) at commit `3d4c793`.
+- `make try KEYS='stop down right'` builds a copy that presses those keys itself, one a second, and
   starts it on a K2 over the USB cable. It changes nothing on the card or in flash.
 
 ## k2lib

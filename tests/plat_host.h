@@ -16,6 +16,7 @@ extern int host_wild;                           /* how often something was drawn
 
 void host_clear(void);
 int  host_sees(const char *words);              /* are they on the screen, in one row? */
+int  host_row(const char *words);
 int  host_picture(const char *file);            /* what the K2 would show, as a .ppm of 640 x 480 */
 
 #endif

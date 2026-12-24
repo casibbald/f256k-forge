@@ -19,7 +19,8 @@ must be off. Turn it on, or take the cartridge out, to get the BASIC prompt back
 **Over the USB debug port,** from a Mac or Linux: `make run` starts Forge without changing anything, and
 `make cartridge` writes it to the cartridge.
 
-Press Break for the menu, the arrows to move and Enter to open. More keys are in [the design](docs/DESIGN.md).
+Press RUN STOP for the menu, the arrows to move and RETURN to open. The bottom line of the screen always shows
+the keys. All of them are in [the design](docs/DESIGN.md).
 
 Programs go in a folder of their own in `Applications` on the card, such as `Applications/Snake/snake.pgz`.
 

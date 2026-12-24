@@ -25,24 +25,30 @@ void host_clear(void)
 	host_wild = 0;
 }
 
+static void set_cell(u8 x, u8 y, u8 glyph, u8 colour)
+{
+	if (x >= 80 || y >= 60) {
+		host_wild++;
+		return;
+	}
+	host_char[y][x] = glyph;
+	host_colour[y][x] = colour;
+}
+
 void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour)
 {
-	for (; length; length--, x++, text++) {
-		if (x >= 80 || y >= 60) {
-			host_wild++;
-			return;
-		}
-		host_char[y][x] = (u8)*text;
-		host_colour[y][x] = colour;
-	}
+	u8 i;
+
+	for (i = 0; i < length; i++)
+		set_cell((u8)(x + i), y, (u8)SHOWN(text[i]), colour);
 }
 
 void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour)
 {
-	char c = (char)glyph;
+	u8 i;
 
-	for (; length; length--, x++)
-		plat_put(x, y, &c, 1, colour);
+	for (i = 0; i < length; i++)
+		set_cell((u8)(x + i), y, glyph, colour);
 }
 
 u8 plat_colour_at(u8 x, u8 y)
@@ -111,13 +117,19 @@ u32 plat_free_kb(void)
 
 int host_sees(const char *words)
 {
+	return host_row(words) >= 0;
+}
+
+/* The row the words are in; -1 = they are not on the screen. */
+int host_row(const char *words)
+{
 	int x, y, n = (int)strlen(words);
 
 	for (y = 0; y < 60; y++)
 		for (x = 0; x + n <= 80; x++)
 			if (!memcmp(&host_char[y][x], words, (size_t)n))
-				return 1;
-	return 0;
+				return y;
+	return -1;
 }
 
 int host_picture(const char *file)

@@ -32,4 +32,13 @@ static const struct host_file sample_card[] = {
 	{ 0, 0, 0 }
 };
 
+/* Empty files look like folders to the kernel; one name is not in letters we have. */
+static const struct host_file odd_card[] = {
+	{ "/elise.dat", 1, 0 },
+	{ "/v1.2", 1, 0 },
+	{ "/v1.2/game.pgz", 0, 8 },
+	{ "/\001", 1, 0 },
+	{ 0, 0, 0 }
+};
+
 static const struct host_file bare_card[] = { { 0, 0, 0 } };

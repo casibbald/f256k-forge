@@ -2,7 +2,7 @@
 """Names of keys to build/test_keys.h, for "make try": test_keys.py break down right enter "" """
 import sys
 
-KEYS = {"home": 1, "left": 2, "break": 3, "end": 5, "right": 6, "backspace": 8, "tab": 9,
+KEYS = {"home": 1, "left": 2, "break": 3, "stop": 3, "end": 5, "right": 6, "backspace": 8, "tab": 9,
         "enter": 13, "down": 14, "up": 16, "esc": 27, "space": 32}
 
 

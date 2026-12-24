@@ -18,7 +18,9 @@ In order. Each step can be used on its own.
 - [x] Folder window from the real card
 - [x] Applications menu made from the card
 - [x] Row of programs, with Piano Coach and SuperBASIC
-- [ ] Try the keyboard and a PS/2 mouse by hand
+- [x] Keys shown on the screen, by the names on the keyboard
+- [x] A window that moves
+- [ ] Try a PS/2 mouse by hand
 - [ ] Set the clock
 
 ## 3. File commander and terminal

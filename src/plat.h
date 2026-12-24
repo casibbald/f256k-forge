@@ -10,6 +10,8 @@ typedef uint16_t u16;
 typedef uint32_t u32;
 
 /* ---- the screen: 80 x 60 characters over 320 x 240 graphics ---- */
+/* Letters.  The font has none outside 32-126: those show as "?", so that a strange name can be seen. */
+#define SHOWN(c)        ((u8)(c) < 32 || (u8)(c) > 126 ? '?' : (c))
 void plat_put(u8 x, u8 y, const char *text, u8 length, u8 colour);
 void plat_fill(u8 x, u8 y, u8 glyph, u8 length, u8 colour);
 u8   plat_colour_at(u8 x, u8 y);

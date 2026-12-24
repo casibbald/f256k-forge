@@ -25,7 +25,7 @@ help:
 	@echo "make cartridge  write it to the flash cartridge in the K2, over the cable"
 	@echo "make cart-info  show what is on the cartridge (changes nothing)"
 	@echo "make test-cart  try the cartridge's loader and installer in a simulated 6502"
-	@echo "make try KEYS='break down right'   the same, pressing keys by itself"
+	@echo "make try KEYS='stop down right'   the same, pressing keys by itself"
 
 deps:
 	scripts/deps.sh
