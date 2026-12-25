@@ -7,10 +7,10 @@
 
 /* The paper: rows 4 to 55 of the screen.  Two characters are left white on each side. */
 #define SHEET_Y         4
-#define SHEET_X         2
-#define SHEET_WIDE      38              /* large letters in a row, and rows */
+#define SHEET_X         4
+#define SHEET_WIDE      36              /* large letters in a row, and rows */
 #define SHEET_HIGH      26
-#define SHEET_WIDE_SMALL 76
+#define SHEET_WIDE_SMALL 72
 #define SHEET_HIGH_SMALL 52
 
 /* How a letter looks: written pages have bold, italic and underlined ones, programs have colours. */

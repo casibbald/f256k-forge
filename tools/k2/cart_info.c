@@ -76,6 +76,14 @@ int main(void)
 		for (i = 0; i < 8; i++) { hex(block[b][i]); put(' '); }
 		say(used[b] ? "used" : "empty");
 	}
+	/* the same for tools/peek.py over the cable, at $5E00 */
+	for (b = 0; b < 32; b++)
+		for (i = 0; i < 8; i++)
+			((volatile char *)0x5e00)[(unsigned)b * 8 + i] = block[b][i];
+	*(volatile char *)0x5f00 = maker;
+	*(volatile char *)0x5f01 = chip;
+	*(volatile char *)0x5f02 = dips;
+	*(volatile char *)0x5f03 = 'E';
 	for (;;) ;
 	return 0;
 }

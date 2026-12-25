@@ -59,7 +59,8 @@ u8   letter_bds(u8 key);                         /* the same on the Bulgarian ty
 u8   leaves(u8 key);                            /* RUN STOP, or ESC */
 
 /* ---- drawing ---- */
-#define HINT_ROW        58
+#define HINT_ROW        57      /* a television can hide two rows at the top and at the bottom, and three letters at the sides */
+#define SAFE_X          3
 #define LETTER_CELLS    4
 #define LETTER_PITCH    5
 void clear_rows(u8 from, u8 to);

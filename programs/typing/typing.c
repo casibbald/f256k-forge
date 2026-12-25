@@ -531,7 +531,7 @@ static void draw_keyboard(void)
 	special(2, y, 7, "TAB", C_PALE);
 	special(70, y, 6, "", C_PALE);
 	y += KEY_PITCH;
-	special(2, y, 9, "RUN STOP", C_PALE);
+	special(3, y, 9, "RUN STOP", C_PALE);
 	special(67, y, 9, "RETURN", C_PALE);
 	y += KEY_PITCH;
 	special(2, y, 4, "", C_PALE);
@@ -816,11 +816,11 @@ static void draw_points(void)
 {
 	u8 x = 40;
 
-	plat_fill(x, 1, ' ', 39, INK(C_INK, C_WHITE));
-	ui_text(x, 1, say(SAY_POINTS), INK(C_INK, C_WHITE));
-	number((u8)(x + 8), 1, points, INK(C_BLUE, C_WHITE));
-	ui_text((u8)(x + 16), 1, say(SAY_BEST), INK(C_INK, C_WHITE));
-	number((u8)(x + 28), 1, most_points[board], INK(C_BLUE, C_WHITE));
+	plat_fill(x, 2, ' ', 39, INK(C_INK, C_WHITE));
+	ui_text(x, 2, say(SAY_POINTS), INK(C_INK, C_WHITE));
+	number((u8)(x + 8), 2, points, INK(C_BLUE, C_WHITE));
+	ui_text((u8)(x + 16), 2, say(SAY_BEST), INK(C_INK, C_WHITE));
+	number((u8)(x + 28), 2, most_points[board], INK(C_BLUE, C_WHITE));
 }
 
 static void draw_hearts(void)
@@ -829,7 +829,7 @@ static void draw_hearts(void)
 
 	for (i = 0; i < HEARTS; i++)
 		if (i < hearts)
-			plat_icon(i, ICON_HEART, 72, (u8)(6 + i * 8), ON_GROUND);
+			plat_icon(i, ICON_HEART, 70, (u8)(6 + i * 8), ON_GROUND);
 		else
 			plat_icon_off(i);
 }

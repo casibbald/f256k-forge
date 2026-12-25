@@ -50,12 +50,14 @@ The Editor needs more, and sees it through the 8 KB at `$A000` (`programs/kit/sh
 flowchart LR
     reset["Reset"] --> kernel["Kernel<br>finds the header"] --> loader["Loader<br>block 0, at $A000"]
     loader -- "a program waits<br>from the USB cable" --> xdev["xdev<br>in the K2's flash"]
-    loader -- "no" --> copy["Copy blocks 1 to 4<br>into memory"] --> forge["Forge"]
+    loader -- "no" --> copy["Copy the blocks after it<br>into memory"] --> forge["Forge"]
 ```
 
 - Forge runs from memory, never from the cartridge, because the graphics chip reads the icons there.
 - The K2's `xdev` starts what is sent over the USB cable, but the cartridge gets its turn first. So the
   loader looks for `xdev`'s mark at `$0080` and hands over. Without this, `make run` would stop working.
+- Forge lies in blocks 0-3, then 8-11 and so on, never in one that needs the address line A15. On 25 December that line of our
+  cartridge stopped working after a move, and blocks 4-7 showed 0-3 again. `make cart-info` shows such a thing.
 - The installer clears the header first and writes it last. If it is cut off, the K2 skips the cartridge.
 - `make test-cart` runs the installer and the loader on a simulated 6502 with the K2's memory map and the
   flash chip.

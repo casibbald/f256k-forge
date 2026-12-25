@@ -161,6 +161,8 @@ u8 hint(u8 x, const char *key, const char *words)
 {
 	u8 n = text_length(key);
 
+	if (x < SAFE_X)
+		x = SAFE_X;
 	plat_fill(x, HINT_ROW, G_FULL, (u8)(n + 2), INK(C_WHITE, C_WHITE));
 	ui_text((u8)(x + 1), HINT_ROW, key, INK(C_INK, C_WHITE));
 	x = (u8)(x + n + 3);
@@ -180,10 +182,11 @@ void title_bar(const char *title)
 {
 	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 2, G_LINE_BOTTOM, COLS, INK(C_INK, C_WHITE));
-	ui_text(1, 1, title, INK(C_BLUE, C_WHITE));
+	plat_fill(0, 2, ' ', COLS, INK(C_INK, C_WHITE));
+	plat_fill(0, 3, G_LINE_TOP, COLS, INK(C_INK, C_CLEAR));
+	ui_text(SAFE_X, 2, title, INK(C_BLUE, C_WHITE));
 	if (family.now != KID_NONE)
-		ui_text((u8)(text_length(title) + 4), 1, family.kid[family.now].name, INK(C_INK, C_WHITE));
+		ui_text((u8)(text_length(title) + SAFE_X + 3), 2, family.kid[family.now].name, INK(C_INK, C_WHITE));
 }
 
 /* ---- the menu ---- */

@@ -406,18 +406,18 @@ static void draw_bar(void)
 	if (state == AT_HOME || state == AT_TABLES)
 		return;
 	if (table_matters() && one_table) {
-		ui_text(34, 1, say(SAY_TABLE), INK(C_INK, C_WHITE));
-		number((u8)(35 + text_length(say(SAY_TABLE))), 1, one_table, INK(C_INK, C_WHITE));
+		ui_text(34, 2, say(SAY_TABLE), INK(C_INK, C_WHITE));
+		number((u8)(35 + text_length(say(SAY_TABLE))), 2, one_table, INK(C_INK, C_WHITE));
 	} else {
-		ui_text(34, 1, say(SAY_LEVEL), INK(C_INK, C_WHITE));
-		number((u8)(35 + text_length(say(SAY_LEVEL))), 1, level[kind], INK(C_INK, C_WHITE));
+		ui_text(34, 2, say(SAY_LEVEL), INK(C_INK, C_WHITE));
+		number((u8)(35 + text_length(say(SAY_LEVEL))), 2, level[kind], INK(C_INK, C_WHITE));
 	}
 	if (state == AT_END)
 		return;
-	ui_text(62, 1, say(SAY_SUM), INK(C_INK, C_WHITE));
-	x = number((u8)(63 + text_length(say(SAY_SUM))), 1, (u8)(asked + 1), INK(C_INK, C_WHITE));
-	plat_fill(x, 1, '/', 1, INK(C_DIM, C_WHITE));
-	number((u8)(x + 1), 1, queued, INK(C_DIM, C_WHITE));
+	ui_text(62, 2, say(SAY_SUM), INK(C_INK, C_WHITE));
+	x = number((u8)(63 + text_length(say(SAY_SUM))), 2, (u8)(asked + 1), INK(C_INK, C_WHITE));
+	plat_fill(x, 2, '/', 1, INK(C_DIM, C_WHITE));
+	number((u8)(x + 1), 2, queued, INK(C_DIM, C_WHITE));
 }
 
 static void draw_home_row(u8 i)
@@ -667,7 +667,7 @@ static void draw_tables(void)
 	draw_bar();
 	for (a = 1; a <= TABLE_MAX; a++) {
 		number((u8)(a * 6 + 1), 4, a, INK(C_INK, C_CLEAR));
-		number(2, (u8)(a * 4 + 3), a, INK(C_INK, C_CLEAR));
+		number(3, (u8)(a * 4 + 3), a, INK(C_INK, C_CLEAR));
 		for (b = 1; b <= TABLE_MAX; b++) {
 			x = (u8)(b * 6);
 			y = (u8)(a * 4 + 2);

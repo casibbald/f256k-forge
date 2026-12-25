@@ -120,7 +120,7 @@ on a children's keyboard.
 ### Where the settings are kept
 
 A PIN on a file on the SD card would be worth little: any computer opens the card, and the list and the mailbox's
-password with it. So **they are not on the card. They are in the Forge cartridge**, in its last two blocks of 8 KB. No
+password with it. So **they are not on the card. They are in the Forge cartridge**, in two of its blocks of 8 KB, 26 and 27. No
 other computer reads it, and Forge's installer changes only the blocks that Forge itself takes, so they outlive an update.
 
 - Two copies, a block each, written in turn with a number and a checksum. Power lost while writing leaves the other one

@@ -8,7 +8,7 @@
 #define TYPE_TOP        52                      /* the white rows below the page */
 #define MESSAGE_Y       53
 #define LINE_Y          55
-#define LINE_MOST       72
+#define LINE_MOST       71
 #define LESSON_Y        45
 #define EDIT_X          4
 #define EDIT_Y          8
@@ -308,8 +308,8 @@ void turtle_turn(int degrees)
 
 static void draw_speed(void)
 {
-	plat_fill(60, 1, ' ', 19, INK(C_INK, C_WHITE));
-	ui_text(60, 1, say((u8)(SAY_SPEED_1 + speed - 1)), INK(C_DIM, C_WHITE));
+	plat_fill(60, 2, ' ', 19, INK(C_INK, C_WHITE));
+	ui_text(60, 2, say((u8)(SAY_SPEED_1 + speed - 1)), INK(C_DIM, C_WHITE));
 }
 
 void turtle_do(u8 what, int n)
@@ -366,10 +366,10 @@ static void message(const char *words, u8 colour)
 static void draw_line(void)
 {
 	plat_fill(0, LINE_Y, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(1, LINE_Y, '>', 1, INK(C_BLUE, C_WHITE));
-	ui_text(3, LINE_Y, line, INK(C_INK, C_WHITE));
+	plat_fill(3, LINE_Y, '>', 1, INK(C_BLUE, C_WHITE));
+	ui_text(5, LINE_Y, line, INK(C_INK, C_WHITE));
 	if (state == AT_LINE)
-		plat_fill((u8)(3 + line_at), LINE_Y, line_at < line_n ? (u8)line[line_at] : ' ', 1, INK(C_WHITE, C_BLUE));
+		plat_fill((u8)(5 + line_at), LINE_Y, line_at < line_n ? (u8)line[line_at] : ' ', 1, INK(C_WHITE, C_BLUE));
 }
 
 static void draw_hints(void)
@@ -460,7 +460,7 @@ static void draw_page(void)                     /* the bar, the page and the lin
 	icons_off();
 	title_bar(say(SAY_TITLE));
 	draw_speed();
-	clear_rows(3, TYPE_TOP);
+	clear_rows(4, TYPE_TOP);
 	for (y = TYPE_TOP; y < HINT_ROW - 1; y++)
 		plat_fill(0, y, ' ', COLS, INK(C_INK, C_WHITE));
 	clear_rows(HINT_ROW - 1, HINT_ROW);

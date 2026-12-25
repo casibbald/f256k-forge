@@ -21,7 +21,7 @@ void page_show(u8 on)
 		POKE(VKY_BM1_CTRL, 0);
 		POKE(VKY_BM2_CTRL, 0);
 		POKE(VKY_LAYER_CTRL_0, 0x10);
-		POKE(VKY_LAYER_CTRL_1, 0x02);
+		POKE(VKY_LAYER_CTRL_1, GROUND_LAYER);
 	}
 	POKE(VKY_BM0_CTRL, on ? 1 | 2 << 1 : 0);        /* with the colours of table 2 */
 	POKE(VKY_MSTR_CTRL_0, on ? VIDEO_MODE | VKY_BITMAP : VIDEO_MODE);

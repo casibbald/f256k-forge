@@ -208,7 +208,11 @@ class K2:
                 sprites.append(f"{i} {(address - 0x10000) >> 10} {x - 28} {y - 28}")
         io = self.m.pages[0]
         if io[0x1000] & 4:                              # a program's screen
-            assert io[0x1004] == 1 and io[0x1005:0x100A] == bytes(5), "no black border: some televisions show nothing"
+            assert io[0x100D:0x1010] == bytes(3) and io[0x1000] & 16, "the chip's background is not black: some televisions show nothing"
+            tiles = int.from_bytes(io[0x1280:0x1283], "little")
+            assert io[0x1003] == 6 and io[0x1218] == 0x11 and int.from_bytes(io[0x1219:0x121C], "little") == 0x1F000, "there is no ground"
+            assert bytes(self.m.ram[0x1F000:0x1F000 + 42 * 64]) == bytes([32, 0]) * 42 * 32, "the ground's map is spoilt"
+            assert bytes(self.m.ram[tiles + 32 * 64:tiles + 33 * 64]) == b"\1" * 64, "the ground's tile is spoilt"
         page = bytes(self.m.ram[0x20000:0x20000 + 320 * 240]) if self.m.pages[0][0x1000] & 8 else b""
         if self.m.pages[0][0x1200] & 1:                 # the sheet: a tile map, letters and their looks (kit/sheet_k2.c)
             tiles = b"".join(bytes(self.m.ram[at + 2:at + 82]) for at in range(0x14000, 0x14000 + 30 * 84, 84))   # 42 in a row; the first is not shown

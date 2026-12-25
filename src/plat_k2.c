@@ -5,7 +5,7 @@
 #include "gen_assets.h"
 #include "palette.h"
 
-#define VIDEO_MODE      (VKY_TEXT | VKY_OVRLY | VKY_GRAPH | VKY_SPRITE)
+#define VIDEO_MODE      (VKY_TEXT | VKY_OVRLY | VKY_GRAPH | VKY_SPRITE | VKY_TILE)
 #define FONT_SET_1      0xc800          /* font set 0 stays as the kernel left it, for other programs */
 
 /* What the next program is told: the bottom of the stack page, which no program loads into and the stack
@@ -16,6 +16,13 @@
 
 #define ICONS_AT        0x010000ul      /* the pictures, unpacked: 1 KB each, for the graphics chip */
 #define ICONS_BLOCK     8               /* the same, as a block of 8 KB */
+
+/* The ground is a tile map behind everything, all of one tile of the ground's colour.  It is not the chip's own background
+ * colour, which stays black: the K2 sends that between the lines of the picture too, where a television looks for black. */
+#define GROUND_BLOCK    15              /* $01E000: the tiles; from $01F000 the map */
+#define GROUND_TILE     32              /* a space in the Editor's letters too, which take the place of these tiles */
+#define GROUND_WIDE     42
+#define GROUND_LAYER    6               /* tile map 2 */
 
 static u32  free_kb;             /* (the kernel's documents say sectors, but it is kilobytes) */
 static volatile u8 answer[4];    /* the kernel writes here behind the compiler's back */
@@ -95,6 +102,36 @@ static void unpack_icons(void)
 	POKE(MMU_MEM_BANK_5, was);
 }
 
+static void lay_ground(void)
+{
+	volatile byte *at = (volatile byte *)(0xa000u + GROUND_TILE * 64);
+	u16 i;
+	u8 was = PEEK(MMU_MEM_BANK_5);
+
+	POKE(MMU_MEM_BANK_5, GROUND_BLOCK);
+	for (i = 0; i < 64; i++)
+		at[i] = 1;                              /* the ground's colour in table 0 */
+	at = (volatile byte *)0xb000u;
+	for (i = 0; i < GROUND_WIDE * 32; i++) {
+		at[0] = GROUND_TILE;
+		at[1] = 0;
+		at += 2;
+	}
+	POKE(MMU_MEM_BANK_5, was);
+	POKE(VKY_TM0_CTRL, 0);
+	POKE(VKY_TM1_CTRL, 0);
+	POKEA(VKY_TS0_ADDR_L, 0x01e000ul);
+	POKE(VKY_TS0_SQUARE, 0);
+	POKEA(VKY_TM2_ADDR_L, 0x01f000ul);
+	POKEW(VKY_TM2_SIZE_X, GROUND_WIDE);
+	POKEW(VKY_TM2_SIZE_Y, 32);
+	POKEW(VKY_TM2_POS_X_L, 0);
+	POKEW(VKY_TM2_POS_Y_L, 0);
+	POKE(VKY_LAYER_CTRL_0, 0x10);
+	POKE(VKY_LAYER_CTRL_1, GROUND_LAYER);
+	POKE(VKY_TM2_CTRL, 0x11);                       /* 8 x 8 dots; shown */
+}
+
 /* An icon is a sprite of 32 x 32 dots, two screen dots each; its edge of 4 is what it stands on. */
 void plat_icon(u8 slot, u8 kind, u8 x, u8 y, u8 on)
 {
@@ -127,8 +164,8 @@ static void screen_start(void)
 
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
 	unpack_icons();
-	/* A border, black and of no width.  Without one the K2 sends the ground's colour between the lines of the picture too,
-	 * where a television looks for black: one showed Forge as all white. */
+	lay_ground();
+	/* A border, black and of no width */
 	for (i = VKY_BRDR_COL_B; i <= VKY_BRDR_HORI; i++)
 		POKE(i, 0);
 	POKE(VKY_BRDR_CTRL, 1);
@@ -139,9 +176,9 @@ static void screen_start(void)
 		set_colour(VKY_TXT_FGLUT + i * 4, text_colour[i]);
 		set_colour(VKY_TXT_BGLUT + i * 4, i ? text_colour[i] : ground_colour);    /* 0 shows for a dot, at edges */
 	}
-	POKE(VKY_BKG_COL_B, ground_colour[2]);
-	POKE(VKY_BKG_COL_G, ground_colour[1]);
-	POKE(VKY_BKG_COL_R, ground_colour[0]);
+	POKE(VKY_BKG_COL_B, 0);
+	POKE(VKY_BKG_COL_G, 0);
+	POKE(VKY_BKG_COL_R, 0);
 	POKE(PS2_M_MODE_EN, 0);
 
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_1);
@@ -169,9 +206,7 @@ static void screen_end(void)
 	POKE(PS2_M_MODE_EN, 0);
 	for (i = 0; i < ROWS; i++)
 		plat_fill(0, i, ' ', COLS, INK(C_WHITE, C_INK));
-	POKE(VKY_BKG_COL_B, 0);
-	POKE(VKY_BKG_COL_G, 0);
-	POKE(VKY_BKG_COL_R, 0);
+	POKE(VKY_TM2_CTRL, 0);
 	POKE(VKY_MSTR_CTRL_1, 0);
 	POKE(VKY_MSTR_CTRL_0, VKY_TEXT);
 }

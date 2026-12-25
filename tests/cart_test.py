@@ -17,16 +17,18 @@ CART = 0x100000
 class Flash:
     """The SST39VF020's commands: name itself, erase 4 KB, write a byte (only from 1 to 0)."""
 
-    def __init__(self):
-        self.data = bytearray(b"\xa5" * 0x40000)        # not blank: erasing must work
+    def __init__(self, lines=0x3FFFF):                  # the address lines that work
+        self.data, self.lines = bytearray(b"\xa5" * 0x40000), lines        # not blank: erasing must work
         self.seen, self.naming = [], False
 
     def read(self, at):
+        at &= self.lines
         if self.naming:
             return {0: 0xBF, 1: 0xD6}.get(at, 0)
         return self.data[at]
 
     def write(self, at, value):
+        at &= self.lines
         if self.seen == ["a0"]:
             self.data[at] &= value
             self.seen = []
@@ -131,10 +133,19 @@ def kernel_start(flash):
     return machine, int.from_bytes(flash.data[4:6], "little")
 
 
+def place(block):
+    return block + (block & 0x1C)
+
+
 def main():
+    try_with(Flash())
+    try_with(Flash(0x3FFFF & ~0x8000))                  # as the first cartridge became: without A15
+    print("cartridge: and the same without the address line A15")
+
+
+def try_with(flash):
     forge, setup = (open(name, "rb").read() for name in sys.argv[1:3])
 
-    flash = Flash()
     machine = Machine(flash)
     start = load(machine, setup)
     last = [0, 0]
@@ -146,8 +157,13 @@ def main():
     run(machine, start, stopped)
     assert machine.line(17).startswith("Done, and checked"), machine.line(17)
     blocks = machine.ram[0x40000]
-    assert bytes(flash.data[:blocks * 8192]) == bytes(machine.ram[0x42000:0x42000 + blocks * 8192])
-    assert flash.data[blocks * 8192:] == b"\xa5" * (0x40000 - blocks * 8192), "it wrote too far"
+    used = {place(b): b for b in range(blocks)}
+    for b in range(32):
+        there = bytes(flash.data[b * 8192:b * 8192 + 8192])
+        if b in used:
+            assert there == bytes(machine.ram[0x42000 + used[b] * 8192:0x44000 + used[b] * 8192]), f"block {b}"
+        else:
+            assert there == b"\xa5" * 8192, f"it wrote in block {b} too"
     print("cartridge: installed, checked, and nothing else changed")
 
     want = bytearray(0x10000)

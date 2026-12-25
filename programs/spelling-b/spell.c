@@ -216,14 +216,14 @@ static void draw_bar(void)
 	title_bar("Spelling B");
 	if (state == AT_HOME || state == AT_TROUBLE)
 		return;
-	ui_text(34, 1, words_say(SAY_LEVEL), INK(C_INK, C_WHITE));
-	number((u8)(35 + text_length(words_say(SAY_LEVEL))), 1, kept[language].level, INK(C_INK, C_WHITE));
+	ui_text(34, 2, words_say(SAY_LEVEL), INK(C_INK, C_WHITE));
+	number((u8)(35 + text_length(words_say(SAY_LEVEL))), 2, kept[language].level, INK(C_INK, C_WHITE));
 	if (state == AT_END)
 		return;
-	ui_text(62, 1, words_say(SAY_WORD), INK(C_INK, C_WHITE));
-	x = number((u8)(63 + text_length(words_say(SAY_WORD))), 1, (u8)(asked + 1), INK(C_INK, C_WHITE));
-	plat_fill(x, 1, '/', 1, INK(C_DIM, C_WHITE));
-	number((u8)(x + 1), 1, queued, INK(C_DIM, C_WHITE));
+	ui_text(62, 2, words_say(SAY_WORD), INK(C_INK, C_WHITE));
+	x = number((u8)(63 + text_length(words_say(SAY_WORD))), 2, (u8)(asked + 1), INK(C_INK, C_WHITE));
+	plat_fill(x, 2, '/', 1, INK(C_DIM, C_WHITE));
+	number((u8)(x + 1), 2, queued, INK(C_DIM, C_WHITE));
 }
 
 static void draw_home_row(u8 i)

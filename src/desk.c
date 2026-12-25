@@ -6,9 +6,9 @@
 #include <stddef.h>
 
 /* ---- where things are, in character cells ---- */
-#define BAR_ROW         1
+#define BAR_ROW         2       /* a television can hide two rows at the top and at the bottom, and three letters at the sides */
 #define BAR_ROWS        3
-#define CLOCK_X         73
+#define CLOCK_X         71
 
 #define WIN_HOME_X      4       /* where the window is at first; it can be moved */
 #define WIN_HOME_Y      20
@@ -24,14 +24,14 @@
 #define WIN_X_MAX       (COLS - WIN_WIDTH - 1)
 #define WIN_Y_MAX       (HINT_ROW - WIN_HEIGHT - 1)
 
-#define DRIVE_X         70
+#define DRIVE_X         67
 #define DRIVE_Y         6
-#define DOCK_Y          48      /* the last row of programs; there are up to three */
-#define DOCK_PITCH      16
+#define DOCK_Y          47      /* the last row of programs; there are up to three */
+#define DOCK_PITCH      15
 #define DOCK_PITCH_Y    10
 #define DOCK_ACROSS     5
 #define DOCK_MAX        15
-#define HINT_ROW        58
+#define HINT_ROW        57
 #define ICON_CELLS      6
 
 #define FACE_Y          18      /* who is here, under the card */
@@ -130,7 +130,7 @@ static u8   kids_state, who, who_at, who_length;
 static char who_name[KID_LETTERS + 1];
 
 static const char *const bar_words[BAR_MENUS] = { "K2", "Applications", "File", "View" };
-static const u8 bar_x[BAR_MENUS] = { 0, 13, 27, 33 };   /* the running program's name is after K2 */
+static const u8 bar_x[BAR_MENUS] = { 2, 15, 29, 35 };   /* the running program's name is after K2 */
 
 /* ---- drawing ---- */
 static void draw_clock(void)
@@ -154,7 +154,8 @@ static void draw_bar(void)
 
 	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 2, G_LINE_BOTTOM, COLS, INK(C_INK, C_WHITE));
+	plat_fill(0, 2, ' ', COLS, INK(C_INK, C_WHITE));
+	plat_fill(0, BAR_ROWS, G_LINE_TOP, COLS, INK(C_INK, C_CLEAR));
 	for (i = 0; i < BAR_MENUS; i++) {
 		open = depth && open_menu[0].which == i;
 		x = bar_x[i];
@@ -166,7 +167,7 @@ static void draw_bar(void)
 		}
 		ui_text((u8)(x + 1), BAR_ROW, bar_words[i], open ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
 	}
-	ui_text(5, BAR_ROW, "Desktop", INK(C_BLUE, C_WHITE));
+	ui_text(7, BAR_ROW, "Desktop", INK(C_BLUE, C_WHITE));
 	draw_clock();
 }
 
@@ -661,7 +662,7 @@ static void push_menu(u8 which, u8 x, u8 y)
 static void open_bar_menu(u8 which)
 {
 	depth = 0;
-	push_menu(which, bar_x[which], BAR_ROWS - 1);
+	push_menu(which, bar_x[which], BAR_ROWS);
 }
 
 static void open_chosen(void)           /* the menu beside the chosen item */

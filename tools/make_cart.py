@@ -114,7 +114,11 @@ def loader(blocks, entry):
     c.op(0xA5, 0x03, 0xC9, 0xA0)
     c.op(0xD0, "rel byte")
     c.op(0xA9, 0x80, 0x85, 0x03)
-    c.op(0xE6, 0x06, 0xC6, 0x07)
+    c.op(0xE6, 0x06, 0xA5, 0x06, 0x29, 0x04)    # the next block, but never one of the address line A15 (place() in
+    c.op(0xF0, "rel no_a15")                    # tools/k2/cart_install.c): after 0-3 come 8-11, then 16-19 ...
+    c.op(0xA5, 0x06, 0x18, 0x69, 0x04, 0x85, 0x06)
+    c.label("no_a15")
+    c.op(0xC6, 0x07)
     c.op(0xD0, "rel block")
 
     # The last step takes the loader itself away, so it runs from ordinary memory.

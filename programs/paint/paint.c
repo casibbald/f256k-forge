@@ -5,7 +5,7 @@
 /* ---- where things are ---- */
 #define STRIP_TOP       52                      /* rows below the page: the colours, which are on the page's own bitmap */
 #define COLOURS         32
-#define COLOUR_X        1                       /* in characters; each is two wide */
+#define COLOUR_X        3                       /* in characters; each is two wide */
 #define MARK_Y          54
 #define NAME_Y          55
 #define TOOLS_Y         34
@@ -296,7 +296,7 @@ static void load_settings(void)
 /* ---- drawing the strip below the page ---- */
 static void draw_mark(void)                     /* under the colour */
 {
-	plat_fill(0, MARK_Y, ' ', 66, INK(C_INK, C_WHITE));
+	plat_fill(0, MARK_Y, ' ', 68, INK(C_INK, C_WHITE));
 	plat_fill((u8)(COLOUR_X + colour * 2), MARK_Y, G_UPPER, 2, INK(C_BLUE, C_WHITE));
 	if (state == AT_BOX && focus == 1) {
 		if (colour)
@@ -307,8 +307,8 @@ static void draw_mark(void)                     /* under the colour */
 
 static void message(const char *words, u8 letters)
 {
-	plat_fill(0, 57, ' ', COLS, INK(C_INK, C_WHITE));
-	ui_text(1, 57, words, INK(letters, C_WHITE));
+	plat_fill(0, 56, ' ', COLS, INK(C_INK, C_WHITE));
+	ui_text(3, 56, words, INK(letters, C_WHITE));
 }
 
 static void draw_names(void)                    /* the tool, the size, the picture */
@@ -316,7 +316,7 @@ static void draw_names(void)                    /* the tool, the size, the pictu
 	u8 x, on = state == AT_BOX && focus == 2;
 
 	plat_fill(0, NAME_Y, ' ', COLS, INK(C_INK, C_WHITE));
-	ui_text(1, NAME_Y, say((u8)(SAY_BRUSH + tool)), INK(C_BLUE, C_WHITE));
+	ui_text(3, NAME_Y, say((u8)(SAY_BRUSH + tool)), INK(C_BLUE, C_WHITE));
 	x = 24;
 	plat_fill((u8)(x - 1), NAME_Y, ' ', (u8)(text_length(say(SAY_SIZE)) + 5), on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
 	ui_text(x, NAME_Y, say(SAY_SIZE), on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
@@ -388,7 +388,7 @@ static void draw_page(void)                     /* all but the page itself */
 {
 	icons_off();
 	title_bar(say(SAY_TITLE));
-	clear_rows(3, STRIP_TOP);
+	clear_rows(4, STRIP_TOP);
 	draw_strip();
 	draw_hints();
 	page_show(1);
@@ -472,13 +472,13 @@ static void choose_size(u8 to)
 /* ---- mixing a colour ---- */
 static void draw_part(u8 i)
 {
-	u8 n = mixed[ink][i] >> 4, on = i == part, y = (u8)(NAME_Y + i);
+	u8 n = mixed[ink][i] >> 4, on = i == part, y = (u8)(MARK_Y + i);
 
 	plat_fill(0, y, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, y, ' ', 12, on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
-	ui_text(1, y, say((u8)(SAY_RED_PART + i)), on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
-	plat_fill(14, y, G_UPPER, 32, INK(C_PALE, C_WHITE));
-	plat_fill(14, y, G_UPPER, (u8)(n * 2 + 2), INK(i == 0 ? C_RED : i == 1 ? C_GREEN : C_BLUE, C_WHITE));
+	plat_fill(2, y, ' ', 12, on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
+	ui_text(3, y, say((u8)(SAY_RED_PART + i)), on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
+	plat_fill(16, y, G_UPPER, 32, INK(C_PALE, C_WHITE));
+	plat_fill(16, y, G_UPPER, (u8)(n * 2 + 2), INK(i == 0 ? C_RED : i == 1 ? C_GREEN : C_BLUE, C_WHITE));
 }
 
 static void start_mix(void)
@@ -491,7 +491,6 @@ static void start_mix(void)
 	part = 0;
 	for (i = 0; i < 3; i++)
 		draw_part(i);
-	draw_mark();
 	draw_hints();
 }
 

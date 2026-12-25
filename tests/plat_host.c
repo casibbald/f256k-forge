@@ -531,6 +531,35 @@ static const u8 *sheet_dot(int x, int y)
 }
 #endif
 
+/* Words and pictures where a television does not show them. */
+static void look_at_rim(const char *when)
+{
+	static int told;
+	int x, y, n = 0;
+	char words[81];
+
+	for (y = 0; y < 60; y++) {
+		for (x = 0; x < 80; x++) {
+			int c = host_char[y][x], letter = (c > 32 && c < 127) || c >= 192;
+
+			words[x] = (char)(c > 32 && c < 127 ? c : letter ? '#' : ' ');
+			if (letter && host_colour[y][x] >> 4 != (host_colour[y][x] & 15) && (y < 2 || y > 57 || x < 3 || x > 76))
+				n++;
+		}
+		words[80] = 0;
+		if (n && told < 60) {
+			printf("  RIM %s, row %d: %s\n", when, y, words);
+			told++;
+		}
+		n = 0;
+	}
+	for (n = 0; n < ICON_SLOTS; n++)
+		if (icons[n].on && (icons[n].x < 10 || icons[n].x > 308 - 22 || icons[n].y < 7 || icons[n].y > 233 - 24) && told < 60) {
+			printf("  RIM %s, picture %d at %d, %d\n", when, icons[n].kind, icons[n].x, icons[n].y);
+			told++;
+		}
+}
+
 void host_dump(FILE *to)
 {
 	int i;
@@ -562,6 +591,7 @@ int host_picture(const char *file)
 
 	if (!f)
 		return 0;
+	look_at_rim(file);
 	fprintf(f, "P6 640 480 255\n");
 	for (y = 0; y < 480; y++)
 		for (x = 0; x < 640; x++) {

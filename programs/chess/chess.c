@@ -3,10 +3,10 @@
 #include "gen_says.h"
 
 /* ---- where things are ---- */
-#define BOARD_X         3
+#define BOARD_X         5
 #define BOARD_Y         6
 #define CELL            6               /* a square of the board, in characters: what an icon covers */
-#define PANEL_X         54
+#define PANEL_X         55
 #define PANEL_WIDE      25
 #define PROMOTE_Y       32
 #define SLOT_TURN       34              /* the piece in the panel */
@@ -393,7 +393,7 @@ static void draw_names_of_squares(void)
 	for (i = 0; i < 8; i++) {
 		k = turned ? (u8)(7 - i) : i;
 		plat_fill((u8)(BOARD_X + i * CELL + 2), BOARD_Y + CELL * 8 + 1, (u8)('a' + k), 1, INK(C_INK, C_CLEAR));
-		plat_fill(1, (u8)(BOARD_Y + i * CELL + 2), (u8)('8' - k), 1, INK(C_INK, C_CLEAR));
+		plat_fill(3, (u8)(BOARD_Y + i * CELL + 2), (u8)('8' - k), 1, INK(C_INK, C_CLEAR));
 	}
 }
 

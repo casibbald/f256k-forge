@@ -199,7 +199,7 @@ int main(int argc, char **argv)
 
 	/* the mouse */
 	start(sample_card);
-	CHECK(desk_click(1, 1) == DO_NOTHING && host_sees("About this K2"));
+	CHECK(desk_click(3, 1) == DO_NOTHING && host_sees("About this K2"));
 	desk_click(16, 1);
 	CHECK(host_sees("Piano Coach") && host_sees("Games"));
 	desk_click(70, 40);

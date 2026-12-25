@@ -119,20 +119,17 @@ void sheet_open(u8 coloured, u8 small)
 	POKEW(VKY_TM0_POS_X_L, 0);
 	POKEW(VKY_TM0_POS_Y_L, 0);
 	POKE(VKY_TM1_CTRL, 0);
-	POKE(VKY_TM2_CTRL, 0);
 	POKE(VKY_BM0_CTRL, 0);
 	POKE(VKY_BM1_CTRL, 0);
 	POKE(VKY_BM2_CTRL, 0);
 	POKE(VKY_LAYER_CTRL_0, 0x04);                   /* tile map 0 in front, and bitmap 0, which is off */
-	POKE(VKY_LAYER_CTRL_1, 0x01);
+	POKE(VKY_LAYER_CTRL_1, GROUND_LAYER);
 	POKE(VKY_TM0_CTRL, 0x11);                       /* 8 x 8 dots; shown */
-	POKE(VKY_MSTR_CTRL_0, VIDEO_MODE | VKY_TILE);
 }
 
 void sheet_close(void)
 {
 	POKE(VKY_TM0_CTRL, 0);
-	POKE(VKY_MSTR_CTRL_0, VIDEO_MODE);
 }
 
 static const u8 small_ink[8] = { C_INK, C_BLUE, C_BROWN, C_GREEN, C_DIM, C_PURPLE, C_INK, C_INK };

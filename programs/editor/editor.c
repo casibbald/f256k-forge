@@ -169,7 +169,7 @@ static void load_settings(void)
 /* ---- the bar, the line below, and boxes over the paper ---- */
 static u8 menu_x(u8 which)
 {
-	u8 i, x = 2;
+	u8 i, x = SAFE_X;
 
 	for (i = 0; i < which; i++)
 		x = (u8)(x + text_length(say(menu_say[i])) + 3);
@@ -183,19 +183,20 @@ static void draw_bar(void)
 
 	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 2, G_LINE_BOTTOM, COLS, INK(C_INK, C_WHITE));
+	plat_fill(0, 2, ' ', COLS, INK(C_INK, C_WHITE));
+	plat_fill(0, 3, G_LINE_TOP, COLS, INK(C_INK, C_CLEAR));
 	for (i = 0; i < MENUS; i++) {
 		x = menu_x(i);
 		on = state == AT_MENU && menu == i;
 		if (on)
-			plat_fill((u8)(x - 1), 1, ' ', (u8)(text_length(say(menu_say[i])) + 2), INK(C_WHITE, C_BLUE));
-		ui_text(x, 1, say(menu_say[i]), on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
+			plat_fill((u8)(x - 1), 2, ' ', (u8)(text_length(say(menu_say[i])) + 2), INK(C_WHITE, C_BLUE));
+		ui_text(x, 2, say(menu_say[i]), on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
 	}
 	if (n > 28)
 		n = 28;
-	plat_put((u8)(COLS - 2 - n), 1, name, n, INK(C_BLUE, C_WHITE));
+	plat_put((u8)(COLS - SAFE_X - n), 2, name, n, INK(C_BLUE, C_WHITE));
 	if (doc_changed)
-		plat_fill((u8)(COLS - 4 - n), 1, G_DOT, 1, INK(C_RED, C_WHITE));
+		plat_fill((u8)(COLS - SAFE_X - 2 - n), 2, G_DOT, 1, INK(C_RED, C_WHITE));
 }
 
 static void draw_hints(void)
@@ -228,8 +229,8 @@ static void draw_counts(void)                   /* where the caret is, and how m
 	u8 x;
 
 	clear_rows(56, 57);
-	ui_text(2, 56, say(SAY_LINE), INK(C_INK, C_CLEAR));
-	x = number((u8)(3 + text_length(say(SAY_LINE))), 56, line_now, INK(C_INK, C_CLEAR));
+	ui_text(SAFE_X, 56, say(SAY_LINE), INK(C_INK, C_CLEAR));
+	x = number((u8)(SAFE_X + 1 + text_length(say(SAY_LINE))), 56, line_now, INK(C_INK, C_CLEAR));
 	ui_text((u8)(x + 1), 56, say(SAY_OF), INK(C_INK, C_CLEAR));
 	number((u8)(x + 2 + text_length(say(SAY_OF))), 56, doc_lines + 1, INK(C_INK, C_CLEAR));
 	if (kind < KIND_BASIC) {
@@ -256,7 +257,7 @@ static void count(void)
 static void tell(u8 what, u8 colour)            /* for some seconds, in place of the counts */
 {
 	clear_rows(56, 57);
-	ui_text(2, 56, say(what), INK(colour, C_CLEAR));
+	ui_text(SAFE_X, 56, say(what), INK(colour, C_CLEAR));
 	notice = 4 * TICKS_A_SECOND;
 }
 
@@ -268,7 +269,7 @@ static void uncover(void)                       /* the paper again, where a box 
 		for (y = 3; y < SHEET_Y + SHEET_HIGH_SMALL; y++)
 			plat_fill(0, y, ' ', COLS, INK(C_INK, C_WHITE));
 	else
-		clear_rows(3, SHEET_Y + SHEET_HIGH_SMALL);
+		clear_rows(4, SHEET_Y + SHEET_HIGH_SMALL);
 }
 
 static void to_text(void)
@@ -453,7 +454,7 @@ static void open_path(const char *from)
 	if (what == KINDS)
 		what = KIND_TEXT;
 	clear_rows(56, 57);
-	ui_text(2, 56, say(SAY_READING), INK(C_INK, C_CLEAR));
+	ui_text(SAFE_X, 56, say(SAY_READING), INK(C_INK, C_CLEAR));
 	found = file_read(from, what);
 	clear_rows(56, 57);
 	if (found) {
@@ -461,7 +462,7 @@ static void open_path(const char *from)
 			go_home();
 		else
 			begin_new(what);
-		ui_text(2, 56, say(found == FILE_NONE ? SAY_E_NONE : found == FILE_LONG ? SAY_E_LONG : SAY_E_READ), INK(C_RED, C_CLEAR));
+		ui_text(SAFE_X, 56, say(found == FILE_NONE ? SAY_E_NONE : found == FILE_LONG ? SAY_E_LONG : SAY_E_READ), INK(C_RED, C_CLEAR));
 		notice = 4 * TICKS_A_SECOND;
 		return;
 	}

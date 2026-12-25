@@ -111,6 +111,13 @@ static char settled(volatile char *at, char want)
 	return 0;
 }
 
+/* Where a block of the image goes: 0-3, then 8-11, 16-19 and 24-27.  The address line A15 of the first cartridge came to
+ * nothing one day, and blocks 4-7 were 0-3 once more.  The half without that line has room for Forge four times over. */
+static char place(char block)
+{
+	return CART + block + (block & 0x1c);
+}
+
 static char erase(char block)
 {
 	char half;
@@ -121,7 +128,7 @@ static char erase(char block)
 		command(0x80);
 		MAP_A = CART + 2; FLASH[0x1555] = 0xaa;
 		MAP_A = CART + 1; FLASH[0x0aaa] = 0x55;
-		MAP_A = CART + block;
+		MAP_A = place(block);
 		*at = 0x30;
 		if (!settled(at, 0xff))
 			return 0;
@@ -139,6 +146,18 @@ static char spoilt(unsigned n)                          /* which byte, and what 
 	return 0;
 }
 
+static char right(char block)
+{
+	unsigned n;
+
+	MAP_B = IMAGE_BLOCK + 1 + block;
+	MAP_A = place(block);
+	for (n = 0; n < 8192; n++)
+		if (FLASH[n] != IMAGE[n])
+			return spoilt(n);
+	return 1;
+}
+
 static char write_block(char block)
 {
 	unsigned n;
@@ -150,21 +169,17 @@ static char write_block(char block)
 		if (c == 0xff)
 			continue;
 		command(0xa0);
-		MAP_A = CART + block;
+		MAP_A = place(block);
 		FLASH[n] = c;
 		if (!settled(FLASH + n, c))
 			return spoilt(n);
 	}
-	MAP_A = CART + block;
-	for (n = 0; n < 8192; n++)
-		if (FLASH[n] != IMAGE[n])
-			return spoilt(n);
-	return 1;
+	return right(block);
 }
 
 static char install(void)
 {
-	char blocks, b, tries;
+	char blocks, b, tries, all;
 
 	MAP_B = IMAGE_BLOCK;
 	blocks = IMAGE[0];
@@ -181,7 +196,20 @@ static char install(void)
 			if (tries == 3 || !erase(b - 1))
 				return NOT_WRITTEN;
 	}
-	return FINE;
+	/* With a poor contact, what was meant for one block can go to another: so all of it once more, until all is right. */
+	for (tries = 0; tries < 8; tries++) {
+		TOLD[9] = tries;
+		all = 1;
+		for (b = blocks; b; b--)
+			if (!right(b - 1)) {
+				all = 0;
+				if (erase(b - 1))
+					write_block(b - 1);
+			}
+		if (all)
+			return FINE;
+	}
+	return NOT_WRITTEN;
 }
 
 #ifndef NO_ASK
