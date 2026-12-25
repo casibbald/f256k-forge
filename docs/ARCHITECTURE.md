@@ -121,7 +121,7 @@ language (WizFi360, "AT" commands), `net_k2.c` is its wires.
 
 - 115,200 baud is a byte every 550 cycles or so. There is no way to say "wait": what is not fetched in time is lost.
 - Each call waits until it is done. It watches RUN STOP, and tells the program four times a second (`net_waits()`).
-- None of this has met the real module yet. What the real one does differently belongs here.
+- On the real K2 all of it worked at the first try (25 December 2026, firmware 1.1.1.8). What it does differently one day belongs here.
 
 ## The compiler
 

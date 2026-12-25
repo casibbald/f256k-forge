@@ -5,8 +5,8 @@ Letters for children: a report to a teacher, a letter to Granny, and answers onl
 Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRAMS.md).
 The screens can be clicked through in [the design](https://claude.ai/artifact/WCRHejtGrzbUXxL7mBg5CH) (private to Charles).
 
-**State, 24 December 2026:** designed. The network part of the kit and [Wi-Fi Test](#milestone-0-wi-fi-test) are built and work on the
-simulated K2, with a pretend module and the real Gmail. On the real K2, with its real module, it has still to be run.
+**State, 25 December 2026:** milestone 0 is done. On the real K2 [Wi-Fi Test](#milestone-0-wi-fi-test) passed every check: Post can be
+built with the K2's own Wi-Fi, without a helper. Next: the mail's language, and For parents.
 
 ![Post: the child's people](../images/design-post-people.png)
 
@@ -234,9 +234,8 @@ sequenceDiagram
 | The kernel's own network | No: only over a serial line |
 
 From [its manual](https://docs.wiznet.io/img/products/wizfi360/wizfi360ds/wizfi360_atset_v1117e.pdf): one encrypted connection
-at a time, a buffer of 2 to 4 KB for it, and the server's certificate checked if we ask. **The manual does not say which
-version of TLS it has.** Mail providers want 1.2 or newer. That is the one thing that can change this whole plan, so it is
-tested before anything is built.
+at a time, a buffer of 2 to 4 KB for it, and the server's certificate checked if we ask. The manual does not say which
+version of TLS it has. It is enough for Gmail: see [milestone 0](#milestone-0-wi-fi-test).
 
 ### If the module's encryption is too old
 
@@ -341,6 +340,17 @@ The result stays on the screen, and is on the card as `Applications/Wi-Fi Test/r
 the home's public address are not in it. The password is kept in memory only, and wiped at the end. Afterwards the module trusts
 nobody and checks nothing, as when it was new; a certificate that somebody else had put into it is gone.
 
+**On the real K2, 25 December 2026, 9:40:** all nine checks passed.
+
+| | |
+| --- | --- |
+| Firmware | 1.1.1.8 of 28 June 2022 |
+| Joining the Wi-Fi | 7 s |
+| Gmail's two servers, encrypted, greeting and all | 1 s each |
+| Google's certificate, with root R1 | Accepted, 1 s |
+| A false certificate, and one with another name | Both refused; the false one took 22 s with the try before it |
+| 12,526 bytes | 2.4 s, none lost: about 5 KB a second |
+
 What building it has settled for the later milestones:
 
 - **Nothing can tell the module to wait.** What the K2 does not take in time is lost, silently. So letters are fetched in
@@ -370,7 +380,7 @@ What building it has settled for the later milestones:
 
 | Risk | Response |
 | --- | --- |
-| The module's encryption is too old for the providers | Milestone 0, before anything else. Then newer firmware, or the helper |
+| The module's encryption is too old for the providers | It is not, for Gmail (milestone 0). If a provider asks for more one day: newer firmware, or the helper |
 | The module restarts when it runs short of memory | Never more than one connection; the postman can always begin again |
 | Providers stop giving passwords to programs | The helper could do the newer way of signing in |
 | Post does not fit in 40 KB | Two programs from the start; "For parents" can become a third |
