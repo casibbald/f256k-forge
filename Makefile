@@ -15,7 +15,7 @@ SOURCES := $(wildcard src/*.c) $(HEADERS)
 TESTS   := card names desk
 KEYS    ?=
 
-.PHONY: all programs test-k2 test-random test-wifi help deps toolchain test test-cart pictures run try cartridge cart-info clean
+.PHONY: all programs test-k2 test-random test-wifi screen-test card help deps toolchain test test-cart pictures run try cartridge cart-info clean
 all: test build/forge.pgz build/forge-cartridge.pgz programs
 
 help:
@@ -23,6 +23,8 @@ help:
 	@echo "make toolchain  fetch and build the compiler (once)"
 	@echo "make test       the tests, on this computer"
 	@echo "make pictures   docs/images, from the program itself"
+	@echo "make card       back up the K2's SD card, then put the programs on it"
+	@echo "make screen-test  nine numbered pictures on the K2, for a television that does not show Forge"
 	@echo "make run        start it on the K2 over the USB cable (in memory: nothing is changed)"
 	@echo "make cartridge  write it to the flash cartridge in the K2, over the cable"
 	@echo "make cart-info  show what is on the cartridge (changes nothing)"
@@ -211,6 +213,20 @@ build/cartridge-now.pgz: build/forge.pgz build/cart_install_now.raw.pgz tools/ma
 	$(PYTHON) tools/make_cart.py build/forge.pgz build/cart_install_now.raw.pgz build/forge-cartridge.bin $@
 
 cartridge: build/cartridge-now.pgz .venv
+	scripts/run_on_k2.sh "$(PORT)" $<
+
+# The SD card, when it is in this Mac: a backup of it, then all the programs.
+card: programs
+	scripts/to_card.sh
+
+# Nine numbered pictures, for a television that does not show Forge.  Over the cable: nothing is changed.
+tools/k2/screen/gen_assets.h: tools/k2/screen/icons.txt assets/font.txt assets/icons.txt tools/make_assets.py
+	$(PYTHON) tools/make_assets.py $@ assets/icons.txt $<
+build/screen.pgz: tools/k2/screen/main.c tools/k2/screen/gen_assets.h $(KIT) $(SOURCES)
+	@mkdir -p build
+	$(IN_TIME) $(OSCAR64) -tm=f256k -n -i=$(F256LIB) -i=src -i=programs/kit -o=build/screen.raw.pgz $<
+	$(PYTHON) tools/pgz_split.py build/screen.raw.pgz $@
+screen-test: build/screen.pgz .venv
 	scripts/run_on_k2.sh "$(PORT)" $<
 
 cart-info: build/cart_info.raw.pgz .venv
