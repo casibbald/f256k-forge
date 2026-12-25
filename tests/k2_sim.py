@@ -206,6 +206,9 @@ class K2:
             if s[0] & 1:
                 address, x, y = int.from_bytes(s[1:4], "little"), s[4] | s[5] << 8, s[6] | s[7] << 8
                 sprites.append(f"{i} {(address - 0x10000) >> 10} {x - 28} {y - 28}")
+        io = self.m.pages[0]
+        if io[0x1000] & 4:                              # a program's screen
+            assert io[0x1004] == 1 and io[0x1005:0x100A] == bytes(5), "no black border: some televisions show nothing"
         page = bytes(self.m.ram[0x20000:0x20000 + 320 * 240]) if self.m.pages[0][0x1000] & 8 else b""
         if self.m.pages[0][0x1200] & 1:                 # the sheet: a tile map, letters and their looks (kit/sheet_k2.c)
             tiles = b"".join(bytes(self.m.ram[at + 2:at + 82]) for at in range(0x14000, 0x14000 + 30 * 84, 84))   # 42 in a row; the first is not shown

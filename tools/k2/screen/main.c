@@ -1,4 +1,4 @@
-/* Which of Forge's screen settings does a television not take?  Nine pictures; each says its number and beeps it too, for
+/* Which of Forge's screen settings does a television not take?  Six pictures; each says its number and beeps it too, for
  * when it is not to be seen.  Any key: the next.  RUN STOP: back to Forge.  "make screen-test" starts it over the cable. */
 #include "../../../programs/kit/machine.h"
 #define PROG_FOLDER "Applications"
@@ -14,14 +14,15 @@
 
 static u8 shown_now, beeps, beep_wait;
 
-/* paper of the whole screen, VKY_MSTR_CTRL_1, border, and whether the ground is tiles */
-static const u8 way_ground[9] = { 0, 1, 0, 1, 0, 0, 0, 1, 1 };
-static const u8 way_ctrl[9] =   { 0, 0, 0x30, 0x30, 0x10, 0x20, 0x30, 0x30, 0x31 };
-static const u8 way_border[9] = { 0, 0, 0, 0, 0, 0, 0, 1, 0 };
-static const u8 way_tiles[9] =  { 0, 0, 0, 0, 0, 0, 1, 0, 0 };
-static const char *const way_name[9] = {
-	"As the games: black, plain letters", "Coloured ground, plain letters", "Black, Forge's letters", "As Forge does it",
-	"Black, letters over all", "Black, second set of letters", "Black, ground of tiles", "As Forge, with a black border", "As Forge, 70 pictures a second"
+/* the colour behind everything (0: black), the border, how wide it is, and whether the ground is tiles */
+#define WAYS    6
+static const u8 way_ground[WAYS] = { 0, 1, 0, 1, 1, 1 };
+static const u8 way_border[WAYS] = { 0, 0, 0, 1, 1, 1 };
+static const u8 way_wide[WAYS] =   { 0, 0, 0, 0, 1, 8 };
+static const u8 way_tiles[WAYS] =  { 0, 0, 1, 0, 0, 0 };
+static const char *const way_name[WAYS] = {
+	"Black behind everything", "As Forge does it now", "Black, and green tiles before it",
+	"As Forge, with a black border of nothing", "As Forge, with a black border of 1", "As Forge, with a black border of 8"
 };
 
 static __noinline void tiles(u8 on)
@@ -69,10 +70,10 @@ static __noinline void show(void)
 	POKE(VKY_BRDR_COL_B, 0);
 	POKE(VKY_BRDR_COL_G, 0);
 	POKE(VKY_BRDR_COL_R, 0);
-	POKE(VKY_BRDR_VERT, 8);
-	POKE(VKY_BRDR_HORI, 8);
+	POKE(VKY_BRDR_VERT, way_wide[w]);
+	POKE(VKY_BRDR_HORI, way_wide[w]);
 	POKE(VKY_BRDR_CTRL, way_border[w]);
-	POKE(VKY_MSTR_CTRL_1, way_ctrl[w]);
+	POKE(VKY_MSTR_CTRL_1, VKY_FON_OVLY | VKY_FON_SET);
 	POKE(VKY_MSTR_CTRL_0, way_tiles[w] ? VKY_TEXT | VKY_OVRLY | VKY_GRAPH | VKY_SPRITE | VKY_TILE : VKY_TEXT | VKY_OVRLY | VKY_GRAPH | VKY_SPRITE);
 	beeps = (u8)(w + 1);
 	beep_wait = 10;
@@ -112,7 +113,7 @@ u8 prog_key(u8 key)
 {
 	if (leaves(key))
 		return KIT_LEAVE;
-	shown_now = shown_now == 8 ? 0 : (u8)(shown_now + 1);
+	shown_now = shown_now == WAYS - 1 ? 0 : (u8)(shown_now + 1);
 	show();
 	return KIT_STAY;
 }

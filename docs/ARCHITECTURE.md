@@ -95,6 +95,7 @@ Found on hardware on 24 December 2026, with MicroKernel 19/02/25. None of it sho
 | Free space comes in kilobytes, though the kernel's documents say sectors | `plat_free_kb()` |
 | The kernel fills in answers behind the compiler's back, so a plain variable read as zero | Answers go into a `volatile` buffer |
 | Where see-through paper meets opaque paper, one dot of paper colour 0 or of the ground shows | Icons have an edge of 4 dots; the cells beside them are drawn as letters; paper 0 has the ground's colour |
+| Without a border, the K2 sends the background's colour between the lines of the picture too. A Samsung television took it for black: Forge was all white, Piano Coach blue. A capture device did not mind (25 December) | The border is on, black, and 0 wide. Nothing is lost at the edges. `make screen-test` and `make colour-test` show what a television does |
 | Writing our own mouse picture made a black square | The kernel has already put one there: leave it |
 | A folder and an empty file look the same: both have a size of 0 | A folder, unless its name ends like a file's, such as `.dat` |
 | The keyboard has no plain Esc key, and no key marked Break: that is RUN STOP | RUN STOP and the Foenix key open the menu |

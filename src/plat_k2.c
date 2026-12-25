@@ -127,7 +127,11 @@ static void screen_start(void)
 
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
 	unpack_icons();
-	POKE(VKY_BRDR_CTRL, 0);
+	/* A border, black and of no width.  Without one the K2 sends the ground's colour between the lines of the picture too,
+	 * where a television looks for black: one showed Forge as all white. */
+	for (i = VKY_BRDR_COL_B; i <= VKY_BRDR_HORI; i++)
+		POKE(i, 0);
+	POKE(VKY_BRDR_CTRL, 1);
 	POKE(VKY_CRSR_CTRL, 0);
 	for (i = 0; i < 64; i++)
 		POKE(VKY_SP0_CTRL + i * 8, 0);
