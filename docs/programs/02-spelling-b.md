@@ -1,25 +1,28 @@
 # 2. Spelling B
 
-Hangman that teaches spelling, in English and Bulgarian, with more languages from a file.
+A spelling game that grew out of Hangman, in English and Bulgarian, with more languages from a file.
 
 Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRAMS.md).
 
 ![English](../images/spelling-guess.png)
 
-**State:** version 1 works in the emulator, in both languages, and keeps each child's place. Not yet tried on a
-real K2. The code is in [`programs/spelling-b`](../../programs/spelling-b).
+**State:** version 1 is played on the real K2 since 25 December 2026. That morning's wishes, to choose the place of a letter,
+one place for each, and a way back from a wrong one, are in. The code is in [`programs/spelling-b`](../../programs/spelling-b).
 
 ## How it goes
 
 1. Choose a language and a level.
 2. A word is a row of empty places. The clue is a sentence with the word missing.
-3. Pick letters with the arrows and RETURN, or type them. Used letters turn grey.
-4. A right letter goes to its places and turns green. A wrong one blows the bee a step back from its flower.
+3. One place is marked. Type a letter, and it goes there. LEFT and RIGHT mark another place. DOWN goes to the letters on the
+   screen, to choose with the arrows and RETURN; UP goes back to the word.
+4. A right letter stays, and the next empty place is marked: SHEEP wants its E twice. A wrong one stands there in red and blows
+   the bee a step back from its flower, unless it belongs elsewhere in the word: that is said, and costs nothing.
+   BS takes it back, with what it has cost; or another letter goes over it.
 5. Seven wrong letters and the word is shown; it comes back later in the same game.
 
 ## Version 1
 
-- **Guess**: letters in any order, as in Hangman
+- **Guess**: letters in any order, each in the place that is marked
 - **Spell**: the word is shown for a moment, then hidden; its letters must come in order
 - English (26 letters) and Bulgarian (30), 3 levels of at least 60 words each
 - The level goes up after a good round, and never down by itself

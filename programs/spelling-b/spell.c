@@ -16,7 +16,7 @@
 #define TILES_ACROSS    10
 #define TILE_PITCH_X    7
 #define TILE_PITCH_Y    6
-#define SAYS_Y          51
+#define SAYS_Y          52
 
 #define SLOT_BEE        0
 #define SLOT_FLOWER     1
@@ -63,7 +63,11 @@ static u8   missed[ROUND];                      /* of the first ten: not right t
 static const char *word;
 static u8   word_length, open_letters, wrongs, choice, letters;
 static u8   shown[WORD_LONGEST];                /* which of its letters stand there */
-static u8   used[LETTERS_MAX];                  /* 1 right, 2 wrong */
+static u8   used[LETTERS_MAX];                  /* 1 right, and it may be there again; 2 wrong */
+static u8   place;                              /* where the next letter goes: never one that is right already */
+static u8   in_word;                            /* the arrows move the place, not the choice among the letters */
+static u8   put[WORD_LONGEST];                  /* the wrong letter that stands there: its number + 1 */
+static u8   cost[WORD_LONGEST];                 /* it has blown the bee back: 1, or 2 if it was right once before */
 static u8   bee_x, bee_to, beat;
 static u16  look_left;
 static u8   went_up, won;
@@ -206,6 +210,8 @@ static void draw_hints(void)
 		x = hint(x, "RETURN", words_say(SAY_CHOOSE));
 	else if (state != AT_TROUBLE)
 		x = hint(x, "RETURN", words_say(SAY_NEXT));
+	if (state == AT_PLAY)
+		x = hint(x, "BS", words_say(SAY_BACK));
 	hint(x, "RUN STOP", words_say(SAY_LEAVE));
 }
 
@@ -286,17 +292,26 @@ static void draw_clue(void)
 
 static void draw_letter(u8 i)
 {
-	u8 x = (u8)(centred((u8)(word_length * LETTER_PITCH - 1)) + i * LETTER_PITCH), k;
-	u8 colour = INK(C_INK, C_CLEAR);
+	u8 x = (u8)(centred((u8)(word_length * LETTER_PITCH - 1)) + i * LETTER_PITCH), k, letter = 0;
+	u8 here = state == AT_PLAY && i == place, paper = here ? (in_word ? C_BLUE : C_PALE) : C_CLEAR, ink = C_INK;
 
 	if (state == AT_SHOWN)
-		colour = shown[i] ? INK(won ? C_GREEN : C_INK, C_CLEAR) : INK(C_RED, C_CLEAR);
+		ink = shown[i] ? (won ? C_GREEN : C_INK) : C_RED;
 	if (shown[i] || state == AT_SHOWN || state == AT_LOOK)
-		large(x, WORD_Y, (u8)word[i], colour);
-	else
-		for (k = 0; k < LETTER_CELLS; k++)
-			plat_fill(x, (u8)(WORD_Y + k), ' ', LETTER_CELLS, colour);
-	plat_fill(x, WORD_Y + LETTER_CELLS, G_UPPER, LETTER_CELLS, INK(C_INK, C_CLEAR));
+		letter = (u8)word[i];
+	else if (put[i]) {
+		letter = (u8)words_letters()[put[i] - 1];
+		ink = C_RED;
+		if (here && in_word) {
+			ink = C_WHITE;
+			paper = C_RED;
+		}
+	}
+	for (k = 0; k < LETTER_CELLS; k++)
+		plat_fill(x, (u8)(WORD_Y + k), ' ', LETTER_CELLS, INK(C_INK, paper));
+	if (letter)
+		large(x, WORD_Y, letter, INK(ink, paper));
+	plat_fill(x, WORD_Y + LETTER_CELLS, here ? G_FULL : G_UPPER, LETTER_CELLS, INK(here ? C_BLUE : C_INK, C_CLEAR));
 }
 
 static void draw_word(void)
@@ -319,9 +334,9 @@ static void draw_tile(u8 i)
 		paper = C_PALE;
 		letter = C_SHADOW;
 	}
-	if (i == choice) {
+	if (i == choice && !in_word) {
 		paper = C_BLUE;
-		letter = used[i] ? C_SHADOW : C_WHITE;  /* tried already */
+		letter = used[i] == 2 ? C_SHADOW : C_WHITE;     /* tried already */
 	}
 	for (k = 0; k < 5; k++)
 		plat_fill(x, (u8)(y + k), ' ', 6, INK(C_INK, paper));
@@ -425,9 +440,10 @@ static void ask(void)
 
 	word = words_word(queue[asked]);
 	word_length = text_length(word);
-	open_letters = wrongs = choice = won = 0;
+	open_letters = wrongs = choice = won = place = 0;
+	in_word = !in_order;
 	for (i = 0; i < WORD_LONGEST; i++)
-		shown[i] = 0;
+		shown[i] = put[i] = cost[i] = 0;
 	for (i = 0; i < LETTERS_MAX; i++)
 		used[i] = 0;
 	bee_x = bee_to = BEE_HOME;
@@ -496,50 +512,140 @@ static void end_round(void)
 	draw_end();
 }
 
-static void pick(u8 i)
+static void say_here(const char *words)
 {
-	u8 k, found = 0, letter = (u8)words_letters()[i], was = choice;
+	clear_rows(SAYS_Y, SAYS_Y + 1);
+	if (words)
+		centre(SAYS_Y, words, INK(C_BLUE, C_CLEAR));
+}
 
-	choice = i;
-	if (was != i)
-		draw_tile(was);
-	if (used[i]) {
-		draw_tile(i);
-		return;
+static u8 is_left(u8 letter)                    /* a place where it belongs, and does not stand yet */
+{
+	u8 k;
+
+	for (k = 0; k < word_length; k++)
+		if ((u8)word[k] == letter && !shown[k])
+			return 1;
+	return 0;
+}
+
+static void place_to(u8 to)
+{
+	u8 was = place;
+
+	place = to;
+	draw_letter(was);
+	draw_letter(place);
+}
+
+static void place_on(u8 back)                   /* the next one that is not right yet */
+{
+	u8 k = place, n;
+
+	for (n = 0; n < word_length; n++) {
+		if (back)
+			k = k ? (u8)(k - 1) : (u8)(word_length - 1);
+		else
+			k = k + 1 == word_length ? 0 : (u8)(k + 1);
+		if (!shown[k])
+			break;
 	}
+	place_to(k);
+}
+
+static void into_word(u8 now)                   /* the arrows are for the word, or for the letters */
+{
+	if (in_word == now)
+		return;
+	in_word = now;
+	draw_letter(place);
+	draw_tile(choice);
+}
+
+static void stands_right(u8 i)
+{
+	u8 k;
+
+	shown[place] = 1;
+	put[place] = cost[place] = 0;
+	open_letters++;
 	if (in_order) {
-		if ((u8)word[open_letters] == letter) {
-			shown[open_letters] = found = 1;
-			draw_letter(open_letters);
-			open_letters++;
-			for (k = 0; k < letters; k++)           /* a letter wrong here may be right in the next place */
-				if (used[k]) {
-					used[k] = 0;
-					draw_tile(k);
-				}
-		}
-	} else
-		for (k = 0; k < word_length; k++)
-			if ((u8)word[k] == letter) {
-				shown[k] = found = 1;
-				open_letters++;
-				draw_letter(k);
+		for (k = 0; k < letters; k++)           /* a letter wrong here may be right in the next place */
+			if (used[k]) {
+				used[k] = 0;
+				draw_tile(k);
 			}
-	if (found) {
-		if (!in_order)
-			used[i] = 1;
-		tune(TUNE_RIGHT);
-	} else {
+	} else
+		used[i] = 1;
+	tune(TUNE_RIGHT);
+	if (open_letters < word_length)
+		place_on(0);
+}
+
+static void stands_wrong(u8 i, u8 letter)
+{
+	put[place] = (u8)(i + 1);
+	cost[place] = 0;
+	tune(TUNE_WRONG);
+	if (!in_order && is_left(letter))               /* it belongs in the word: that costs nothing */
+		say_here(words_say(SAY_ELSEWHERE));
+	else {
+		cost[place] = used[i] == 1 ? 2 : 1;
 		used[i] = 2;
 		wrongs++;
 		bee_to = (u8)(BEE_HOME - wrongs * BEE_STEP);
-		tune(TUNE_WRONG);
+	}
+	draw_letter(place);
+}
+
+static void pick(u8 i)                          /* this letter, in the place */
+{
+	u8 letter = (u8)words_letters()[i], was = choice;
+
+	choice = i;
+	say_here(NULL);
+	if (was != i)
+		draw_tile(was);
+	if (used[i] != 2) {
+		if ((u8)word[place] == letter)
+			stands_right(i);
+		else if (put[place] != i + 1)
+			stands_wrong(i, letter);
 	}
 	draw_tile(i);
 	if (open_letters == word_length)
 		word_done(1);
 	else if (wrongs == WRONG_MAX)
 		word_done(0);
+}
+
+static void take_back(void)                     /* the wrong letter in the place, or else the nearest one before it */
+{
+	u8 k = place, n, i;
+
+	say_here(NULL);
+	for (n = 0; n < word_length && !put[k]; n++)
+		k = k ? (u8)(k - 1) : (u8)(word_length - 1);
+	if (!put[k])
+		return;
+	i = (u8)(put[k] - 1);
+	if (cost[k]) {
+		if (used[i] == 2)
+			used[i] = (u8)(cost[k] - 1);
+		wrongs--;
+		bee_to = (u8)(BEE_HOME - wrongs * BEE_STEP);
+	}
+	put[k] = cost[k] = 0;
+	place_to(k);
+	draw_tile(i);
+}
+
+static void word_key(u8 key)                    /* the arrows, in the word */
+{
+	if (key == KEY_LEFT || key == KEY_RIGHT)
+		place_on(key == KEY_LEFT);
+	else if (key == KEY_DOWN || key == KEY_ENTER)
+		into_word(0);
 }
 
 static void move_choice(u8 key)
@@ -552,7 +658,10 @@ static void move_choice(u8 key)
 		choice = choice + 1 == letters ? 0 : (u8)(choice + 1);
 	else if (key == KEY_UP && choice >= TILES_ACROSS)
 		choice -= TILES_ACROSS;
-	else if (key == KEY_DOWN && choice + TILES_ACROSS < letters)
+	else if (key == KEY_UP && !in_order) {
+		into_word(1);
+		return;
+	} else if (key == KEY_DOWN && choice + TILES_ACROSS < letters)
 		choice += TILES_ACROSS;
 	else if (key == KEY_DOWN && choice / TILES_ACROSS < (letters - 1) / TILES_ACROSS)
 		choice = (u8)(letters - 1);
@@ -649,14 +758,21 @@ u8 prog_key(u8 key)
 			look_left = 1;
 		break;
 	case AT_PLAY:
-		if (key == KEY_ENTER)
+		if (key == KEY_BACKSPACE || key == KEY_DELETE)
+			take_back();
+		else if (in_word && (key == KEY_ENTER || key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN))
+			word_key(key);
+		else if (key == KEY_ENTER)
 			pick(choice);
 		else if (key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN)
 			move_choice(key);
 		else {
 			i = words_key(key);
-			if (i != 0xff)
+			if (i != 0xff) {
+				if (!in_order)
+					into_word(1);           /* who types wants the arrows for the word */
 				pick(i);
+			}
 		}
 		break;
 	case AT_SHOWN:

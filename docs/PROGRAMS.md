@@ -6,7 +6,7 @@ and the numbers are those of its page. Piano Coach and Xenon 2 are projects of t
 | | Program | | State |
 | --- | --- | --- | --- |
 | 1 | [Names](programs/01-names.md) | Who is at the K2. Each child has a name and a picture, and every program keeps that child's own level and best results. | In Forge |
-| 2 | [Spelling B](programs/02-spelling-b.md) | Hangman that teaches spelling, in English and Bulgarian, with more languages from a file. | Works in the emulator |
+| 2 | [Spelling B](programs/02-spelling-b.md) | A word to write, letter by letter, in English and Bulgarian, with more languages from a file. | Played on the real K2 |
 | 3 | [Sums](programs/03-sums.md) | Quick sums and times tables, at the child's own level. | Works in the emulator |
 | 4 | [Drafts](programs/04-drafts.md) | The board game, against the K2 or each other. The board and the way of thinking are made here, and used again by Chess. | Works in the emulator |
 | 5 | [Turtle](programs/05-turtle.md) | Drawing by giving orders. The step before BASIC. | Works in the emulator |

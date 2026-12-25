@@ -12,7 +12,7 @@
 /* What the program says: the words before the "=" in words.txt, in this order (words.c) */
 enum {
 	SAY_NAME, SAY_LANGUAGE, SAY_PLAY, SAY_GUESS, SAY_SPELL, SAY_LEVEL, SAY_SOUND, SAY_ON, SAY_OFF, SAY_START, SAY_WORD,
-	SAY_LOOK, SAY_RIGHT, SAY_WAS, SAY_SCORE, SAY_UP, SAY_AGAIN, SAY_MOVE, SAY_CHOOSE, SAY_NEXT, SAY_LEAVE, SAY_ARROWS, SAYS
+	SAY_LOOK, SAY_RIGHT, SAY_WAS, SAY_SCORE, SAY_UP, SAY_AGAIN, SAY_MOVE, SAY_CHOOSE, SAY_NEXT, SAY_LEAVE, SAY_ARROWS, SAY_BACK, SAY_ELSEWHERE, SAYS
 };
 
 /* All text here is in the font's own code: ASCII, and Cyrillic from 192. */

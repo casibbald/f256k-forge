@@ -7,7 +7,7 @@
 static const char words_file[] = "/words.txt";
 static const char *const say_name[SAYS] = {
 	"name", "language", "play", "guess", "spell", "level", "sound", "on", "off", "start", "word",
-	"look", "right", "was", "score", "up", "again", "move", "choose", "next", "leave", "arrows"
+	"look", "right", "was", "score", "up", "again", "move", "choose", "next", "leave", "arrows", "back", "elsewhere"
 };
 
 #ifdef __OSCAR64C__

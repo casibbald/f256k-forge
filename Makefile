@@ -140,9 +140,9 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(DRAFTS_SIM) "<enter><right><right><enter><bs><enter><enter><30>h<enter><enter><30>tb<tab><enter><enter><30><stop><up><up><right><up><up><right><up><right><stop>" $(CHILD) /System/1-drafts.txt=tests/child/1-drafts.txt
 	$(DRAFTS_SIM) "<up><up><up><up><left><up><right><up><right><up><up><enter><enter><enter><tab><enter><enter>b<tab><enter><tab><enter>tt<stop>" $(CHILD) /System/1-drafts.txt=tests/child/1-drafts.txt
 	$(SUMS_SIM) "<enter>56<enter><enter>1<enter><enter><stop><up><enter><stop><stop>" $(CHILD) /System/1-sums.txt=tests/child/1-sums.txt
-	$(SPELL_SIM) "<enter><100>aeiourstlnhmcdb<stop><up><right><enter><up><up><up><right><down><down><down><down><enter><stop><stop>" $(SPELL_CARD) $(CHILD) /System/1-spelling.txt=tests/child/1-spelling.txt
-	$(SPELL_SIM) "<down><right><down><right><left><down><right><down><enter><down><enter>aeiouzxq<60><enter>aeiourstlnhmcdb<enter><30>aeiourstlnhmcdb<enter><stop><up><up><up><up><right><down><down><down><down><enter>zxqwvkjy<60><enter>aeiourstln<down><right><enter><up><left><enter><stop><stop>" $(SPELL_CARD)
-	$(SPELL_SIM) "<up><up><up><right><down><down><down><enter><100>aeiourstlnhmcdb<enter><stop><stop>" $(SPELL_CARD)
+	$(SPELL_SIM) "<enter><100>aeiourstlnhmcdb<right><down><right><enter><up><up><left><bs><down><enter><stop><up><right><enter><up><up><up><right><down><down><down><down><enter><stop><stop>" $(SPELL_CARD) $(CHILD) /System/1-spelling.txt=tests/child/1-spelling.txt
+	$(SPELL_SIM) "<down><right><down><right><left><down><right><down><enter><down><enter>aeio<left>uzx<right>q<bs><bs>eo<60><enter>aeiourstlnhmcdb<enter><30>aeiourstlnhmcdb<enter><stop><up><up><up><up><right><down><down><down><down><enter>zxqwvkjy<60><enter>aeiourstln<down><right><enter><up><left><enter><stop><stop>" $(SPELL_CARD)
+	$(SPELL_SIM) "<up><up><up><right><down><down><down><enter><100>zxq<bs><bs><bs><bs>aaeeiioourstlnhmcdb<bs><enter><stop><stop>" $(SPELL_CARD)
 
 # The same with random keys.
 test-random: programs $(PROGRAMS:%=build/%_prog_test) .venv

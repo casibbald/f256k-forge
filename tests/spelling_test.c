@@ -42,6 +42,8 @@ static u8 place_of(u8 letter)
 /* Go to a letter with the arrows and take it. */
 static void take(u8 i)
 {
+	if (in_word)
+		prog_key(KEY_DOWN);
 	while (choice != i)
 		prog_key(KEY_RIGHT);
 	prog_key(KEY_ENTER);
@@ -67,15 +69,8 @@ static void play_word(int well)
 	for (i = 0; state == AT_PLAY && i < 60; i++)
 		if (!well)
 			take(not_in_word());
-		else if (in_order)
-			take(place_of((u8)word[open_letters]));
-		else {
-			u8 k = 0;
-
-			while (shown[k])
-				k++;
-			take(place_of((u8)word[k]));
-		}
+		else
+			take(place_of((u8)word[place]));
 	CHECK(state == AT_SHOWN && won == well);
 	ticks(100);
 	CHECK(bee_x == (well ? BEE_AT_FLOWER : 0));
@@ -120,7 +115,7 @@ static void check_language(const char *folder, u8 expect_letters)
 	for (i = 0; i < expect_letters; i++)
 		CHECK(words_key((u8)(alphabet_keys[0] ? alphabet_keys[i] : alphabet[i])) == i);
 	/* a hint line that runs off the screen would be cut */
-	CHECK(2 + 3 + (int)strlen(words_say(SAY_ARROWS)) + (int)strlen(words_say(SAY_MOVE)) + 3 + 9 + (int)strlen(words_say(SAY_CHOOSE)) + 3 + 11 + (int)strlen(words_say(SAY_LEAVE)) < 80);
+	CHECK(2 + 3 + (int)strlen(words_say(SAY_ARROWS)) + (int)strlen(words_say(SAY_MOVE)) + 3 + 9 + (int)strlen(words_say(SAY_CHOOSE)) + 3 + 5 + (int)strlen(words_say(SAY_BACK)) + 3 + 11 + (int)strlen(words_say(SAY_LEAVE)) < 78);
 }
 
 int main(int argc, char **argv)
@@ -151,11 +146,61 @@ int main(int argc, char **argv)
 	keys(UP ENTER);
 	CHECK(state == AT_PLAY && host_sees("___") && host_sees("Level 1") && queued == ROUND);
 
+	/* a letter goes to the marked place, and to no other: SHEEP wants its E twice */
+	word = "SHEEP";
+	word_length = 5;
+	CHECK(in_word && place == 0);
+	k = place_of('E');
+	take(k);                                        /* there is an E, but not here: that is said, and costs nothing */
+	CHECK(put[0] == k + 1 && !shown[2] && !shown[3] && wrongs == 0 && used[k] == 0 && host_sees("not here"));
+	keys("\010");
+	CHECK(!put[0] && !host_sees("not here"));
+	keys("s");
+	CHECK(shown[0] && place == 1);
+	keys(UP);
+	CHECK(in_word);
+	keys(RIGHT);
+	CHECK(place == 2);
+	keys("e");
+	CHECK(shown[2] && !shown[3] && place == 3 && used[k] == 1 && open_letters == 2);
+	keys(LEFT);                                     /* over the one that is right already */
+	CHECK(place == 1);
+	keys(RIGHT "e" LEFT "eh");                      /* there is none left for another E: wrong; then H over it */
+	CHECK(shown[3] && shown[1] && wrongs == 1 && place == 4 && !put[1] && used[k] == 2);
+	keys("p");
+	CHECK(state == AT_SHOWN && won);
+	keys(BREAK ENTER);
+	/* a wrong letter stands there until it is taken back, with what it has cost */
+	word = "SHEEP";
+	word_length = 5;
+	keys("e" RIGHT RIGHT "z" LEFT "z");
+	CHECK(put[2] == place_of('Z') + 1 && wrongs == 1 && place == 1 && !put[1]);
+	keys("\010");                                   /* nothing here: the nearest before it */
+	CHECK(place == 0 && !put[0] && put[2] && wrongs == 1);
+	keys("\010");
+	CHECK(place == 2 && !put[2] && wrongs == 0 && !used[place_of('Z')] && bee_to == BEE_HOME);
+	keys(BREAK ENTER);
+	tunes_played[TUNE_WRONG] = 0;
+
 	/* a word guessed well: a wrong letter blows the bee back, the same again does nothing */
 	take(not_in_word());
 	CHECK(wrongs == 1 && bee_to == BEE_HOME - BEE_STEP && tunes_played[TUNE_WRONG] == 1);
 	keys(ENTER ENTER);
 	CHECK(wrongs == 1);
+	/* BS takes it back, and more often than there is something to take it does nothing */
+	k = choice;
+	CHECK(put[0] == k + 1);
+	keys("\010");
+	CHECK(wrongs == 0 && !used[k] && !put[0] && bee_to == BEE_HOME);
+	keys("\010\010");
+	CHECK(wrongs == 0 && bee_to == BEE_HOME);
+	for (i = 0; i < WRONG_MAX - 1; i++)
+		take(not_in_word());
+	CHECK(wrongs == WRONG_MAX - 1 && state == AT_PLAY);
+	keys("\010\010\010");                       /* only the last stands there: the others were written over */
+	CHECK(wrongs == WRONG_MAX - 2);
+	wrongs = 1;
+	bee_to = BEE_HOME - BEE_STEP;
 	play_word(1);
 	CHECK(!host_sees("___"));
 	keys(ENTER);
@@ -258,7 +303,7 @@ int main(int argc, char **argv)
 		host_clear();
 		prog_start(HOME, 99);
 		host_picture("build/spelling-home.ppm");
-		keys(ENTER "sepn");
+		keys(ENTER "s" RIGHT "epn");
 		ticks(30);
 		host_picture("build/spelling-guess.ppm");
 		keys(BREAK UP UP UP UP RIGHT DOWN DOWN DOWN DOWN ENTER);

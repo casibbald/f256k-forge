@@ -24,6 +24,8 @@ choose=Choose
 next=Go on
 leave=Leave
 arrows=Arrows
+back=Take it back
+elsewhere=It is in the word, but not here.
 1;cat;The ___ says miaow.
 1;dog;The ___ wags its tail.
 1;sun;The ___ is hot and yellow.
