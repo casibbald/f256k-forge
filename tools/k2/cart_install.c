@@ -51,6 +51,9 @@
 #define CART     0x80
 #define IMAGE_BLOCK 0x20
 
+/* How far it is, for tools/peek.py over the cable: 'F', the block it is at, and at the end 'E' and the result. */
+#define TOLD     ((volatile char *)0x5ff0)
+
 enum { FINE, NO_CARTRIDGE, NOT_ERASED, NOT_WRITTEN };
 
 static char old_mmu, old_a, old_b;
@@ -126,6 +129,16 @@ static char erase(char block)
 	return 1;
 }
 
+static char spoilt(unsigned n)                          /* which byte, and what is there instead */
+{
+	TOLD[4]++;
+	TOLD[5] = (char)n;
+	TOLD[6] = (char)(n >> 8);
+	TOLD[7] = IMAGE[n];
+	TOLD[8] = FLASH[n];
+	return 0;
+}
+
 static char write_block(char block)
 {
 	unsigned n;
@@ -140,29 +153,34 @@ static char write_block(char block)
 		MAP_A = CART + block;
 		FLASH[n] = c;
 		if (!settled(FLASH + n, c))
-			return 0;
+			return spoilt(n);
 	}
 	MAP_A = CART + block;
 	for (n = 0; n < 8192; n++)
 		if (FLASH[n] != IMAGE[n])
-			return 0;
+			return spoilt(n);
 	return 1;
 }
 
 static char install(void)
 {
-	char blocks, b;
+	char blocks, b, tries;
 
 	MAP_B = IMAGE_BLOCK;
 	blocks = IMAGE[0];
 	if (!chip_found())
 		return NO_CARTRIDGE;
+	TOLD[0] = 'F';
+	TOLD[2] = TOLD[4] = 0;
 	for (b = 0; b < blocks; b++)
 		if (!erase(b))
 			return NOT_ERASED;
-	for (b = blocks; b; b--)
-		if (!write_block(b - 1))
-			return NOT_WRITTEN;
+	for (b = blocks; b; b--) {
+		TOLD[1] = b;
+		for (tries = 0; !write_block(b - 1); tries++)
+			if (tries == 3 || !erase(b - 1))
+				return NOT_WRITTEN;
+	}
 	return FINE;
 }
 
@@ -206,6 +224,8 @@ int main(int argc, char *argv[])
 	old_a = MAP_A;
 	old_b = MAP_B;
 	result = install();
+	TOLD[2] = 'E';
+	TOLD[3] = result;
 	MAP_A = old_a;
 	MAP_B = old_b;
 	MMU_CTRL = old_mmu;
