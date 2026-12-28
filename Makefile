@@ -15,7 +15,7 @@ SOURCES := $(wildcard src/*.c) $(HEADERS)
 TESTS   := card names desk
 KEYS    ?=
 
-.PHONY: all programs test-k2 test-random test-wifi screen-test colour-test card help deps toolchain test test-cart pictures run try cartridge cart-info clean
+.PHONY: all programs test-k2 test-random test-wifi screen-test colour-test card help deps toolchain test test-cart pictures run try cartridge cart-info slot-test clean
 all: test build/forge.pgz build/forge-cartridge.pgz programs
 
 help:
@@ -247,6 +247,12 @@ colour-test: build/colours.pgz .venv
 	scripts/run_on_k2.sh "$(PORT)" $<
 
 cart-info: build/cart_info.raw.pgz .venv
+	scripts/run_on_k2.sh "$(PORT)" $<
+
+# Does the K2's slot feel the card, does the card answer, and has it a table?  Again and again, on the screen; it only reads.
+build/slot_test.pgz: tools/k2/slot_test.s tools/bigload/carddata.s tools/make_slot_test.sh
+	tools/make_slot_test.sh $@
+slot-test: build/slot_test.pgz .venv
 	scripts/run_on_k2.sh "$(PORT)" $<
 
 # Wi-Fi Test on the simulated K2 with real connections, which this computer makes for it.

@@ -111,6 +111,7 @@ Found on hardware on 24 December 2026, with MicroKernel 19/02/25. None of it sho
 | The keyboard has no plain Esc key, and no key marked Break: that is RUN STOP | RUN STOP and the Foenix key open the menu |
 | The kernel's Yield waits for the next interrupt, about 1/60 second | Never count loops to measure time: ask for the timer |
 | The USB debug port cannot see the cartridge: it reads as zeros | `make cart-info` asks from the K2 itself |
+| The card slot has a spring: a card that is not pressed in until it catches is not felt, and Forge says "No card" | `make slot-test` shows what the slot says, again and again |
 | Asking the debug port for 2 KB at once stops it, with the processor paused, until a reset | Read at most 1 KB at a time |
 | The library's f256Reset() does not restart a K2: it runs the same program again, or jumps to nothing | restart() in main.c: put the kernel's block $7F at $E000 and jump through $FFFC |
 | Only one listing can be open on a drive | Programs are found one folder at a time |
