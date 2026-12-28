@@ -35,20 +35,29 @@ move Paint Applications/Creativity
 move Editor Applications/Productivity
 move "Wi-Fi Test" Applications/Utilities
 
-cd "$from"
-for program in */*/*/; do
-	program=${program%/}
-	mkdir -p "$card/$program"
-	find "$program" -type d | while read -r d; do mkdir -p "$card/$d"; done
-	find "$program" -type f ! -name '.*' | while read -r f; do
-		case $f in */ours.txt) [ -s "$card/$f" ] && continue ;; esac    # the family's own words
-		cp -X "$f" "$card/$f"
+# Ours, and what others made: the community's games are in a folder of their own beside this one, if there is one.
+others=$(dirname "$here")/f256k-community/card
+rm -f "$here/build/card-wrong"
+number=0
+for from in "$from" "$others"; do
+	[ -d "$from" ] || continue
+	cd "$from"
+	for program in */*/*/; do
+		program=${program%/}
+		find "$program" -type d | while read -r d; do mkdir -p "$card/$d"; done
+		find "$program" -type f ! -name '.*' | while read -r f; do
+			case $f in */ours.txt) [ -s "$card/$f" ] && continue ;; esac    # the family's own words
+			cp -X "$f" "$card/$f"
+		done
 	done
+	find "$card/Games" "$card/Applications" "$card/System" -name '._*' -exec rm -f {} + 2>/dev/null || true
+	sync
+	find * -type f ! -name '.*' | while read -r f; do
+		case $f in */ours.txt) continue ;; esac
+		cmp "$f" "$card/$f" || echo "$f" >> "$here/build/card-wrong"
+	done
+	number=$((number + $(find * -type f ! -name '.*' | wc -l)))
 done
-find "$card/Games" "$card/Applications" "$card/System" -name '._*' -exec rm -f {} + 2>/dev/null || true
-sync
-cd "$from"
-find Games Applications -type f ! -name '.*' | while read -r f; do case $f in */ours.txt) continue ;; esac; cmp "$f" "$card/$f" || echo "$f" >> "$here/build/card-wrong"; done
 [ ! -s "$here/build/card-wrong" ] || { rm -f "$here/build/card-wrong"; echo "Some files are not the same on the card" >&2; exit 1; }
-echo "On the card, and compared: $(find Games Applications -type f ! -name '.*' | wc -l | tr -d ' ') files"
+echo "On the card, and compared: $number files"
 cd "$card" && ls -d Games/*/* Applications/*/*

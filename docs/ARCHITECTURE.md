@@ -66,6 +66,11 @@ flowchart LR
 
 - **Its own path.** The loader passes on what Forge gave it: `argv[0]` is, say, `Games/Action/Xenon 2/xenon2.pgz`, so
   a program can find its files in its own folder.
+- **Programs too big for the loader.** It counts memory in blocks of 8 KB with one byte, so it cannot reach the three
+  windows of memory above bank `$20`: it hangs. `tools/big_program.py` makes a pair of files from such a `.pgz`: a small
+  loader of our own under the program's name, and the program, packed, as `.big` beside it. While it loads, the screen
+  shows how to play. Then the K2 is as after a cold start, without its kernel; Reset leads back to Forge. It needs `ca65`
+  and `ld65` (cc65) to build, and a K2 with 2 MB in four windows, as its first core has it.
 - **An unread answer.** The loader leaves the kernel's "file closed" for the program file unread. A program that
   waits for an answer about its first file must skip it.
 - **No DMA for small copies.** Many small transfers by Vicky's DMA can stop a real K2 for good; emulators do not show

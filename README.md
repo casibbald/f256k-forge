@@ -38,6 +38,7 @@ Applications/Programming/Turtle/turtle.pgz     Applications, Programming, Turtle
 ```
 
 A new kind is a new folder. A program straight in `Games` or `Applications` is found too.
+Programs by others can wait in `f256k-community/card`, a folder beside this one, in the same way: `make card` takes them along.
 
 ## Build it
 
