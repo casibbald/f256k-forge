@@ -10,43 +10,50 @@
 
 #define HOME "/Games/Educational/Spelling B"
 
-static const struct host_file card[] = {
-	{ "/Games", 1, 0 }, { "/Games/Educational", 1, 0 }, { HOME, 1, 0 }, { HOME "/spelling.pgz", 0, 60 },
-	{ HOME "/Bulgarian", 1, 0 }, { HOME "/English", 1, 0 }, { HOME "/Empty", 1, 0 },
-	{ HOME "/Bulgarian/words.txt", 0, 6 },
-	{ HOME "/Bulgarian/animals.txt", 0, 6 },
-	{ HOME "/Bulgarian/food.txt", 0, 6 },
-	{ HOME "/Bulgarian/home.txt", 0, 6 },
-	{ HOME "/Bulgarian/school.txt", 0, 6 },
-	{ HOME "/Bulgarian/nature.txt", 0, 6 },
-	{ HOME "/Bulgarian/body.txt", 0, 6 },
-	{ HOME "/Bulgarian/people.txt", 0, 6 },
-	{ HOME "/Bulgarian/travel.txt", 0, 6 },
-	{ HOME "/Bulgarian/games.txt", 0, 6 },
-	{ HOME "/Bulgarian/stars.txt", 0, 6 },
-	{ HOME "/Bulgarian/tales.txt", 0, 6 },
-	{ HOME "/Bulgarian/hard.txt", 0, 6 },
-	{ HOME "/Bulgarian/ours.txt", 0, 6 },
-	{ HOME "/English/words.txt", 0, 6 },
-	{ HOME "/English/animals.txt", 0, 6 },
-	{ HOME "/English/food.txt", 0, 6 },
-	{ HOME "/English/home.txt", 0, 6 },
-	{ HOME "/English/school.txt", 0, 6 },
-	{ HOME "/English/nature.txt", 0, 6 },
-	{ HOME "/English/body.txt", 0, 6 },
-	{ HOME "/English/people.txt", 0, 6 },
-	{ HOME "/English/travel.txt", 0, 6 },
-	{ HOME "/English/games.txt", 0, 6 },
-	{ HOME "/English/stars.txt", 0, 6 },
-	{ HOME "/English/tales.txt", 0, 6 },
-	{ HOME "/English/hard.txt", 0, 6 },
-	{ HOME "/English/ours.txt", 0, 6 },
-	{ 0, 0, 0 }
-};
+static const char *const topic_list[] = { "words", "animals", "food", "home", "school", "nature", "body", "people", "travel", "games", "stars", "tales", "hard", "ours" };
+static struct host_file card[1500];
+
+/* The card as it is made: two languages, each word but the family's own with its recording. */
+static void make_card(void)
+{
+	static const char *const folder[] = { "/Games", "/Games/Educational", HOME, HOME "/Bulgarian", HOME "/English", HOME "/Empty" };
+	static char paths[1500][100];
+	int n = 0, l, t, i;
+
+	for (i = 0; i < 6; i++, n++) {
+		snprintf(paths[n], 100, "%s", folder[i]);
+		card[n].folder = 1;
+	}
+	for (l = 3; l < 5; l++) {
+		for (t = 0; t < 14; t++, n++)
+			snprintf(paths[n], 100, "%s/%s.txt", folder[l], topic_list[t]);
+		snprintf(paths[n], 100, "%s/voice", folder[l]);
+		card[n++].folder = 1;
+		for (t = 1; t < 13; t++) {
+			snprintf(paths[n], 100, "%s/voice/%s", folder[l], topic_list[t]);
+			card[n++].folder = 1;
+			for (i = 1; i <= 56; i++, n++)
+				snprintf(paths[n], 100, "%s/voice/%s/%02d.mp3", folder[l], topic_list[t], i);
+		}
+	}
+	for (i = 0; i < n; i++)
+		card[i].path = paths[i];
+}
+
 static const struct host_file no_words[] = { { "/Games", 1, 0 }, { HOME, 1, 0 }, { HOME "/Empty", 1, 0 }, { 0, 0, 0 } };
 
 static int tunes_played[5];
 void kit_tune(u8 which) { tunes_played[which]++; }
+
+static char said_last[PATH_MAX_LEN];
+static int  said_times;
+void voice_say(const char *path)
+{
+	CHECK(plat_open(path));                         /* the file is really there */
+	plat_shut();
+	strcpy(said_last, path);
+	said_times++;
+}
 
 static void ticks(int n) { while (n--) prog_tick(); }
 static void keys(const char *k) { for (; *k; k++) prog_key((u8)*k); }
@@ -257,6 +264,7 @@ int main(int argc, char **argv)
 
 	host_mount = HOME;
 	host_mounted = argc > 1 ? argv[1] : "programs/spelling-b/languages";
+	make_card();
 	host_card = card;
 	if (argc > 3) {
 		host_mounted = "programs/spelling-b/languages";
@@ -336,9 +344,9 @@ int main(int argc, char **argv)
 	for (language = 0; language < 2; language++) {
 		CHECK(load_language());
 		load_known();
-		for (i = 0; i < 20; i++) {
-			start((u8)(i & 3), (u8)(1 + i / 4));
-			CHECK(way == (i & 3) && queued == ROUND);
+		for (i = 0; i < 25; i++) {
+			start((u8)(i % WAYS), (u8)(1 + i / WAYS));
+			CHECK(way == i % WAYS && queued == ROUND);
 			if (way == WAY_MIXED) {
 				CHECK(letters == word_length);
 				for (k = 0; k < letters; k++)
@@ -356,6 +364,50 @@ int main(int argc, char **argv)
 	language = 1;
 	load_language();
 	load_known();
+
+	/* listen: it is spoken at once and as often as is asked, and after every word that is done */
+	said_times = 0;
+	start(WAY_LISTEN, 2);
+	CHECK(way == WAY_LISTEN && state == AT_PLAY && said_times == 1 && host_sees("Hear it"));
+	{
+		char should[PATH_MAX_LEN];
+
+		snprintf(should, sizeof should, "%s/English/voice/%s/%02d.mp3", HOME, topic_file(words_topic(queue[0])), words_place(queue[0]) + 1);
+		CHECK(!strcmp(should, said_last));
+	}
+	keys("  ");
+	CHECK(said_times == 3 && !open_letters);
+	win_word();
+	ticks(20);
+	CHECK(said_times == 4);
+	keys(ENTER);
+	CHECK(said_times == 5 && way == WAY_LISTEN);
+	start(WAY_GUESS, 2);
+	CHECK(said_times == 5);
+	keys(" ");
+	CHECK(said_times == 5);
+	win_word();
+	ticks(20);
+	CHECK(said_times == 6);
+	quiet = 1;                                      /* without sound nothing is spoken, unless listening was asked for */
+	start(PLAY_ANY, 2);
+	while (state != AT_END) {
+		CHECK(way != WAY_LISTEN);
+		win_word();
+		ticks(20);
+		keys(ENTER);
+	}
+	CHECK(said_times == 6);
+	start(WAY_LISTEN, 2);
+	CHECK(said_times == 7);
+	quiet = 0;
+	start(PLAY_ANY, 2);
+	for (i = 0; state != AT_END; ) {
+		i |= 1u << way;
+		win_word();
+		keys(ENTER);
+	}
+	CHECK((i & 1u << WAY_LISTEN) != 0);
 
 	/* find the mistake: a wrong letter anywhere can be taken back; the letter that stands there already does nothing */
 	start(WAY_MISTAKE, 3);
@@ -442,6 +494,8 @@ int main(int argc, char **argv)
 	CHECK(topic_now() == NO_TOPIC);
 	keys(LEFT);
 	CHECK(!strcmp(topic_file(topic_now()), "ours"));
+	start(WAY_LISTEN, 1);                           /* nobody has spoken these */
+	CHECK(way == WAY_SPELL && state == AT_LOOK);
 	start(PLAY_ANY, 1);                             /* only five words, two without a sentence */
 	CHECK(queued == 5 && round_size == 5);
 	while (state != AT_END) {
@@ -570,7 +624,7 @@ int main(int argc, char **argv)
 	if (argc > 2) {
 		host_forget_files();
 		host_put_file("/System/names.txt", names);
-		host_put_file("/System/1-spelling.txt", "Spelling B 2\nlast English\nplay 5\nhoney 460\n= English 2\n= Bulgarian 2\n");
+		host_put_file("/System/1-spelling.txt", "Spelling B 2\nlast English\nplay 6\nhoney 460\n= English 2\n= Bulgarian 2\n");
 		host_put_file("/System/1-spelling-English.txt", "anoooooooo00\nfooooo000000\nhooo_0000000\nnaooooo00000\ntaooooooo000\ngao0o0000000\nstoo00000000\nhao000000000\n");
 		host_clear();
 		prog_start(HOME, 99);
@@ -589,6 +643,11 @@ int main(int argc, char **argv)
 		start(WAY_MISTAKE, 4);
 		ticks(30);
 		host_picture("build/spelling-mistake.ppm");
+		start(WAY_LISTEN, 2);
+		prog_key(key_for((u8)word[0]));
+		prog_key(key_for((u8)word[1]));
+		ticks(30);
+		host_picture("build/spelling-listen.ppm");
 		start(PLAY_CROSS, 3);
 		for (i = 0; i < 21; i++)
 			prog_key(key_for(grid[cell_of(cell_x, cell_y)]));

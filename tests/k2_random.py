@@ -45,7 +45,7 @@ PROGRAMS = {
     "memory-sums": ("<up><up><right><right><up><right><right><up><up><left><down><down><down><down><down><enter>", ARROWS + ["<space>", "<9>", "<16>"],
                     ["/System/names.txt=tests/child/names.txt", "/System/1-memory.txt=tests/child/1-memory.txt"]),
     "spelling": ("", ARROWS + list("aeiourstlnbd") + ["<50>", "<bs>", "<space>", "<tab>"],
-                 [f"{SPELL}/{x.parent.name}/{x.name}={x}" for x in sorted(pathlib.Path("programs/spelling-b/languages").glob("*/*.txt"))]),
+                 [f"{SPELL}=programs/spelling-b/languages"]),
 }
 
 

@@ -245,6 +245,9 @@ int main(int argc, char *argv[])
 	seen = frames;
 #endif
 	for (;;) {
+#ifdef PROG_VOICE
+		voice_feed();
+#endif
 		now = kernelGetTimerAbsolute(TIMER_FRAMES);
 #ifdef PROG_FRAME
 		if (now != seen) {

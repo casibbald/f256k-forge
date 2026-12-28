@@ -333,6 +333,7 @@ static void after_letter(void)                  /* are there words that are done
 			mark(i, 1);
 			reward(laid[i].word, (u8)(laid[i].slips * 2), 1);
 			missed[i] = laid[i].slips > 0;
+			say_soon(laid[i].word);
 			if (!turn) {
 				if (laid[i].slips)
 					again_add(words_hash(laid[i].word));

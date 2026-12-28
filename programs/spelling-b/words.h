@@ -17,10 +17,10 @@
 
 /* What the program says: the words before the "=" in words.txt, in this order (words.c) */
 enum {
-	SAY_NAME, SAY_LANGUAGE, SAY_TOPIC, SAY_ANY, SAY_PLAY, SAY_MIXTURE, SAY_GUESS, SAY_SPELL, SAY_MIXED, SAY_MISTAKE, SAY_CROSS,
+	SAY_NAME, SAY_LANGUAGE, SAY_TOPIC, SAY_ANY, SAY_PLAY, SAY_MIXTURE, SAY_GUESS, SAY_SPELL, SAY_MIXED, SAY_MISTAKE, SAY_LISTEN, SAY_CROSS,
 	SAY_LEVEL, SAY_PLAYERS, SAY_ONE, SAY_FRIEND, SAY_SOUND, SAY_ON, SAY_OFF, SAY_START, SAY_WORD, SAY_LOOK, SAY_FIX, SAY_RIGHT,
 	SAY_WAS, SAY_SCORE, SAY_UP, SAY_AGAIN, SAY_HONEY, SAY_UNTIL, SAY_TURN, SAY_WINS, SAY_DRAW, SAY_KNOWN, SAY_OURS, SAY_MOVE,
-	SAY_CHOOSE, SAY_NEXT, SAY_OTHER, SAY_HELP, SAY_LEAVE, SAY_ARROWS, SAY_BACK, SAY_ELSEWHERE, SAY_RANK, SAYS = SAY_RANK + RANKS
+	SAY_CHOOSE, SAY_NEXT, SAY_OTHER, SAY_HELP, SAY_HEAR, SAY_LEAVE, SAY_ARROWS, SAY_BACK, SAY_ELSEWHERE, SAY_RANK, SAYS = SAY_RANK + RANKS
 };
 
 u8   path_add(char *path, u8 at, const char *words);     /* puts them there, and a 0; where the next ones go */
@@ -38,6 +38,8 @@ const char *words_clue(u8 i);                   /* with "___" in it, or "" */
 u8   words_level(u8 i);                         /* 0: any */
 u8   words_topic(u8 i);
 u8   words_place(u8 i);                         /* which in its file, 0 to TOPIC_WORDS - 1 */
+u8   words_spoken(u8 i);                        /* is there a recording of it? */
+u8   words_voice(char *path, u8 at, u8 i);      /* the rest of its path, after the language's folder; where the next would go */
 u16  words_hash(u8 i);                          /* to remember a word by */
 const char *words_letters(void);                /* the alphabet, in capitals */
 const char *words_pairs(void);

@@ -11,10 +11,10 @@
 #define PAIRS           48
 
 static const char *const say_name[SAY_RANK] = {
-	"name", "language", "topic", "any", "play", "mixture", "guess", "spell", "mixed", "mistake", "cross",
+	"name", "language", "topic", "any", "play", "mixture", "guess", "spell", "mixed", "mistake", "listen", "cross",
 	"level", "players", "one", "friend", "sound", "on", "off", "start", "word", "look", "fix", "right",
 	"was", "score", "up", "again", "honey", "until", "turn", "wins", "draw", "known", "ours", "move",
-	"choose", "next", "other", "help", "leave", "arrows", "back", "elsewhere"
+	"choose", "next", "other", "help", "hear", "leave", "arrows", "back", "elsewhere"
 };
 
 #ifdef __OSCAR64C__
@@ -22,7 +22,7 @@ static const char *const say_name[SAY_RANK] = {
 #endif
 static char pool[POOL];
 static u16  word_at[WORDS_MAX];
-static u8   word_level[WORDS_MAX], word_place[WORDS_MAX];
+static u8   word_level[WORDS_MAX], word_place[WORDS_MAX], word_spoken[WORDS_MAX];
 #ifdef __OSCAR64C__
 #pragma bss(bss)
 #endif
@@ -30,6 +30,7 @@ static char said[SAID];
 static u16  pool_used, said_used, say_at[SAYS];         /* say_at: 0 = the file does not have it */
 static u8   word_count, first_words;                    /* so many are of the first topic */
 static u8   topics, topic_a, topic_b, topic_there[TOPICS_MAX];
+static u8   topic_spoken[TOPICS_MAX], spoken[TOPIC_WORDS + 1];     /* which topics have recordings; which of its words */
 static char topic_files[TOPICS_MAX][TOPIC_FILE];
 static u16  topic_said[TOPICS_MAX];
 static char alphabet[LETTERS_MAX + 1], alphabet_keys[LETTERS_MAX + 1], pairs[PAIRS + 1];
@@ -151,20 +152,71 @@ static void put_path(char *path, const char *folder, const char *file)
 	path_add(path, at, ".txt");
 }
 
+/* "voice" in the language's folder has a folder for each topic that is spoken, and in it 01.mp3 is its first word. */
+static void look_for_voices(const char *folder)
+{
+	char path[PATH_MAX_LEN], name[NAME_MAX_LEN + 1];
+	u32  sectors;
+	u8   is_folder, i, k;
+
+	path_add(path, path_add(path, 0, folder), "/voice");
+	if (!plat_dir_open(path))
+		return;
+	while (plat_dir_next(name, &is_folder, &sectors)) {
+		if (!is_folder)
+			continue;
+		for (i = 0; i < topics; i++) {
+			for (k = 0; topic_files[i][k] && small_letter((u8)name[k]) == (u8)topic_files[i][k]; k++)
+				;
+			if (!topic_files[i][k] && !name[k])
+				topic_spoken[i] = 1;
+		}
+	}
+	plat_dir_close();
+}
+
+static void look_for_words(const char *folder, u8 topic)        /* those that are spoken */
+{
+	char path[PATH_MAX_LEN], name[NAME_MAX_LEN + 1];
+	u32  sectors;
+	u8   is_folder, i, n;
+
+	for (i = 0; i <= TOPIC_WORDS; i++)
+		spoken[i] = 0;
+	if (!topic_spoken[topic])
+		return;
+	i = path_add(path, 0, folder);
+	i = path_add(path, i, "/voice/");
+	path_add(path, i, topic_files[topic]);
+	if (!plat_dir_open(path))
+		return;
+	while (plat_dir_next(name, &is_folder, &sectors)) {
+		if (name[0] < '0' || name[0] > '9' || name[1] < '0' || name[1] > '9' || name[2] != '.')
+			continue;
+		n = (u8)((name[0] - '0') * 10 + (name[1] - '0'));
+		if (n <= TOPIC_WORDS)
+			spoken[n] = 1;
+	}
+	plat_dir_close();
+}
+
 /* Which of the topics' files are there: asking the kernel for one that is not is to be avoided. */
 static void look_for_topics(const char *folder)
 {
 	char name[NAME_MAX_LEN + 1];
 	u32  sectors;
-	u8   is_folder, i, k, to;
+	u8   is_folder, i, k, to, voice = 0;
 
 	for (i = 0; i < topics; i++)
-		topic_there[i] = 0;
+		topic_there[i] = topic_spoken[i] = 0;
 	if (!plat_dir_open(folder))
 		return;
 	while (plat_dir_next(name, &is_folder, &sectors)) {
-		if (is_folder)
+		if (is_folder) {
+			if (small_letter((u8)name[0]) == 'v' && text_length(name) == 5)
+				voice = 1;
 			continue;
+		}
 		for (i = 0; i < topics; i++) {
 			for (k = 0; topic_files[i][k] && (name[k] == topic_files[i][k] || name[k] + 32 == topic_files[i][k]); k++)
 				;
@@ -182,6 +234,8 @@ static void look_for_topics(const char *folder)
 		to++;
 	}
 	topics = to;
+	if (voice)
+		look_for_voices(folder);
 }
 
 static u8 said_line(void)                       /* "right=Well done!" */
@@ -293,6 +347,7 @@ static u8 keep_word(u8 level, u8 place)         /* 0: it is no word; its place i
 		pool_used = was;
 		return 1;
 	}
+	word_spoken[word_count] = spoken[place + 1];
 	word_level[word_count] = level;
 	word_place[word_count] = place;
 	word_at[word_count++] = was;
@@ -304,6 +359,7 @@ static void load_topic(const char *folder, u8 topic)
 	char path[PATH_MAX_LEN];
 	u8   level = 0, place = 0, at;
 
+	look_for_words(folder, topic);
 	put_path(path, folder, topic_files[topic]);
 	if (!text_open(path))
 		return;
@@ -379,6 +435,26 @@ u8 words_topic(u8 i)
 u8 words_place(u8 i)
 {
 	return word_place[i];
+}
+
+u8 words_spoken(u8 i)
+{
+	return word_spoken[i];
+}
+
+u8 words_voice(char *path, u8 at, u8 i)
+{
+	char number[3];
+	u8   n = (u8)(words_place(i) + 1);
+
+	number[0] = (char)('0' + n / 10);
+	number[1] = (char)('0' + n % 10);
+	number[2] = 0;
+	at = path_add(path, at, "/voice/");
+	at = path_add(path, at, topic_files[words_topic(i)]);
+	at = path_add(path, at, "/");
+	at = path_add(path, at, number);
+	return path_add(path, at, ".mp3");
 }
 
 u16 words_hash(u8 i)

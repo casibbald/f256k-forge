@@ -1,6 +1,7 @@
 #include "spell.h"
 #include "gen_assets.h"
 #include "words.h"
+#include "../kit/voice.h"
 #ifndef __OSCAR64C__
 #define __noinline                      /* only the K2's compiler has it, and needs it */
 #endif
@@ -37,8 +38,10 @@
 #define WAY_SPELL       1               /* it is shown first, and written from memory */
 #define WAY_MIXED       2               /* its letters are there, but not in order */
 #define WAY_MISTAKE     3               /* one of its letters is wrong */
-#define PLAY_CROSS      4
-#define PLAY_ANY        5               /* the four ways, by chance */
+#define WAY_LISTEN      4               /* it is spoken, and written in order */
+#define WAYS            5
+#define PLAY_CROSS      5
+#define PLAY_ANY        6               /* the five ways, by chance */
 
 #include "progress.c"
 
@@ -93,11 +96,12 @@ static u8   rival, turn;                        /* turn: 0 the child who is here
 static u8   row_of[2];                          /* words well done, one after the other */
 static u16  score[2];
 static u8   rank_was;
+static u8   say_in, say_what;                   /* so many ticks until this word is spoken; 0: nothing waits */
 static u8   topic_at;                           /* on the screen with the topics: 0 is the surprise */
 
 static u8 in_order(void)
 {
-	return way == WAY_SPELL || way == WAY_MIXED;
+	return way == WAY_SPELL || way == WAY_MIXED || way == WAY_LISTEN;
 }
 
 static u8 tile_letter(u8 i)
@@ -164,7 +168,10 @@ static void draw_hints(void)
 		x = hint(x, "SPACE", words_say(SAY_HELP));
 		x = hint(x, "BS", words_say(SAY_BACK));
 	} else if (state == AT_HOME || state == AT_PLAY || state == AT_TOPICS) {
-		x = hint(x, words_say(SAY_ARROWS), words_say(SAY_MOVE));
+		if (state == AT_PLAY && way == WAY_LISTEN)
+			x = hint(x, "SPACE", words_say(SAY_HEAR));
+		else
+			x = hint(x, words_say(SAY_ARROWS), words_say(SAY_MOVE));
 		x = hint(x, "RETURN", words_say(SAY_CHOOSE));
 	} else if (state != AT_TROUBLE)
 		x = hint(x, "RETURN", words_say(SAY_NEXT));
@@ -239,7 +246,7 @@ static void draw_rank(u8 y)                     /* what the bee is called, and h
 
 static const char *play_name(void)
 {
-	static const u8 names[] = { SAY_GUESS, SAY_SPELL, SAY_MIXED, SAY_MISTAKE, SAY_CROSS, SAY_MIXTURE };
+	static const u8 names[] = { SAY_GUESS, SAY_SPELL, SAY_MIXED, SAY_MISTAKE, SAY_LISTEN, SAY_CROSS, SAY_MIXTURE };
 
 	return words_say(names[play]);
 }
@@ -421,7 +428,7 @@ static void draw_tile(u8 i)
 	large((u8)(x + 1), (u8)(y + 1), tile_letter(i), INK(letter, paper));
 }
 
-static const u8 way_names[] = { SAY_GUESS, SAY_SPELL, SAY_MIXED, SAY_MISTAKE };
+static const u8 way_names[] = { SAY_GUESS, SAY_SPELL, SAY_MIXED, SAY_MISTAKE, SAY_LISTEN };
 
 static void draw_play(void)
 {
@@ -512,6 +519,28 @@ static void draw_end(void)
 }
 
 static void choose_words(u8 wanted, u8 longest);
+static void folder_path(char *path);
+
+/* ---- spoken words ---- */
+static void say_word(u8 i)
+{
+	char path[PATH_MAX_LEN];
+
+	if (!words_spoken(i))
+		return;
+	folder_path(path);
+	words_voice(path, text_length(path), i);
+	voice_say(path);
+}
+
+static void say_soon(u8 i)                      /* after the tune */
+{
+	if (quiet)
+		return;
+	say_what = i;
+	say_in = TICKS_A_SECOND;
+}
+
 #include "cross.c"
 
 /* ---- a round ---- */
@@ -661,14 +690,23 @@ static void make_mistake(void)                  /* one that a child may make */
 	while (bad_letter == (u8)word[bad_at]);
 }
 
+static __noinline u8 can_be(u8 w, u8 i)         /* this way, with this word? */
+{
+	return w != WAY_LISTEN || (words_spoken(i) && !quiet);
+}
+
 static u8 next_way(void)
 {
 	u8 w;
 
+	if (play == WAY_LISTEN)                         /* even when the sound is off: it was asked for */
+		return words_spoken(queue[asked]) ? WAY_LISTEN : WAY_SPELL;
 	if (play != PLAY_ANY)
 		return play;
-	w = (u8)(roll() & 3);
-	return asked && w == way ? (u8)((w + 1) & 3) : w;
+	w = (u8)(roll() % WAYS);
+	while ((asked && w == way) || !can_be(w, queue[asked]))
+		w = w + 1 == WAYS ? 0 : (u8)(w + 1);
+	return w;
 }
 
 static void ask(void)
@@ -694,7 +732,10 @@ static void ask(void)
 	bee_x = bee_to = BEE_HOME;
 	state = way == WAY_SPELL ? AT_LOOK : AT_PLAY;
 	look_left = (u16)(2 * TICKS_A_SECOND + word_length * 5);
+	say_in = 0;
 	draw_play();
+	if (way == WAY_LISTEN)
+		say_word(queue[asked]);
 }
 
 static void start_round(void)
@@ -751,6 +792,7 @@ static void word_done(u8 well)
 		turn ^= 1;
 	tune(well ? TUNE_DONE : TUNE_LOST);
 	draw_shown();
+	say_soon(now);
 }
 
 static void end_round(void)
@@ -830,7 +872,7 @@ static void stands_right(u8 i)
 				draw_tile(k);
 			}
 	}
-	used[i] = way != WAY_SPELL;
+	used[i] = way == WAY_GUESS || way == WAY_MIXED;
 	tune(TUNE_RIGHT);
 	if (open_letters < word_length)
 		place_on(0);
@@ -985,6 +1027,7 @@ static void move_choice(u8 key)
 /* ---- the first screen, and the topics ---- */
 static void go_home(void)
 {
+	say_in = 0;
 	state = AT_HOME;
 	draw_home();
 }
@@ -1124,7 +1167,9 @@ static void play_key(u8 key)
 {
 	u8 arrow = key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN;
 
-	if (key == KEY_BACKSPACE || key == KEY_DELETE)
+	if (key == ' ' && way == WAY_LISTEN)
+		say_word(queue[asked]);
+	else if (key == KEY_BACKSPACE || key == KEY_DELETE)
 		take_back();
 	else if (in_word && (key == KEY_ENTER || arrow))
 		word_key(key);
@@ -1192,6 +1237,8 @@ u8 prog_key(u8 key)
 void prog_tick(void)
 {
 	beat++;
+	if (say_in && !--say_in)
+		say_word(say_what);
 	if (state == AT_LOOK && !--look_left) {
 		state = AT_PLAY;
 		draw_play();
@@ -1248,7 +1295,7 @@ void prog_start(const char *from, u16 seed)
 		home[i] = from[i];
 	home[i] = 0;
 	chance_from(seed);
-	quiet = beat = way = turn = known_changed = 0;
+	quiet = beat = way = turn = known_changed = say_in = 0;
 	play = PLAY_ANY;
 	rival = RIVAL_NONE;
 	honey = 0;

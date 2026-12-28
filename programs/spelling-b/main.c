@@ -5,6 +5,8 @@
 #define PROG_FOLDER "Games/Educational/Spelling B"
 #include "spell.h"
 #include "gen_assets.h"         /* this program's own: it keeps src/gen_assets.h out */
+#define PROG_VOICE
+#include "../kit/voice.h"
 #include "../kit/kit_k2.c"
 #include "../kit/kit.c"
 #include "words.c"
@@ -12,3 +14,4 @@
 #include "../../src/ui.c"
 #include "../../src/names.c"
 #include "../../src/plat_k2.c"
+#include "../kit/voice_k2.c"

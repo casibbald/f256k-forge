@@ -4,7 +4,7 @@ This finds what the tests on this computer cannot: code that oscar64 has made wr
 
 usage: k2_sim.py program.pgz program_prog_test "steps" [/path=file ...]
 steps: letters are keys; <+right> <-right> press and let go; <space> <up> <down> <left> <right> <enter> <stop> <bs>; <N> = N ticks of the program's clock
-a file is put on the pretend card, and those of a child (under 240 bytes) are compared at the end; the program's own test must have the same ones in its "script" mode
+a file, or all of a folder, is put on the pretend card, and those of a child (under 240 bytes) are compared at the end; the program's own test must have the same ones in its "script" mode
 """
 import pathlib
 import random
@@ -253,6 +253,9 @@ def main():
         if pair == "--show":                            # the K2's last screen
             continue
         path, ours = pair.split("=", 1)
+        if pathlib.Path(ours).is_dir():                 # all that is in it
+            files.update({path + "/" + str(p.relative_to(ours)): p.read_bytes() for p in sorted(pathlib.Path(ours).rglob("*")) if p.is_file()})
+            continue
         files[path] = pathlib.Path(ours).read_bytes()
         if len(files[path]) < 240:
             small += [path, ours]

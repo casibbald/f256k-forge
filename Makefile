@@ -117,7 +117,7 @@ DRAFTS_SIM := $(SIM) build/drafts.pgz build/drafts_prog_test
 SUMS_SIM  := $(SIM) build/sums.pgz build/sums_prog_test
 SPELL_SIM := $(SIM) build/spelling.pgz build/spelling_prog_test
 SPELL_AT  := /Games/Educational/Spelling B
-SPELL_CARD := $(foreach l,Bulgarian English,$(foreach f,$(notdir $(wildcard $(DIR_spelling)/languages/$(l)/*.txt)),"$(SPELL_AT)/$(l)/$(f)=$(DIR_spelling)/languages/$(l)/$(f)"))
+SPELL_CARD := "$(SPELL_AT)=$(DIR_spelling)/languages"
 CHILD     := /System/names.txt=tests/child/names.txt
 SUMS_KEYS := 1<enter><enter>2<bs>30<enter><enter>9<enter><enter><20>8<enter><20>99<enter><enter><stop>
 test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
@@ -150,6 +150,7 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(SPELL_SIM) "<up><up><up><up><left><up><enter><right><enter><enter>aeiou<bs><bs><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><enter>zz<down><right><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><enter><space><space><space><space><space><space><space><space><space><space><space><space><space><space><left><tab><space><space><space><space><space><space><space><space><space><space><space><space><space><space><enter><enter><stop>" $(SPELL_CARD) $(CHILD) /System/1-spelling.txt=tests/child/1-spelling.txt
 	$(SPELL_SIM) "<up><up><up><up><right><right><down><down><down><down><enter>aeioustrnlhdcmpbgkwyfvjxqz<enter><30><right>zq<bs><bs><up><down><enter><stop><up><up><up><up><right><up><up><right><down><down><down><down><down><down><enter><80>aeioustrnlhdcmpbgkwyfvjxqz<enter><stop><stop>" $(SPELL_CARD)
 	$(SPELL_SIM) "<up><up><up><up><left><down><down><down><down><enter>eeaq<bs><right>x<right>iaou<enter><stop><up><up><up><up><left><down><down><down><down><enter>aeioustrnlhdcmpbgkwyfvjxqzaeioustrnlhdcmpbgkwyfvjxqz<enter><stop><stop>" $(SPELL_CARD)
+	$(SPELL_SIM) "<up><up><up><up><left><left><down><down><down><down><enter><space>zq<bs><bs>aeioustrnlhdcmpbgkwyfvjxqzaeioustrnlhdcmpbgkwyfvjxqz<enter><30><space>aeioustrnlhdcmpbgkwyfvjxqz<20><enter><20><stop><up><up><up><up><up><up><right><down><down><down><down><down><down><enter><space>e<space>aeioustrnlhdcmpbgkwyfvjxqz<enter><stop><stop>" $(SPELL_CARD)
 
 # The same with random keys.
 test-random: programs $(PROGRAMS:%=build/%_prog_test) .venv
