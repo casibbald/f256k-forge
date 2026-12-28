@@ -1,8 +1,9 @@
-; bigload - starts a K2 program that is too big for the K2's own loader ("-").
+; bigload - starts a K2 program with nothing of the K2's own system left in its way.
 ;
-; That loader counts memory in 8 KB blocks with one byte, so it cannot reach the three
-; windows of memory above bank $20, where the big programs of a 2 MB K2 keep their pictures
-; and sound. This one writes there with the 65816's long addresses.
+; For programs made to have the K2 to themselves.  The K2's own loader ("-") leaves colours,
+; sprites and more as they were, and shows a page of its own; this one shows how to play.
+; It reaches the 512 KB that a K2 has with the core it comes with (its processor's long
+; addresses do NOT get to that memory there: they all end in bank zero), 8 KB at a time.
 ;
 ; tools/big_program.py makes a pair of files from such a program: NAME.pgz, which is this
 ; loader, put where the program itself has nothing (LOAD_AT), and NAME.big, the program.
@@ -15,8 +16,8 @@
 ;            (2): n + 4 bytes from so far back; 0, the end of the block. An address of
 ;            $80.... is the end of all. No block crosses a 64 KB bank.
 ;
-; The program then finds the machine as after a cold start: all other memory zero, bank zero
-; straight through, no interrupts, the processor in its 6502 way.
+; The program then finds the machine as after a cold start: all other memory zero, the first
+; 64 KB straight through, no interrupts, the processor in its 6502 way.
 
 ;
 ; Some programs read the card themselves, by the number of the sector, and want a card of their
@@ -62,16 +63,21 @@ where    = $29          ; in the buffer
 have     = $2a          ; bytes in the buffer
 to       = $2b          ; 3
 left     = $2e
-count    = $30          ; 2
+count    = $30
+now      = $31
 back     = $32          ; 2
 start    = $34          ; 2
 stage    = $36          ; 3
 total    = $39          ; 2
-odd      = $3b
 bar      = $3c
 sum      = $3d          ; 2
+odd      = $4c
 old      = $3f          ; 1: a copy of what was there before
 text     = $40          ; 2
+from     = $42          ; 3
+ptr      = $45          ; 2
+into     = $47          ; 2
+slots    = $49          ; 3
 last     = $01c0        ; the last steps, out of the program's way
 
 COLUMNS  = 80
@@ -101,14 +107,6 @@ begin:
 	lda #<says_wait
 	ldx #>says_wait
 	jsr say
-.if NEEDS_ALL
-	jsr enough_memory
-	bcs :+
-	lda #<says_memory
-	ldx #>says_memory
-	jmp fail
-:
-.endif
 	jsr clear_memory
 
 	lda #<event
@@ -221,11 +219,12 @@ more:
 	bcc :+
 	lda left
 :	sta count
-	jsr copy_out
 	lda left
 	sec
 	sbc count
 	sta left
+	jsr copy_out
+	lda left
 	bne more
 	bra piece
 again:
@@ -391,143 +390,216 @@ done:
 .endproc
 
 ; `count` bytes to `to`, which moves on: from the buffer, or from `back` bytes before.
+; Seen for it: at $8000 where they come from, at $a000 where they go.
 copy_again:
-	lda to+2
-	sta move+2
 	lda #1
 	bra copy
 copy_out:
-	stz move+2
 	lda #0
 copy:
 	sta old
-	stz count+1
 	php
 	sei
-	lda to+2
-	sta move+1              ; the bank it goes to
-	clc
-	xce
-	rep #$30
-	.a16
-	.i16
-	lda old
-	and #1
-	bne :+
-	lda where
-	and #$ff
-	clc
-	adc #buffer
-	bra :++
-:	lda to
-	sec
-	sbc back
-:	tax
-	ldy to
+	jsr open_slots
+part:
 	lda count
-	dec
-	phb
-move:	mvn #0, #0
-	plb
-	sty to
-	sep #$30
-	.a8
-	.i8
-	sec
-	xce
+	sta now
+	ldx #to                 ; where they go
+	jsr place
+	sta $0d
+	lda to+1
+	and #$1f
+	ora #$a0
+	sta into+1
+	lda to
+	sta into
+	ldx #into
+	jsr no_further
 	lda old
-	bne :+
-	lda where
+	beq new
+	sec
+	lda to
+	sbc back
+	sta from
+	lda to+1
+	sbc back+1
+	sta from+1
+	lda to+2                ; (never from another 64 KB)
+	sta from+2
+	ldx #from
+	jsr place
+	sta $0c
+	lda from+1
+	and #$1f
+	ora #$80
+	sta ptr+1
+	lda from
+	sta ptr
+	ldx #ptr
+	jsr no_further
+	bra go_on
+new:
 	clc
-	adc count
+	lda where
+	adc #<buffer
+	sta ptr
+	lda #>buffer
+	adc #0
+	sta ptr+1
+	clc
+	lda where
+	adc now
 	sta where
-:	plp
+go_on:
+	ldy #0
+:	lda (ptr),y
+	sta (into),y
+	iny
+	cpy now
+	bne :-
+	clc
+	lda to
+	adc now
+	sta to
+	bcc :+
+	inc to+1
+	bne :+
+	inc to+2
+:	sec
+	lda count
+	sbc now
+	sta count
+	beq :+
+	jmp part
+:	jsr close_slots
+	plp
 	rts
 
-; Zero everywhere the program may keep something: X = a table of from (3), bytes - 2 (2).
+; A = the block of 8 KB that the address at x (3 bytes) is in.
+place:
+	lda 2,x
+	sta total+2
+	lda 1,x
+	asl
+	rol total+2
+	asl
+	rol total+2
+	asl
+	rol total+2
+	lda total+2
+	rts
+
+; now = no more than there is from the pointer at x to the end of its 8 KB.
+no_further:
+	lda 1,x
+	and #$1f
+	cmp #$1f
+	bne :+
+	lda 0,x
+	beq :+
+	eor #$ff
+	inc
+	cmp now
+	bcs :+
+	sta now
+:	rts
+
+open_slots:
+	lda $00
+	sta slots
+	lda #$b3                ; the table in use, for writing
+	sta $00
+	lda $0c
+	sta slots+1
+	lda $0d
+	sta slots+2
+	rts
+close_slots:
+	lda slots+1
+	sta $0c
+	lda slots+2
+	sta $0d
+	lda slots
+	sta $00
+	rts
+
+; Zero everywhere the program may keep something: all blocks from 8 on, and the two pieces
+; of the first 48 KB beside this loader, from the table `clears`: from (2), length (2).
 .proc clear_memory
 	php
 	sei
+	jsr open_slots
+	lda #63
+	sta count
+block:
+	lda count
+	sta $0d
+	lda #$a0
+	sta ptr+1
+	stz ptr
+	ldx #$20
+	lda #0
+	tay
+:	sta (ptr),y
+	iny
+	bne :-
+	inc ptr+1
+	dex
+	bne :-
+	dec count
+	lda count
+	cmp #7
+	bne block
+	jsr close_slots
 	ldx #0
 next:
 	lda clears,x
-	sta to
+	sta ptr
 	lda clears+1,x
-	sta to+1
-	lda clears+2,x
-	sta to+2
-	sta move+1
-	sta move+2
+	sta ptr+1
+	ldy clears+2,x          ; pages and bytes: the bytes first
 	lda clears+3,x
-	sta count
-	lda clears+4,x
-	sta count+1
-	ora count
+	sta now
+	ora clears+2,x
 	beq done
+	phx
 	lda #0
-	sta [to]
+	tax
+	cpy #0
+	beq pages
+:	dey
+	sta (ptr),y
+	cpy #0
+	bne :-
+	plx
 	phx
 	clc
-	xce
-	rep #$30
-	.a16
-	.i16
-	ldx to
-	txy
+	lda ptr
+	adc clears+2,x
+	sta ptr
+	bcc pages
+	inc ptr+1
+pages:
+	ldy #0
+	lda #0
+	ldx now
+	beq :++
+:	sta (ptr),y
 	iny
-	lda count
-	phb
-move:	mvn #0, #0
-	plb
-	sep #$30
-	.a8
-	.i8
-	sec
-	xce
-	plx
+	bne :-
+	inc ptr+1
+	dex
+	bne :-
+:	plx
 	txa
 	clc
-	adc #5
+	adc #4
 	tax
 	bra next
 done:
 	plp
 	rts
 .endproc
-
-; C = 1: the windows at $20, $40 and $60 are there, and each is memory of its own.
-.if NEEDS_ALL
-.proc enough_memory
-	php
-	sei
-	lda #1
-	sta f:$01fff0
-	inc
-	sta f:$21fff0
-	inc
-	sta f:$41fff0
-	inc
-	sta f:$61fff0
-	lda f:$01fff0
-	cmp #1
-	bne no
-	lda f:$21fff0
-	cmp #2
-	bne no
-	lda f:$41fff0
-	cmp #3
-	bne no
-	lda f:$61fff0
-	cmp #4
-	bne no
-	plp
-	sec
-	rts
-no:	plp
-	clc
-	rts
-.endproc
-.endif
 
 ; White on black, and the bar's place.
 .proc clear_screen
@@ -664,6 +736,35 @@ finish:
 	stz IO_CTRL
 	lda #$b3                ; the memory table in use, for writing
 	sta MMU_CTRL
+	ldx #stage              ; the top 8 KB: from where it waited
+	jsr place
+	sta $0c
+	lda #7
+	sta $0f
+	lda #$80
+	sta ptr+1
+	lda #$e0
+	sta into+1
+	stz ptr
+	stz into
+	ldy #0
+:	lda (ptr),y
+	sta (into),y
+	iny
+	bne :-
+	inc ptr+1
+	inc into+1
+	bne :-
+	lda #$80                ; and there it is zero again
+	sta ptr+1
+	ldx #$20
+	lda #0
+:	sta (ptr),y
+	iny
+	bne :-
+	inc ptr+1
+	dex
+	bne :-
 	ldx #7
 :	txa
 	sta $08,x
@@ -678,8 +779,6 @@ finish:
 	bpl :-
 	stz MMU_CTRL
 	stz IO_CTRL
-	lda stage+2
-	sta top+2
 	lda start
 	sta go+1
 	lda start+1
@@ -694,13 +793,9 @@ finish:
 	rep #$30
 	.a16
 	.i16
-	ldx stage
 	jmp last
 
 last_steps:
-	ldy #$e000
-	lda #$1fff
-top:	mvn #0, #0              ; the top 8 KB
 	ldx #__LOAD_AT__
 	stz a:__LOAD_AT__
 	txy
@@ -733,15 +828,14 @@ line:         .word HELP
 says_data:    .byte "Its .dat file is not right: copy it again.", 0
 .endif
 says_play:    .byte "Press a key to play.               ", 0
-says_wait:    .byte "One moment, this is a big one...", 0
+says_wait:    .byte "One moment...", 0
 says_path:    .byte "This one has to be started by its name.", 0
 says_lost:    .byte "Its .big file is not beside it.        ", 0
-says_memory:  .byte "This K2 lacks the memory it needs.", 0
 says_spoiled: .byte "Its .big file could not be read.       ", 0
 white:        .byte $ff,$ff,$ff,0
 grey:         .byte $40,$40,$40,0
 clears:       .include "clears.inc"
-	.byte 0,0,0,0,0
+	.byte 0,0,0,0
 
 .if DATA_SECTORS
 .include "carddata.s"

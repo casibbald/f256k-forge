@@ -66,14 +66,16 @@ flowchart LR
 
 - **Its own path.** The loader passes on what Forge gave it: `argv[0]` is, say, `Games/Action/Xenon 2/xenon2.pgz`, so
   a program can find its files in its own folder.
-- **Programs too big for the loader.** It counts memory in blocks of 8 KB with one byte, so it cannot reach the three
-  windows of memory above bank `$20`: it hangs. `tools/big_program.py` makes a pair of files from such a `.pgz`: a small
+- **Programs that want the K2 to themselves.** `tools/big_program.py` makes a pair of files from such a `.pgz`: a small
   loader of our own under the program's name, and the program, packed, as `.big` beside it. While it loads, the screen
-  shows how to play. Then the K2 is as after a cold start, without its kernel; Reset leads back to Forge. A program
-  that reads a card of its own by the number of the sector can have that card as a file, `NAME.dat`: the loader finds the
-  file on the FAT32 card (`tools/bigload/carddata.s`), refuses it when its size is wrong or it is in pieces, and gives
-  the program the number of its first sector. It needs `ca65`
-  and `ld65` (cc65) to build, and a K2 with 2 MB in four windows, as its first core has it.
+  shows how to play. Then the K2 is as after a cold start, without its kernel. For programs that read the keyboards as
+  the cc8b games do, RUN STOP held for a second leaves them (`tools/bigload/wayout.s`): the K2 starts afresh, with Forge.
+  A program that reads a card of its own by the number of the sector can have that card as a file, `NAME.dat`
+  (`tools/bigload/carddata.s`). `ca65` and `ld65` (cc65) build it.
+- **512 KB, and no long addresses.** On the core a K2 comes with (machine ID `$11`), the 65816 is there, but its long
+  addresses all end in bank zero: `lda $010000` reads `$0000`, and `sta $010000` changes the memory map. Memory above
+  64 KB is only to be had 8 KB at a time through the map, and there are 512 KB of it. Tried on the real K2, 28 December.
+  The emulator `k2emu --core1x` allows more, so a program that runs there need not run on the K2.
 - **An unread answer.** The loader leaves the kernel's "file closed" for the program file unread. A program that
   waits for an answer about its first file must skip it.
 - **No DMA for small copies.** Many small transfers by Vicky's DMA can stop a real K2 for good; emulators do not show

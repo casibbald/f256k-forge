@@ -35,6 +35,19 @@ move Paint Applications/Creativity
 move Editor Applications/Productivity
 move "Wi-Fi Test" Applications/Utilities
 
+# What is not to be there any more: a list beside the community's games, "Games/Kind/Name" a line.  It is in the backup.
+gone=$(dirname "$here")/f256k-community/gone.txt
+if [ -f "$gone" ]; then
+	while read -r one; do
+		case $one in Games/*/*|Applications/*/*) ;; *) continue ;; esac
+		case $one in *..*) continue ;; esac
+		[ -d "$card/$one" ] && [ -d "$kept/$one" ] || continue
+		rm -rf "$card/$one"
+		rmdir "$card/${one%/*}" 2>/dev/null || true
+		echo "Taken off: $one"
+	done < "$gone"
+fi
+
 # Ours, and what others made: the community's games are in a folder of their own beside this one, if there is one.
 others=$(dirname "$here")/f256k-community/card
 rm -f "$here/build/card-wrong"

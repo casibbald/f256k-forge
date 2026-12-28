@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes NAME.pgz and NAME.big from a K2 program the K2's own loader cannot place.
+"""Makes NAME.pgz and NAME.big from a K2 program that wants the K2 to itself.
 
     big_program.py PROGRAM.pgz FOLDER [NAME [HELP.txt]]
 
@@ -13,8 +13,8 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent / 'bigload'
-WINDOWS = (0x000000, 0x200000, 0x400000, 0x600000)      # of 512 KB each
-WINDOW = 0x80000
+MEMORY = 0x80000                # the core a K2 comes with has 512 KB
+LOADER_BELOW = 0x8000           # what is above, the loader uses to look at the rest
 TOP = 0xE000
 
 
@@ -39,11 +39,9 @@ def segments(data):
 
 def check(found, start):
     for a, b in found:
-        end = a + len(b)
-        window = a & ~0x1FFFFF
-        if window not in WINDOWS or end > window + WINDOW:
-            raise SystemExit(f'${a:06x}: outside the memory of a K2')
-        if a < 0x200 or a < TOP and end > 0xC000 and a < 0x10000:
+        if a + len(b) > MEMORY:
+            raise SystemExit(f'${a:06x}: more than the 512 KB of a K2')
+        if a < 0x200 or a < TOP and a + len(b) > 0xC000 and a < 0x10000:
             raise SystemExit(f'${a:06x}: in the way of the K2 itself')
     if not 0x200 <= start < 0xC000:
         raise SystemExit('it starts at a strange place')
@@ -63,19 +61,18 @@ def gaps(found, lowest, highest):
         yield at, highest
 
 
-def assemble(at, clears, all_memory, sectors=0, hole=0):
+def assemble(at, clears, sectors=0, hole=0):
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         (folder / 'clears.inc').write_text(''.join(
-            f'\t.byte ${a & 255:02x},${a >> 8 & 255:02x},${a >> 16:02x},${n & 255:02x},${n >> 8:02x}\n'
+            f'\t.byte ${a & 255:02x},${a >> 8:02x},${n & 255:02x},${n >> 8:02x}\n'
             for a, n in clears))
         (folder / 'link.cfg').write_text(
             f'MEMORY {{ LOW: start=${at:x}, size=$1800, file="low.bin"; ROOM: start=$0, size=0, file=""; }}\n'
             .replace(' ROOM: start=$0, size=0, file="";', '') +
             'SEGMENTS { CODE: load=LOW, type=rw; ROOM: load=LOW, type=bss, define=yes; }\n'
             f'SYMBOLS {{ __LOAD_AT__: type=export, value=${at:x}; }}\n')
-        subprocess.run([os.environ.get('CA65', 'ca65'), '-D', f'NEEDS_ALL={int(all_memory)}',
-                        '-D', f'DATA_SECTORS={sectors}', '-D', f'DATA_HOLE={hole}', '-I', str(folder), str(HERE / 'bigload.s'),
+        subprocess.run([os.environ.get('CA65', 'ca65'), '-D', f'DATA_SECTORS={sectors}', '-D', f'DATA_HOLE={hole}', '-I', str(folder), str(HERE / 'bigload.s'),
                         '-o', 'b.o'], check=True, cwd=folder)
         subprocess.run([os.environ.get('LD65', 'ld65'), '-C', 'link.cfg', 'b.o', '-o', 'b.bin',
                         '-m', 'b.map'], check=True, cwd=folder)
@@ -140,33 +137,64 @@ def unpack(data):
     return bytes(out)
 
 
-def make(data, words='', sectors=0, hole=0, all_memory=False):
+def way_out(data, at):
+    """The program with RUN STOP to leave it: bigload/wayout.s at `at`, where nothing of the program is."""
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        (folder / 'link.cfg').write_text(f'MEMORY {{ LOW: start=${at:x}, size=$140, file="out.bin"; }}\n'
+                                         'SEGMENTS { CODE: load=LOW, type=rw; }\n')
+        subprocess.run([os.environ.get('CA65', 'ca65'), str(HERE / 'wayout.s'), '-o', 'o.o'], check=True, cwd=folder)
+        subprocess.run([os.environ.get('LD65', 'ld65'), '-C', 'link.cfg', 'o.o'], check=True, cwd=folder)
+        code = (folder / 'out.bin').read_bytes()
+    found, start = segments(data)
+    for a, b in found:
+        if a < at + len(code) and at < a + len(b):
+            raise SystemExit('the way out is in the way')
+
+    def call(number, before, after):
+        nonlocal data
+        old = before + after
+        if data.count(old) != 1:
+            raise SystemExit(f'it does not read the keys as we know it: {old.hex()} {data.count(old)}')
+        data = data.replace(old, b'\x20' + (at + 3 * number).to_bytes(2, 'little') + after)
+
+    call(0, b'\xad\xc1\xdd', b'\x4a')                         # lda $ddc1 / lsr
+    first = data.index(b'\xad\xc0\xdd')
+    second = data.index(b'\xad\xc0\xdd', first + 3)
+    if second - first > 6 or data.count(b'\xad\xc0\xdd') != 2:
+        raise SystemExit('it does not read the optical keyboard as we know it')
+    call(1, b'\xad\xc0\xdd', data[first + 3:second])
+    call(2, b'\xad\xc0\xdd', b'')
+    call(3, b'\xad\x00\xdb', b'')
+    call(4, b'\xad\x42\xd6', b'')
+    end = 7 if data[0] == ord('z') else 6
+    if data[0] != ord('Z'):
+        raise SystemExit('only for the 24-bit .pgz')
+    return data[:-end] + at.to_bytes(3, 'little') + len(code).to_bytes(3, 'little') + code + data[-end:]
+
+
+def make(data, words='', sectors=0, hole=0):
     """The two files. A program that reads a card of its own by sectors can have a file for it:
     so many `sectors`, the first one's number to be left in the 4 bytes at `hole`."""
     found, start = segments(data)
     found = [(a, b) for a, b in found if b]
     check(found, start)
-    windows = WINDOWS if all_memory or any(a >= WINDOWS[1] for a, b in found) else WINDOWS[:1]
     low = [(a, b) for a, b in found if a < 0xC000]
     # the loader: in the first gap of bank zero that takes it
-    size = assemble(0x200, [(0, 0)] * 34, len(windows) > 1, sectors, 0x200000)
+    size = assemble(0x200, [(0, 0)] * 2, sectors, 0x200)
     size = size[1] - 0x200
-    for a, b in gaps(low, 0x200, 0xC000):
+    for a, b in gaps(low, 0x200, LOADER_BELOW):
         if b - a >= size:
             at = a
             break
     else:
         raise SystemExit(f'no place for the loader ({size} bytes) in bank zero')
-    # the top 8 KB waits in a gap somewhere above
-    for window in windows:
-        place = next((a for a, b in gaps(found, max(window, 0x10000), window + WINDOW)
-                      for a in [a if (a & 0xFFFF) + 0x2000 <= 0x10000 else (a + 0xFFFF) & ~0xFFFF]
-                      if b - a >= 0x2000), None)
-        if place is not None:
-            stage = place
-            break
-    else:
+    # the top 8 KB waits in a block of its own above
+    used = {n for a, b in found for n in range(a >> 13, (a + len(b) - 1 >> 13) + 1)}
+    free = [n for n in range(8, MEMORY >> 13) if n not in used]
+    if not free:
         raise SystemExit('no place for the top 8 KB to wait')
+    stage = free[0] << 13
     top = bytearray(0x2000)
     for a, b in found:
         if TOP <= a < 0x10000:
@@ -192,13 +220,10 @@ def make(data, words='', sectors=0, hole=0, all_memory=False):
     head = b'BIG1' + start.to_bytes(2, 'little') + stage.to_bytes(3, 'little')
     big = head + (whole // 256).to_bytes(2, 'little') + bytes(out)
 
-    clears = [(0x200, at - 0x200 - 2)] if at > 0x202 else []
-    clears.append((at + size, 0xC000 - at - size - 2))
-    for window in windows:
-        clears += [(window + bank * 0x10000, 0xFFFE) for bank in range(8) if window or bank]
+    clears = [(a, n) for a, n in ((0x200, at - 0x200), (at + size, 0xC000 - at - size)) if n]
     if TOP <= hole < 0x10000:
         hole += stage - TOP
-    code, end = assemble(at, clears, len(windows) > 1, sectors, hole)
+    code, end = assemble(at, clears, sectors, hole)
     if end > at + size:
         raise SystemExit('the loader grew')
     pgz = b'Z' + at.to_bytes(3, 'little') + len(code).to_bytes(3, 'little') + code

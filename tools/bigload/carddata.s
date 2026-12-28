@@ -6,7 +6,7 @@
 spi_ctrl = $dd00
 spi_data = $dd01
 
-packet   = $42          ; 6
+packet   = $d0          ; 6
 speed    = $48          ; 2: slow, 0: fast
 sect     = $49          ; 4: which sector
 held     = $4d          ; 4: which one is in `sector`
@@ -44,7 +44,7 @@ find_data:
 	bcs :+
 	ldx #3
 @put:	lda sect,x
-	sta f:DATA_HOLE,x
+	sta DATA_HOLE,x
 	dex
 	bpl @put
 	stz spi_ctrl
