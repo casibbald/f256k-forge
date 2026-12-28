@@ -711,6 +711,7 @@ finish:
 	ldx #0
 :	stz $d100,x             ; bitmaps
 	stz $d200,x             ; tiles
+	stz $d280,x             ; and where their pictures are
 	inx
 	cpx #$40
 	bne :-
