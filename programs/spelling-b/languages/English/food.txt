@@ -1,0 +1,61 @@
+level=1
+egg;I ate a boiled ___.
+jam;Put some ___ on your toast.
+pie;Grandma baked an apple ___.
+tea;A cup of hot ___.
+nut;The squirrel cracked a ___.
+ham;A slice of ___ and a slice of cheese.
+milk;A kitten drinks ___.
+cake;Blow out the candles on the ___.
+soup;Eat the ___ with a spoon.
+rice;In China they eat ___ with sticks.
+corn;The yellow ___ turned into popcorn.
+pear;The ___ is green and sweet, like an apple with a neck.
+level=2
+apple;An ___ a day keeps the doctor away.
+bread;Toast is made from ___.
+juice;A glass of orange ___.
+lemon;The ___ is yellow and sour.
+grape;Wine is made from this fruit: the ___.
+honey;Bears love to eat ___.
+pizza;The ___ came in a flat box.
+salad;Tomatoes and cucumbers make a ___.
+sugar;Do not put so much ___ in your tea.
+peach;The ___ has a soft, furry skin.
+onion;Cutting an ___ makes you cry.
+melon;A slice of cold ___ on a hot day.
+level=3
+orange;Peel the ___ before you eat it.
+banana;The monkey peeled a ___.
+carrot;A snowman's nose is a ___.
+cheese;The mouse stole the ___.
+butter;Spread ___ on your bread.
+cherry;There is a red ___ on top of the cake.
+potato;Chips are made from a ___.
+tomato;Ketchup is made from the ___.
+pepper;Salt and ___ are on the table.
+yoghurt;Bulgaria is famous for its ___.
+biscuit;I dipped my ___ in my milk.
+pancake;Toss the ___ and catch it in the pan!
+level=4
+chocolate;The hot sun melted my ___.
+breakfast;We eat ___ in the morning.
+sandwich;Two slices of bread make a ___.
+cucumber;The ___ is long, green and full of water.
+pineapple;The ___ has a prickly skin and a green top.
+spaghetti;The ___ slid off my fork.
+sausage;The dog ran away with a ___.
+mushroom;Some say a gnome lives under every ___.
+pumpkin;Cinderella's coach was once a ___.
+lollipop;A ___ is a sweet on a stick.
+level=5
+strawberry;The ___ is red, with tiny seeds outside.
+vegetable;A cabbage is a ___.
+watermelon;A ___ is green outside and red inside.
+marshmallow;Toast a ___ over the camp fire.
+cauliflower;The ___ looks like a white brain.
+mayonnaise;Eggs and oil make ___.
+raspberry;The ___ is a soft red fruit on a prickly bush.
+delicious;Thank you, the dinner was ___!
+restaurant;The waiter in the ___ brought the menu.
+ingredients;Flour, eggs and milk are the ___ of a pancake.

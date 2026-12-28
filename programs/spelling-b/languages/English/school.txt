@@ -1,0 +1,61 @@
+level=1
+pen;I write with a ___.
+map;The ___ shows the way.
+bag;My books are in my ___.
+ink;The blue ___ made a spot on my page.
+sum;Two and two is an easy ___.
+book;I am reading a good ___.
+desk;I sit at my ___ in class.
+read;Can you ___ this word?
+bell;The ___ rings: school is over.
+page;Turn the ___ and read on.
+line;Draw a straight ___.
+word;Look it up if you do not know this ___.
+level=2
+class;There are twenty children in my ___.
+write;We ___ with a pencil.
+paper;Books are made of ___.
+chalk;The teacher writes on the board with ___.
+learn;We go to school to ___.
+story;Tell us a ___ before we sleep.
+ruler;Measure the line with a ___.
+paint;Dip your brush in the ___.
+music;We sing and play in the ___ lesson.
+think;Stop and ___ before you answer.
+spell;Can you ___ your name?
+count;Close your eyes and ___ to ten.
+level=3
+school;We learn to read at ___.
+pencil;Sharpen your ___.
+number;Seven is my lucky ___.
+letter;A is the first ___.
+friend;You can tell a secret to a ___.
+lesson;Our first ___ today is maths.
+answer;Put up your hand if you know the ___.
+rubber;Take a ___ and make the mistake go away.
+picture;Draw a ___ of your family.
+teacher;The ___ wrote on the board.
+history;Kings and battles are in our ___ book.
+science;We mix, measure and look closely in ___.
+level=4
+question;Put up your hand to ask a ___.
+homework;The dog ate my ___!
+notebook;I wrote it down in my ___.
+sentence;A ___ ends with a full stop.
+scissors;Cut the paper with ___.
+computer;I am playing on a ___.
+keyboard;You type on a ___.
+language;English is a ___.
+library;You can borrow books from the ___.
+alphabet;The ___ goes from A to Z.
+level=5
+dictionary;Look the word up in a ___.
+mathematics;Adding and taking away are ___.
+geography;We learn about rivers and countries in ___.
+knowledge;Books are full of ___.
+calculator;Do the sum in your head, not on a ___.
+playground;We run about in the ___ between lessons.
+experiment;The ___ in the science room went bang!
+paragraph;Start a new ___ on a new line.
+exercise;Do the next ___ on page nine.
+vocabulary;All the words you know are your ___.

@@ -1,0 +1,61 @@
+level=1
+run;Can you ___ faster than me?
+win;We scored more goals, so we ___!
+toy;The robot is my best ___.
+bat;Hit the ball with the ___.
+fun;The party was great ___.
+ball;Kick the ___ into the goal.
+game;Chess is a ___ for two.
+jump;How high can you ___?
+swim;Fish can ___ and birds can fly.
+kite;The ___ flies on a long string.
+drum;Bang the ___!
+doll;She put a dress on her ___.
+level=2
+chess;The king is a piece in ___.
+dance;Put on some music and ___!
+skate;We ___ on the frozen lake.
+climb;Monkeys ___ trees.
+score;What is the ___? Two to one!
+throw;Now ___ the ball to me.
+catch;Throw me the ball and I will ___ it.
+medal;The winner gets a gold ___.
+piano;The ___ has black and white keys.
+cards;Shuffle the ___ and deal.
+robot;The ___ says beep.
+party;Ten friends came to my birthday ___.
+level=3
+player;Every ___ has a number on his shirt.
+soccer;Another name for football is ___.
+tennis;In ___ the ball goes over a net.
+hockey;In ice ___ they chase a puck.
+puzzle;One piece of the ___ is missing.
+guitar;The ___ has six strings.
+violin;Play the ___ with a bow.
+racing;The cars are ___ round the track.
+winner;The ___ stands on the highest step.
+balloon;The ___ went pop!
+trumpet;Blow the ___ as loud as you can.
+whistle;The referee blew his ___.
+level=4
+football;Eleven play in a ___ team.
+swimming;Take your goggles: we are going ___.
+running;I am out of breath from ___.
+cartoon;We watched a funny ___ with a mouse.
+trampoline;I can jump over the fence from the ___.
+gymnast;The ___ walked along the beam.
+stadium;The ___ is full of fans.
+birthday;I am nine on my next ___.
+skeleton;I dressed up as a ___ for the party.
+costume;My pirate ___ has a hat and a sword.
+level=5
+basketball;Tall people are good at ___.
+volleyball;We play ___ over a net on the beach.
+skateboard;He did a trick on his ___.
+competition;She won first prize in the ___.
+gymnastics;Rolls and handstands are part of ___.
+goalkeeper;The ___ caught the ball.
+celebrate;Let us ___ with a cake!
+instrument;A flute is a musical ___.
+orchestra;The ___ has violins, horns and drums.
+wrestling;Two big men are ___ in the ring.

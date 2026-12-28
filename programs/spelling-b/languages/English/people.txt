@@ -1,0 +1,61 @@
+level=1
+mum;I love my ___ and dad.
+dad;My mum and my ___ took me to the zoo.
+boy;The ___ kicked his ball.
+girl;The ___ rode her bike.
+man;The old ___ has a white beard.
+baby;The ___ cries for its milk.
+king;The ___ wears a crown.
+aunt;My mother's sister is my ___.
+cook;The ___ put salt in the soup.
+team;Our football ___ won!
+twin;She looks just like her ___.
+vet;Take the sick dog to the ___.
+level=2
+uncle;My father's brother is my ___.
+queen;The ___ sits on her throne.
+nurse;The ___ put a plaster on my knee.
+baker;The ___ gets up early to make the bread.
+pilot;The ___ flies the plane.
+child;Every ___ in the class got a book.
+clown;The ___ has a red nose and big shoes.
+judge;The ___ sent the thief to prison.
+diver;The ___ found a wreck under the sea.
+guard;The ___ stands at the palace gate.
+thief;Stop that ___! He has my bag.
+actor;The ___ learned his words for the play.
+level=3
+family;Everybody in my ___ came to lunch.
+sister;My brother and my ___ are twins.
+father;My ___ is taller than my mother.
+mother;The chick runs to its ___.
+brother;My ___ and I share a room.
+doctor;The ___ looked at my throat.
+farmer;The ___ milks the cows.
+singer;The ___ has a beautiful voice.
+sailor;The ___ climbed up the mast.
+people;The square was full of ___.
+dentist;The ___ looks after your teeth.
+builder;The ___ laid the bricks in a row.
+level=4
+scientist;The ___ looked into the microscope.
+musician;The ___ plays the violin.
+magician;The ___ pulled a rabbit out of a hat.
+detective;The ___ followed the footprints.
+postman;The ___ brought me a letter.
+engineer;An ___ builds bridges.
+president;The ___ spoke to the whole country.
+champion;The winner is the ___!
+gardener;The ___ cut the hedge.
+fireman;The ___ climbed the ladder to the burning roof.
+level=5
+grandmother;My mother's mother is my ___.
+photographer;Smile for the ___!
+policeman;The ___ stopped the cars.
+electrician;The lights are broken: call an ___.
+hairdresser;The ___ cut my hair too short.
+journalist;The ___ writes for a newspaper.
+programmer;A ___ writes games for the computer.
+archaeologist;The ___ dug up an old pot.
+architect;The ___ drew the plans of our house.
+librarian;The ___ helped me find the book.

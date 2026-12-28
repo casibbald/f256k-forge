@@ -1,0 +1,61 @@
+level=1
+bus;We go to town by ___.
+car;Dad drives the ___.
+van;The boxes went into the back of the ___.
+jet;The ___ left a white line in the sky.
+road;Look both ways before you cross the ___.
+ship;The ___ crossed the ocean.
+boat;We row the ___ on the lake.
+bike;Put on your helmet and ride your ___.
+taxi;Wave at the yellow ___ to make it stop.
+sail;The wind fills the ___ of the boat.
+tent;We slept in a ___ in the woods.
+park;We fed the ducks in the ___.
+level=2
+train;The ___ runs on rails.
+truck;The big ___ carries bricks.
+plane;The ___ flew above the clouds.
+wheel;A unicycle has only one ___.
+hotel;We stayed in a ___ by the sea.
+bridge;A ___ goes over the river.
+coach;Forty of us went to the museum by ___.
+canoe;We paddled down the river in a ___.
+wagon;The horse pulls the ___.
+petrol;The car stopped: it had no more ___.
+beach;We lay on the ___ all day.
+map;Fold up the ___: I know the way.
+level=3
+street;Our house is on a quiet ___.
+ticket;Show your ___ to the driver.
+castle;The queen lives in a ___.
+market;We buy fresh fruit at the ___.
+museum;There is a dinosaur in the ___.
+engine;The ___ of the old car roared.
+rocket;The ___ is going to the moon.
+subway;The ___ runs under the city.
+tunnel;It is dark: the train is in a ___.
+village;A ___ is smaller than a town.
+journey;It was a long ___ over the mountains.
+station;The train is waiting in the ___.
+level=4
+airport;The plane landed at the ___.
+airplane;An ___ has two wings and a tail.
+bicycle;A ___ has two wheels.
+country;Bulgaria is a ___ in Europe.
+holiday;We went to the sea for our ___.
+suitcase;Pack your clothes in a ___.
+passport;Show your ___ at the border.
+motorbike;The ___ is louder than a car.
+submarine;The ___ dives under the waves.
+adventure;The pirates set off on an ___.
+level=5
+helicopter;The ___ can stand still in the air.
+passenger;Every ___ must wear a seat belt.
+ambulance;The ___ took him to hospital.
+skyscraper;The ___ has a hundred floors.
+lighthouse;The ___ shows ships the way at night.
+parachute;She jumped from the plane with a ___.
+crossroads;Turn left at the ___.
+underground;The ___ is the fastest way through London.
+destination;We have reached our ___: everybody out!
+binoculars;I saw the ship through my ___.

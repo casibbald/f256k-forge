@@ -117,7 +117,7 @@ DRAFTS_SIM := $(SIM) build/drafts.pgz build/drafts_prog_test
 SUMS_SIM  := $(SIM) build/sums.pgz build/sums_prog_test
 SPELL_SIM := $(SIM) build/spelling.pgz build/spelling_prog_test
 SPELL_AT  := /Games/Educational/Spelling B
-SPELL_CARD := $(foreach l,Bulgarian English,"$(SPELL_AT)/$(l)/words.txt=$(DIR_spelling)/languages/$(l)/words.txt")
+SPELL_CARD := $(foreach l,Bulgarian English,$(foreach f,$(notdir $(wildcard $(DIR_spelling)/languages/$(l)/*.txt)),"$(SPELL_AT)/$(l)/$(f)=$(DIR_spelling)/languages/$(l)/$(f)"))
 CHILD     := /System/names.txt=tests/child/names.txt
 SUMS_KEYS := 1<enter><enter>2<bs>30<enter><enter>9<enter><enter><20>8<enter><20>99<enter><enter><stop>
 test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
@@ -146,9 +146,10 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(DRAFTS_SIM) "<enter><right><right><enter><bs><enter><enter><30>h<enter><enter><30>tb<tab><enter><enter><30><stop><up><up><right><up><up><right><up><right><stop>" $(CHILD) /System/1-drafts.txt=tests/child/1-drafts.txt
 	$(DRAFTS_SIM) "<up><up><up><up><left><up><right><up><right><up><up><enter><enter><enter><tab><enter><enter>b<tab><enter><tab><enter>tt<stop>" $(CHILD) /System/1-drafts.txt=tests/child/1-drafts.txt
 	$(SUMS_SIM) "<enter>56<enter><enter>1<enter><enter><stop><up><enter><stop><stop>" $(CHILD) /System/1-sums.txt=tests/child/1-sums.txt
-	$(SPELL_SIM) "<enter><100>aeiourstlnhmcdb<right><down><right><enter><up><up><left><bs><down><enter><stop><up><right><enter><up><up><up><right><down><down><down><down><enter><stop><stop>" $(SPELL_CARD) $(CHILD) /System/1-spelling.txt=tests/child/1-spelling.txt
-	$(SPELL_SIM) "<down><right><down><right><left><down><right><down><enter><down><enter>aeio<left>uzx<right>q<bs><bs>eo<60><enter>aeiourstlnhmcdb<enter><30>aeiourstlnhmcdb<enter><stop><up><up><up><up><right><down><down><down><down><enter>zxqwvkjy<60><enter>aeiourstln<down><right><enter><up><left><enter><stop><stop>" $(SPELL_CARD)
-	$(SPELL_SIM) "<up><up><up><right><down><down><down><enter><100>zxq<bs><bs><bs><bs>aaeeiioourstlnhmcdb<bs><enter><stop><stop>" $(SPELL_CARD)
+	$(SPELL_SIM) "<enter><100>aeioustrnlhdcmpbgkwyfvjxqz<enter><100>aeioustrnlhdcmpbgkwyfvjxqz<enter><80>aeioustrnlhdcmpbgkwyfvjxqz<enter><stop><up><up><right><enter><80>aeioustrnlhdcmpbgkwyfvjxqz<enter><80><right>aeioustrnlhdcmpbgkwyfvjxqz<enter><stop>" $(SPELL_CARD) $(CHILD) /System/1-spelling.txt=tests/child/1-spelling.txt
+	$(SPELL_SIM) "<up><up><up><up><left><up><enter><right><enter><enter>aeiou<bs><bs><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><enter>zz<down><right><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><space><enter><space><space><space><space><space><space><space><space><space><space><space><space><space><space><left><tab><space><space><space><space><space><space><space><space><space><space><space><space><space><space><enter><enter><stop>" $(SPELL_CARD) $(CHILD) /System/1-spelling.txt=tests/child/1-spelling.txt
+	$(SPELL_SIM) "<up><up><up><up><right><right><down><down><down><down><enter>aeioustrnlhdcmpbgkwyfvjxqz<enter><30><right>zq<bs><bs><up><down><enter><stop><up><up><up><up><right><up><up><right><down><down><down><down><down><down><enter><80>aeioustrnlhdcmpbgkwyfvjxqz<enter><stop><stop>" $(SPELL_CARD)
+	$(SPELL_SIM) "<up><up><up><up><left><down><down><down><down><enter>eeaq<bs><right>x<right>iaou<enter><stop><up><up><up><up><left><down><down><down><down><enter>aeioustrnlhdcmpbgkwyfvjxqzaeioustrnlhdcmpbgkwyfvjxqz<enter><stop><stop>" $(SPELL_CARD)
 
 # The same with random keys.
 test-random: programs $(PROGRAMS:%=build/%_prog_test) .venv

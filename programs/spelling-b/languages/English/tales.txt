@@ -1,0 +1,61 @@
+level=1
+hat;The wizard wears a pointed ___.
+elf;The ___ has pointed ears and helps Santa.
+hero;The ___ saved the city.
+wand;The fairy waved her magic ___.
+cave;The bear sleeps in a dark ___.
+wish;The genie gave him one more ___.
+gold;The dragon sleeps on a heap of ___.
+nest;The dragon laid eggs in its ___.
+ring;The prince put a ___ on her finger.
+wolf;The big bad ___ blew the house down.
+frog;Kiss the ___ and it will be a prince.
+map;An X on the ___ marks the spot.
+level=2
+witch;The ___ flies on a broom.
+ghost;The ___ walks through the wall and says boo.
+magic;Abracadabra is a ___ word.
+giant;Jack climbed up to the ___ in the clouds.
+sword;The knight pulled out his ___.
+crown;The king has a gold ___ on his head.
+fairy;The tooth ___ comes at night.
+troll;A ___ lives under the bridge.
+tower;Rapunzel sits in a high ___.
+beast;Beauty and the ___.
+dwarf;Grumpy is a ___ with a beard.
+wizard;The ___ turned him into a toad.
+level=3
+dragon;The ___ breathes fire.
+pirate;The ___ has a wooden leg and a parrot.
+knight;The ___ wears armour.
+prince;Cinderella danced with the ___.
+potion;Drink this ___ and you can fly.
+secret;Shh! It is a ___.
+castle;The ghost lives in an old ___.
+shield;The knight held up his ___.
+mermaid;The ___ has a tail like a fish.
+unicorn;The ___ has a horn on its head.
+vampire;The ___ is afraid of garlic.
+monster;There is a ___ under my bed!
+level=4
+princess;The ___ kissed the frog.
+treasure;The pirates buried their ___.
+necklace;She wore a ___ of pearls.
+prisoner;The ___ dug a tunnel under the wall.
+invisible;Nobody can see me: I am ___!
+werewolf;At full moon he turns into a ___.
+gingerbread;Hansel ate the witch's ___ house.
+labyrinth;The monster waits in the middle of the ___.
+skeleton;A ___ jumped out of the coffin.
+haunted;Nobody sleeps in the ___ house.
+level=5
+enchanted;The whole forest was ___.
+stepmother;Snow White had a wicked ___.
+broomstick;Climb on the ___ and hold on tight!
+mysterious;A ___ light shone in the empty house.
+crocodile;Captain Hook is afraid of the ___.
+transformed;The pumpkin was ___ into a coach.
+disappeared;The genie ___ in a puff of smoke.
+courageous;The ___ mouse stood up to the lion.
+cauldron;The witch stirs her ___.
+Cinderella;The glass shoe belongs to ___.

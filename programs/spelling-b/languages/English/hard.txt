@@ -1,0 +1,61 @@
+level=1
+who;Knock, knock! ___ is there?
+two;One and one is ___.
+one;I have ten fingers but only ___ nose.
+any;There is not ___ milk left.
+said;Yes, ___ the king.
+does;What ___ this button do?
+once;___ upon a time there was a king.
+they;Where did ___ go?
+come;Please ___ here.
+some;May I have ___ more?
+what;___ is your name?
+give;Please ___ it back to me.
+level=2
+knee;He fell and hurt his ___.
+lamb;Mary had a little ___.
+eight;An octopus has ___ arms.
+their;The children put on ___ coats.
+which;Tell me ___ one you want.
+wrong;Two and two is five: that is ___.
+night;Sleep well: good ___!
+could;I wish I ___ fly.
+laugh;That joke made me ___.
+enough;Stop, that is ___!
+quiet;Be ___: the baby is asleep.
+knock;Please ___ before you come in.
+level=3
+people;Many ___ live in the city.
+because;I stayed in bed ___ I was ill.
+answer;I asked, but he did not ___.
+caught;The cat ___ a mouse.
+listen;Be quiet and ___ to me.
+friend;My best ___ lives next door.
+thought;I ___ you were at home.
+through;The ball flew ___ the window.
+tomorrow;Today is Monday, so ___ is Tuesday.
+Tuesday;The day after Monday is ___.
+minute;Wait a ___, I am coming.
+colour;What ___ are your eyes?
+level=4
+Wednesday;The day after Tuesday is ___.
+February;The shortest month is ___.
+different;No two snowflakes are the same: each is ___.
+favourite;Blue is my ___ colour.
+beautiful;What a ___ sunset!
+dangerous;It is ___ to play on the road.
+important;It is ___ to wash your hands.
+Christmas;We put up a tree at ___.
+believe;Do you ___ in ghosts?
+business;Mind your own ___!
+level=5
+necessary;Food and water are ___ to live.
+definitely;I am ___ coming to your party.
+separate;Keep the red socks ___ from the white ones.
+immediately;Come here ___, not in five minutes!
+rhythm;Clap your hands to the ___ of the drum.
+beginning;Start again from the ___.
+tongue;That word is on the tip of my ___.
+accidentally;I ___ sat on your hat.
+unfortunately;We ran, but ___ we missed the bus.
+restaurant;We ate at a ___ for my birthday.

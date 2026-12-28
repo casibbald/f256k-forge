@@ -1,0 +1,61 @@
+level=1
+cat;The ___ says miaow.
+dog;The ___ wags its tail.
+pig;The ___ rolls in the mud.
+cow;The ___ gives us milk.
+fox;The ___ is red, with a bushy tail.
+hen;The ___ laid an egg.
+bee;The ___ makes honey.
+ant;The tiny ___ carries a crumb to its nest.
+bat;The ___ sleeps upside down in a cave.
+duck;The ___ says quack.
+frog;The green ___ jumps into the pond.
+goat;The ___ has horns and a beard.
+level=2
+lion;The ___ roars.
+bear;The ___ sleeps all winter.
+wolf;The ___ howls at the moon.
+horse;The ___ gallops over the field.
+sheep;Wool comes from ___.
+tiger;The ___ has orange and black stripes.
+zebra;The ___ has black and white stripes.
+snake;The ___ has no legs.
+mouse;The cat chased the ___.
+shark;Look out: I see the fin of a ___!
+whale;The blue ___ is the biggest animal of all.
+eagle;The ___ builds its nest high on a rock.
+level=3
+monkey;The ___ swings from tree to tree.
+rabbit;The ___ has long ears.
+turtle;The ___ carries its house on its back.
+spider;The ___ sits in its web.
+parrot;The pirate's ___ can talk.
+donkey;The ___ is smaller than a horse and says hee-haw.
+beaver;The ___ builds a dam across the stream.
+lizard;The ___ lost its tail and grew a new one.
+camel;The ___ has a hump and lives in the desert.
+gorilla;The ___ beats its chest.
+penguin;The ___ is a bird that cannot fly.
+giraffe;The ___ has a very long neck.
+level=4
+elephant;The ___ has a long trunk.
+dolphin;The ___ jumps out of the sea and whistles.
+octopus;An ___ has eight arms.
+squirrel;The ___ hides nuts for the winter.
+hedgehog;The ___ rolls into a ball of spines.
+kangaroo;The ___ keeps its baby in a pouch.
+leopard;The ___ is a big cat with spots.
+ostrich;The ___ is the fastest bird on two legs.
+crocodile;The ___ has many sharp teeth.
+butterfly;A caterpillar turns into a ___.
+level=5
+hippopotamus;The ___ yawns in the river all day.
+rhinoceros;The ___ has a horn on its nose.
+chimpanzee;The ___ uses a stick to catch ants.
+caterpillar;The ___ eats leaves until it can fly.
+grasshopper;The green ___ sings with its legs.
+salamander;The ___ is black, with yellow spots.
+woodpecker;The ___ knocks on the tree with its beak.
+nightingale;The ___ sings its song in the dark.
+tarantula;The ___ is a huge, hairy spider.
+jellyfish;Do not touch a ___: it stings.

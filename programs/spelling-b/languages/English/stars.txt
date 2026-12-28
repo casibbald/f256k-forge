@@ -1,0 +1,61 @@
+level=1
+star;Make a wish on a falling ___.
+moon;The ___ shines at night.
+hot;Do not touch the stove: it is ___.
+air;We breathe ___.
+red;Mars is the ___ planet.
+gas;The balloon is full of ___.
+day;The sun comes up and the ___ begins.
+dark;The owl sees well in the ___.
+fire;The ___ keeps us warm.
+iron;A magnet pulls ___.
+gold;The ring is made of ___.
+year;There are twelve months in a ___.
+level=2
+night;Owls fly at ___.
+space;There is no air in ___.
+earth;Our planet is called ___.
+comet;The ___ has a long tail of ice.
+light;Nothing is faster than ___.
+metal;Coins are made of ___.
+steam;Boiling water turns into ___.
+smoke;Where there is ___ there is fire.
+alien;The green ___ came out of the flying saucer.
+laser;The ___ is a thin, strong beam.
+orbit;The moon is in ___ around the Earth.
+glass;The window is made of ___.
+level=3
+planet;Saturn is a ___ with rings.
+silver;Second place gets a ___ medal.
+magnet;The ___ sticks to the fridge.
+oxygen;We need the ___ in the air to live.
+shadow;My ___ is long in the evening.
+circle;A wheel is a ___.
+square;A ___ has four equal sides.
+minute;There are sixty seconds in a ___.
+energy;Eat well and you will have ___.
+battery;The toy stopped: the ___ is empty.
+machine;The washing ___ is spinning.
+crystal;A ___ of salt is a tiny cube.
+level=4
+astronaut;The ___ walked on the moon.
+spaceship;The ___ is ready to fly to Mars.
+universe;All the stars and planets are in the ___.
+satellite;The ___ sends pictures from space.
+telescope;Look at the stars through a ___.
+triangle;A ___ has three sides.
+dinosaur;The ___ died out long ago.
+invention;The wheel was a great ___.
+electric;An ___ car has no exhaust.
+diamond;The ___ is the hardest stone.
+level=5
+microscope;You can see germs through a ___.
+electricity;The lamp needs ___ to shine.
+gravity;Things fall down because of ___.
+laboratory;The scientist works in a ___.
+constellation;The Great Bear is a ___.
+thermometer;The ___ shows how hot it is.
+tyrannosaurus;The ___ had tiny arms and huge teeth.
+meteorite;The ___ fell from space and made a hole.
+chemistry;Mixing things in test tubes is ___.
+discovery;The scientist made a great ___.

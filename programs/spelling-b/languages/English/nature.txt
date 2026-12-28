@@ -1,0 +1,61 @@
+level=1
+sun;The ___ is hot and yellow.
+sky;The ___ is blue today.
+sea;Whales live in the ___.
+ice;Water freezes to ___.
+mud;The pig is covered in ___.
+fog;I cannot see the road: the ___ is thick.
+tree;The apple grew on a ___.
+rain;Take a coat: here comes the ___.
+snow;We made a man of ___.
+wind;The ___ blew my hat away.
+leaf;A ___ fell from the tree.
+rose;A ___ has thorns.
+level=2
+cloud;Rain falls from a dark ___.
+storm;There was thunder in the ___.
+beach;We built a sandcastle on the ___.
+ocean;The ___ is wide and deep.
+river;The ___ runs down to the sea.
+stone;He threw a ___ into the pond.
+grass;The cow eats green ___.
+plant;Water the ___ or it will dry out.
+field;The farmer ploughs his ___.
+earth;The worm lives in the ___.
+frost;There is white ___ on the grass this morning.
+waves;The ___ knocked down our sandcastle.
+level=3
+flower;The bee flew to the ___.
+winter;It snows in ___.
+summer;We swim in the sea in ___.
+spring;Flowers come out in ___.
+autumn;Leaves fall in ___.
+forest;Many trees together make a ___.
+island;An ___ has water all around it.
+desert;There is only sand in the ___.
+branch;The bird sat on a ___ of the tree.
+valley;The village lies in a ___ between two hills.
+rainbow;A ___ has seven colours.
+volcano;Hot lava runs down the ___.
+level=4
+mountain;They climbed to the top of the ___.
+sunshine;Plants need water and ___.
+thunder;First the flash, then the ___.
+lightning;The ___ struck a tall tree.
+snowflake;No ___ looks like another.
+sunflower;The tall yellow ___ turns to the sun.
+waterfall;The river jumps over the rocks: a ___!
+seashell;Put a ___ to your ear and hear the sea.
+hurricane;The ___ tore the roofs off the houses.
+blossom;In April the cherry trees are white with ___.
+level=5
+earthquake;The ground shook in the ___.
+temperature;The ___ fell below zero.
+wilderness;Nobody lives out there in the ___.
+environment;Clean air and water are good for the ___.
+thunderstorm;The dog hides under the bed in a ___.
+avalanche;An ___ of snow rushed down the mountain.
+rainforest;Parrots and monkeys live in the ___.
+dandelion;Blow on the ___ and its seeds fly away.
+horizon;The ship went over the ___.
+atmosphere;The air around the Earth is its ___.

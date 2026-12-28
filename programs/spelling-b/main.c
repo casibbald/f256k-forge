@@ -1,6 +1,7 @@
 /* Spelling B on the Foenix F256K2: oscar64 (f256k-support branch) + f256lib-oscar64.  One translation unit.
  * The words of a level are kept at $A000 (words.c). */
 #include "../kit/machine.h"
+#define ICONS_PACKED
 #define PROG_FOLDER "Games/Educational/Spelling B"
 #include "spell.h"
 #include "gen_assets.h"         /* this program's own: it keeps src/gen_assets.h out */

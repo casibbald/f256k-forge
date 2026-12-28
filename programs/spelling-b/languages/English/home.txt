@@ -1,0 +1,61 @@
+level=1
+bed;I sleep in my ___.
+cup;A ___ of hot chocolate.
+key;The ___ opens the door.
+box;What is in the ___?
+mat;Wipe your feet on the ___.
+pan;Fry the egg in a ___.
+door;Knock on the ___.
+lamp;Switch on the ___: it is dark.
+sofa;Three of us can sit on the ___.
+bath;Splash! I am in the ___.
+sock;There is a hole in my ___.
+wall;The picture hangs on the ___.
+level=2
+house;A snail carries its ___.
+plate;Put the food on your ___.
+spoon;I eat soup with a ___.
+knife;Be careful: the ___ is sharp.
+table;Dinner is on the ___.
+chair;Sit down on the ___.
+clock;The ___ on the wall says noon.
+light;Turn off the ___ and go to sleep.
+towel;Dry yourself with a ___.
+floor;Your clothes are all over the ___!
+stairs;Do not run down the ___.
+broom;Sweep the kitchen with a ___.
+level=3
+window;Look out of the ___.
+garden;Carrots grow in the ___.
+mirror;I see my face in the ___.
+pillow;Put your head on the ___ and dream.
+carpet;Aladdin has a flying ___.
+candle;Light the ___: the lamp is broken.
+bucket;Fill the ___ with water.
+basket;Put the eggs in a ___.
+drawer;The spoons are in the top ___.
+kettle;The ___ whistles when the water boils.
+kitchen;Something smells good in the ___.
+blanket;I am cold: give me a warm ___.
+level=4
+umbrella;It is raining: open your ___.
+bathroom;Brush your teeth in the ___.
+bedroom;Tidy up your ___!
+curtain;Close the ___: the sun is in my eyes.
+chimney;Smoke comes out of the ___.
+cupboard;The cups are in the ___.
+furniture;Tables and chairs are ___.
+telephone;The ___ rang, and I answered it.
+slippers;I wear soft ___ on my feet at home.
+wardrobe;Hang your coat in the ___.
+level=5
+television;We watched a film on ___.
+refrigerator;Milk stays cold in the ___.
+neighbour;Our ___ lives next door.
+toothbrush;Put some paste on your ___.
+staircase;The ___ goes round and round, up to the tower.
+microwave;Warm it up in the ___ for one minute.
+screwdriver;Dad needs a ___ to mend the toy.
+fireplace;The cat sleeps in front of the ___.
+apartment;We live in an ___ on the third floor.
+lightbulb;Change the ___: it has gone out.

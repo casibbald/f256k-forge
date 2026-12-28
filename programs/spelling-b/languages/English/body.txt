@@ -1,0 +1,61 @@
+level=1
+leg;The flamingo stands on one ___.
+arm;Your hand is at the end of your ___.
+ear;She whispered a secret in my ___.
+eye;You see with your ___.
+lip;I bit my ___ when I fell.
+toe;Ow! You stood on my ___.
+sad;She cried because she was ___.
+hand;There are five fingers on a ___.
+foot;I put a sock on my ___.
+nose;You smell with your ___.
+hair;Brush your ___ before school.
+back;Carry me on your ___!
+level=2
+mouth;Open your ___ and say ah.
+teeth;Brush your ___ twice a day.
+thumb;The ___ is the shortest of the fingers.
+elbow;Your arm bends at the ___.
+heart;Your ___ goes faster when you run.
+brain;You think with your ___.
+happy;A birthday makes me ___.
+angry;The bull was ___ and ran at us.
+tired;I am so ___ that I could sleep all day.
+brave;The ___ knight fought the dragon.
+smile;Say cheese and ___!
+blood;The ___ in your body is red.
+level=3
+finger;She wears a ring on her ___.
+tongue;The frog catches flies with its ___.
+throat;I have a cold and a sore ___.
+muscle;Show me the ___ in your arm!
+hungry;Is dinner ready? I am ___.
+thirsty;Drink some water if you are ___.
+afraid;I am not ___ of the dark.
+sneeze;Pepper makes me ___.
+stomach;I ate too much: my ___ hurts.
+freckles;She has little brown ___ on her nose.
+bored;There is nothing to do: I am ___.
+clever;The ___ fox tricked the crow.
+level=4
+shoulder;The parrot sits on the pirate's ___.
+eyebrow;He lifted one ___ in surprise.
+forehead;Feel my ___: do I have a fever?
+skeleton;All your bones together are your ___.
+stronger;Lift weights and you will get ___.
+excited;The day before the holiday we were so ___!
+worried;Mum was ___ because we were late.
+surprise;Close your eyes: I have a ___!
+jealous;He was ___ of his brother's new bike.
+laughter;The clown made the tent ring with ___.
+level=5
+fingernail;Do not bite your ___.
+heartbeat;The doctor listened to my ___.
+embarrassed;I went red because I was ___.
+disappointed;She was ___: the shop was closed.
+frightened;The thunder made the puppy ___.
+confident;Practise, and you will feel ___.
+curiosity;They say that ___ killed the cat.
+comfortable;This sofa is soft and ___.
+imagination;With ___, a box can be a spaceship.
+temper;Do not lose your ___!
