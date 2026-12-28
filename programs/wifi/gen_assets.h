@@ -97,6 +97,7 @@ static const unsigned char gen_font[2048] = {
 };
 
 /* Two dots in a byte, the left one in its upper half; without the edge. */
+#ifndef ICONS_PACKED
 #define ICON_BYTES 288
 static const unsigned char gen_icons[ICONS][ICON_BYTES] = {
 {	17,17,17,17,17,18,17,17,17,17,17,17,17,17,17,17,17,18,17,17,17,17,17,17,
@@ -112,5 +113,16 @@ static const unsigned char gen_icons[ICONS][ICON_BYTES] = {
 	17,17,34,33,17,17,17,17,34,33,17,17,17,17,33,17,17,17,17,17,17,33,17,17,
 	17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17},
 };
+#else
+/* Runs of dots of one colour: how many, less one, in the upper half; one icon after the other. */
+static const unsigned char gen_packed[] = {
+	161,2,241,97,2,241,81,2,5,2,241,65,2,5,2,241,49,2,37,2,241,33,2,37,
+	2,241,17,2,69,2,193,66,69,50,81,50,213,66,17,2,245,37,2,49,18,69,18,21,
+	18,69,2,97,2,53,18,21,18,37,18,129,2,37,18,21,18,21,2,177,2,11,117,11,
+	193,2,21,2,53,2,5,2,193,2,37,50,37,2,161,2,165,2,161,2,69,2,69,2,
+	161,2,37,18,1,18,37,2,161,2,5,18,65,18,21,2,129,34,129,34,129,2,193,2,
+	241,241,241,65
+};
+#endif
 
 #endif

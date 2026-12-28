@@ -62,6 +62,18 @@ def c_bytes(data):
     return ",\n".join("\t" + ",".join(str(b) for b in data[i:i + 24]) for i in range(0, len(data), 24))
 
 
+def packed(rows):
+    """a byte for up to 16 dots of a colour: how many, less one, in its upper half"""
+    dots, out, i = sum(rows, []), [], 0
+    while i < len(dots):
+        n = 1
+        while n < 16 and i + n < len(dots) and dots[i + n] == dots[i]:
+            n += 1
+        out.append((n - 1) << 4 | dots[i])
+        i += n
+    return out
+
+
 def main():
     font = read_font(ROOT / "assets/font.txt")
     colours, icons, borrowed = {}, [], []       # borrowed: a list for each file
@@ -87,9 +99,10 @@ def main():
     out += [f"#define ICONS {len(icons)}", "",
             "static const unsigned char gen_font[2048] = {", c_bytes(font), "};", "",
             "/* Two dots in a byte, the left one in its upper half; without the edge. */",
-            "#define ICON_BYTES 288", "static const unsigned char gen_icons[ICONS][ICON_BYTES] = {"]
+            "#ifndef ICONS_PACKED", "#define ICON_BYTES 288", "static const unsigned char gen_icons[ICONS][ICON_BYTES] = {"]
     out += ["{" + c_bytes([row[x] << 4 | row[x + 1] for row in rows for x in range(0, SIZE, 2)]) + "}," for _, rows in icons]
-    out += ["};", "", "#endif", ""]
+    out += ["};", "#else", "/* Runs of dots of one colour: how many, less one, in the upper half; one icon after the other. */",
+            "static const unsigned char gen_packed[] = {", c_bytes(sum((packed(rows) for _, rows in icons), [])), "};", "#endif", "", "#endif", ""]
     output.write_text("\n".join(out))
 
 

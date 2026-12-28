@@ -1,6 +1,6 @@
 # 14. Memory and Four in a Row
 
-Two small games for two at one keyboard, and for the youngest. Each has its own place in the Applications menu.
+Two small games for two at one keyboard, and for the youngest. Each has its own place in the Games menu.
 
 Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRAMS.md).
 

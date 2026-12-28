@@ -33,24 +33,39 @@ static void bare_start(const struct host_file *card)
 static void start(const struct host_file *card)         /* with the card's window open */
 {
 	bare_start(card);
-	press(TAB ENTER);
+	press(BREAK ENTER);
 }
 
 /* What the children have. */
 static const struct host_file full_card[] = {
+	{ "/Games", 1, 0 },
+	{ "/Games/Action", 1, 0 },
+	{ "/Games/Action/Xenon 2", 1, 0 }, { "/Games/Action/Xenon 2/p.pgz", 0, 9 },
+	{ "/Games/Board Games", 1, 0 },
+	{ "/Games/Board Games/Chess", 1, 0 }, { "/Games/Board Games/Chess/p.pgz", 0, 9 },
+	{ "/Games/Board Games/Drafts", 1, 0 }, { "/Games/Board Games/Drafts/p.pgz", 0, 9 },
+	{ "/Games/Board Games/Four in a Row", 1, 0 }, { "/Games/Board Games/Four in a Row/p.pgz", 0, 9 },
+	{ "/Games/Educational", 1, 0 },
+	{ "/Games/Educational/Piano Coach", 1, 0 }, { "/Games/Educational/Piano Coach/p.pgz", 0, 9 },
+	{ "/Games/Educational/Spelling B", 1, 0 }, { "/Games/Educational/Spelling B/p.pgz", 0, 9 },
+	{ "/Games/Educational/Sums", 1, 0 }, { "/Games/Educational/Sums/p.pgz", 0, 9 },
+	{ "/Games/Educational/Typing", 1, 0 }, { "/Games/Educational/Typing/p.pgz", 0, 9 },
+	{ "/Games/Platform", 1, 0 },
+	{ "/Games/Platform/Gods", 1, 0 }, { "/Games/Platform/Gods/p.pgz", 0, 9 },
+	{ "/Games/Platform/Prince of Persia", 1, 0 }, { "/Games/Platform/Prince of Persia/p.pgz", 0, 9 },
+	{ "/Games/Puzzles", 1, 0 },
+	{ "/Games/Puzzles/Memory", 1, 0 }, { "/Games/Puzzles/Memory/p.pgz", 0, 9 },
 	{ "/Applications", 1, 0 },
-	{ "/Applications/Chess", 1, 0 }, { "/Applications/Chess/p.pgz", 0, 9 },
-	{ "/Applications/Drafts", 1, 0 }, { "/Applications/Drafts/p.pgz", 0, 9 },
-	{ "/Applications/Four in a Row", 1, 0 }, { "/Applications/Four in a Row/p.pgz", 0, 9 },
-	{ "/Applications/Memory", 1, 0 }, { "/Applications/Memory/p.pgz", 0, 9 },
-	{ "/Applications/Paint", 1, 0 }, { "/Applications/Paint/p.pgz", 0, 9 },
-	{ "/Applications/Piano Coach", 1, 0 }, { "/Applications/Piano Coach/p.pgz", 0, 9 },
-	{ "/Applications/Spelling B", 1, 0 }, { "/Applications/Spelling B/p.pgz", 0, 9 },
-	{ "/Applications/Sums", 1, 0 }, { "/Applications/Sums/p.pgz", 0, 9 },
-	{ "/Applications/Turtle", 1, 0 }, { "/Applications/Turtle/p.pgz", 0, 9 },
-	{ "/Applications/Typing", 1, 0 }, { "/Applications/Typing/p.pgz", 0, 9 },
-	{ "/Applications/Xenon 2", 1, 0 }, { "/Applications/Xenon 2/p.pgz", 0, 9 },
-	{ "/Applications/Editor", 1, 0 }, { "/Applications/Editor/p.pgz", 0, 9 },
+	{ "/Applications/Creativity", 1, 0 },
+	{ "/Applications/Creativity/Paint", 1, 0 }, { "/Applications/Creativity/Paint/p.pgz", 0, 9 },
+	{ "/Applications/Productivity", 1, 0 },
+	{ "/Applications/Productivity/Editor", 1, 0 }, { "/Applications/Productivity/Editor/p.pgz", 0, 9 },
+	{ "/Applications/Programming", 1, 0 },
+	{ "/Applications/Programming/Pascal", 1, 0 }, { "/Applications/Programming/Pascal/p.pgz", 0, 9 },
+	{ "/Applications/Programming/Turtle", 1, 0 }, { "/Applications/Programming/Turtle/p.pgz", 0, 9 },
+	{ "/Applications/Utilities", 1, 0 },
+	{ "/Applications/Utilities/Update Forge", 1, 0 }, { "/Applications/Utilities/Update Forge/p.pgz", 0, 9 },
+	{ "/Applications/Utilities/Wi-Fi Test", 1, 0 }, { "/Applications/Utilities/Wi-Fi Test/p.pgz", 0, 9 },
 	{ 0, 0, 0 }
 };
 
@@ -72,11 +87,11 @@ int main(int argc, char **argv)
 	start(sample_card);
 	desk_clock(15, 45);
 	CHECK(host_sees("Desktop") && host_sees("15:45") && host_sees("C:/ ") && host_sees("Applications"));
-	CHECK(host_sees("C: SD card") && host_sees("BASIC") && host_sees("Piano Coach") && host_sees("GB free"));
+	CHECK(host_sees("C: SD card") && !host_sees("BASIC") && !host_sees("Piano Coach") && host_sees("GB free"));
 	CHECK(!host_sees("Spotlight"));
 
 	/* into folders and out again */
-	press(RIGHT RIGHT RIGHT ENTER);
+	press(RIGHT RIGHT RIGHT RIGHT ENTER);
 	CHECK(host_sees("C:/Projects") && host_sees("hello.bas") && host_sees("numbers.pas"));
 	press(ENTER);
 	CHECK(host_sees("C:/Projects/Examples") && host_sees("a.txt"));
@@ -104,87 +119,110 @@ int main(int argc, char **argv)
 		action = press("\001" RIGHT ENTER);     /* the other name that starts with c */
 	CHECK(action == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
 
-	/* the desktop is clear at first, and the top menu does everything */
+	/* the menu of games is open at first; there are no programs on the desktop, and the menus do everything */
 	bare_start(sample_card);
-	CHECK(!host_sees("C:/") && host_sees("C: SD card") && host_sees("Applications") && !host_sees("Close"));
-	CHECK(press(ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
+	CHECK(!host_sees("C:/") && host_sees("C: SD card") && host_sees("Action") && host_sees("Puzzles") && host_sees("Loose") && !host_sees("Snake"));
+	CHECK(!host_sees("Invaders") && !host_sees("Piano Coach"));
+	press(ENTER);
+	CHECK(host_sees("Invaders") && host_sees("Snake") && host_sees("Puzzles"));
+	CHECK(press(DOWN ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Games/Action/Snake/play.pgz"));
 	bare_start(sample_card);
 	press(BREAK);
+	CHECK(!host_sees("Action") && host_sees("Games") && host_sees("C: SD card") && press(BREAK) == DO_NOTHING && host_sees("Action"));
+	press(RIGHT RIGHT);                             /* into Action, and on to the next menu in the bar */
+	CHECK(host_sees("Programming") && host_sees("Piano Coach") && host_sees("Terminal") && host_sees("Files") && !host_sees("SuperBASIC"));
+	press(ENTER);
+	CHECK(host_sees("Turtle") && host_sees("SuperBASIC"));
+	press(LEFT);
+	CHECK(!host_sees("Turtle") && host_sees("Programming"));
+	press(LEFT);
+	CHECK(host_sees("Puzzles") && !host_sees("Programming"));
+	press(LEFT);
 	CHECK(host_sees("About this K2") && host_sees("Restart"));
-	press(RIGHT);
-	CHECK(host_sees("Games") && host_sees("SuperBASIC") && host_sees("Editor") && host_sees("Terminal") && !host_sees("About this K2"));
-	press(RIGHT);
-	CHECK(host_sees("Invaders") && host_sees("Snake"));
-	action = press(DOWN ENTER);
-	CHECK(action == DO_RUN && !strcmp(desk_run_path(), "/Applications/Games/Snake/snake.pgz"));
-	CHECK(!host_sees("SuperBASIC"));
-	CHECK(press(BREAK RIGHT DOWN ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
-	CHECK(press(BREAK RIGHT UP ENTER) == DO_NOTHING && host_sees("/forge"));
+	press(TAB TAB);                                 /* TAB goes along the bar */
+	CHECK(host_sees("Programming"));
+	press(TAB "s");
+	CHECK(host_sees("Go up a folder"));
+	bare_start(sample_card);                        /* a letter finds a name; the picture of the program is on the desktop */
+	CHECK(press("l" ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Games/Loose/loose.pgz"));
+	bare_start(sample_card);
+	press("P" ENTER);
+	CHECK(host_sees("Mazes") && press("m" "zz" ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Games/Puzzles/Mazes/mazes.pgz"));
+	bare_start(sample_card);
+	press(TAB DOWN);
+	CHECK(press(ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
+	bare_start(sample_card);
+	press(TAB "f" ENTER);                           /* Files: the window with the card */
+	CHECK(host_sees("C:/ ") && host_sees("Documents"));
+	bare_start(sample_card);
+	CHECK(press(TAB ENTER UP ENTER) == DO_NOTHING && host_sees("/forge"));
 	CHECK(press(" ") == DO_BASIC);
-	press(BREAK RIGHT UP ENTER);
+	press(BREAK TAB ENTER UP ENTER);
 	CHECK(press(BREAK) == DO_NOTHING && press("x") == DO_NOTHING);  /* thought better of it */
-	press(BREAK LEFT);
+	press(BREAK LEFT LEFT);
 	CHECK(host_sees("Read the card again"));
 	press(LEFT);
 	CHECK(host_sees("Go up a folder"));
 	press(BREAK);
 	CHECK(!host_sees("Go up a folder"));
-	press(BREAK LEFT LEFT ENTER);                   /* File: open the card */
+	press(BREAK LEFT LEFT LEFT ENTER);              /* File: open the card */
 	CHECK(host_sees("C:/ "));
-	press("p" BREAK LEFT LEFT DOWN ENTER);          /* open what is chosen */
+	press("p" BREAK LEFT LEFT LEFT DOWN ENTER);          /* open what is chosen */
 	CHECK(host_sees("C:/Projects "));
-	press(BREAK LEFT LEFT DOWN DOWN ENTER);         /* up a folder */
+	press(BREAK LEFT LEFT LEFT DOWN DOWN ENTER);         /* up a folder */
 	CHECK(host_sees("C:/ "));
-	press(BREAK LEFT LEFT UP ENTER);                /* close the window */
+	press(BREAK LEFT LEFT LEFT UP ENTER);                /* close the window */
 	CHECK(!host_sees("C:/"));
-	CHECK(press(BREAK UP ENTER) == DO_RESTART);
-	press(BREAK ENTER);
+	CHECK(press(BREAK LEFT UP ENTER) == DO_RESTART);
+	press(BREAK LEFT ENTER);
 	CHECK(host_sees("Forge, first desktop"));
 	press(" ");
 	CHECK(!host_sees("Forge, first desktop"));
 
-	/* the row of programs, and the drive */
+	/* the drive opens the window */
 	start(sample_card);
-	press(TAB);
-	CHECK(press(ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/Coach.PGZ"));
-	CHECK(press(RIGHT RIGHT RIGHT RIGHT ENTER " ") == DO_BASIC);
-	press(BREAK LEFT LEFT UP ENTER);                /* close the window */
+	press(BREAK LEFT LEFT LEFT UP ENTER);           /* close the window */
 	CHECK(!host_sees("C:/ "));
-	press(TAB ENTER);
+	press(ENTER);
 	CHECK(host_sees("C:/ "));
 
 	/* a page or a program opens in the Editor */
 	bare_start(no_editor_card);
-	press(BREAK LEFT LEFT ENTER);
+	press(BREAK BREAK LEFT LEFT LEFT ENTER);
 	press("p" ENTER ENTER);
 	CHECK(host_sees("There is no Editor on this card"));
 	bare_start(editor_card);
-	press(BREAK RIGHT);
-	CHECK(host_sees("Editor") && host_sees("Terminal"));
-	press(BREAK);
-	press(BREAK LEFT LEFT ENTER);
+	press(TAB);
+	CHECK(host_sees("Editor") && host_sees("Terminal") && host_sees("SuperBASIC"));
+	press(BREAK BREAK LEFT LEFT LEFT ENTER);
 	press("p" ENTER);
 	CHECK(press("p" ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Editor/editor.pgz") && !strcmp(desk_told_path(), "/Projects/play.bas"));
 	bare_start(editor_card);
-	CHECK(press(ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Editor/editor.pgz") && !*desk_told_path());
+	CHECK(press(TAB ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Editor/editor.pgz") && !*desk_told_path());
 
-	/* three rows of programs: up and down go from one to the next, and BASIC is the last */
+	/* all that the children have, by its kind */
 	bare_start(full_card);
-	CHECK(host_sees("Xenon 2") && host_sees("Four in a Row") && host_sees("BASIC"));
-	CHECK(press(DOWN RIGHT ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Piano Coach/p.pgz"));
+	CHECK(host_sees("Action") && host_sees("Board Games") && host_sees("Educational") && host_sees("Platform") && host_sees("Puzzles") && !host_sees("Chess"));
+	CHECK(press("p" ENTER "p" ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Games/Platform/Prince of Persia/p.pgz"));
 	bare_start(full_card);
-	CHECK(press(RIGHT DOWN DOWN UP RIGHT RIGHT ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Sums/p.pgz"));
-	bare_start(full_card);
-	press(UP LEFT RIGHT RIGHT RIGHT DOWN DOWN DOWN RIGHT ENTER);
-	CHECK(press(" ") == DO_BASIC);
+	press(TAB);
+	CHECK(host_sees("Creativity") && host_sees("Productivity") && host_sees("Programming") && host_sees("Utilities") && !host_sees("SuperBASIC"));
+	CHECK(press("p" ENTER ENTER) == DO_RUN && !strcmp(desk_run_path(), "/Applications/Productivity/Editor/p.pgz"));
 	if (argc > 1) {
 		bare_start(full_card);
-		host_picture("build/desktop-full.ppm");
+		host_put_file("/System/names.txt", "Forge names 1\nnow 2\n1 0 Anna\n2 6 Boris\n3 3 Mila\n");
+		bare_start(full_card);
+		desk_clock(15, 45);
+		press("e" ENTER DOWN);
+		host_picture("build/desktop.ppm");
+		press(TAB "p" "p" ENTER DOWN);
+		host_picture("build/menus.ppm");
+		host_forget_files();
 	}
 
 	/* no card, and an empty one */
 	start(0);
-	CHECK(host_sees("There is no card") && host_sees("No card") && host_sees("BASIC"));
+	CHECK(host_sees("There is no card") && host_sees("No card"));
 	CHECK(press(ENTER) == DO_NOTHING);
 	press(DOWN UP BACK "x");
 	start(bare_card);
@@ -196,12 +234,20 @@ int main(int argc, char **argv)
 	host_card = 0;
 	press(BACK);
 	CHECK(host_sees("There is no card"));
+	bare_start(0);
+	CHECK(host_sees("There is no card") && press(ENTER DOWN "a") == DO_NOTHING);
+	press(TAB);
+	CHECK(host_sees("SuperBASIC") && press("s" ENTER " ") == DO_BASIC);
+	bare_start(bare_card);
+	CHECK(host_sees("No games yet"));
 
 	/* the mouse */
 	start(sample_card);
 	CHECK(desk_click(3, 1) == DO_NOTHING && host_sees("About this K2"));
+	desk_click(24, 1);
+	CHECK(host_sees("Piano Coach") && host_sees("Programming"));
 	desk_click(16, 1);
-	CHECK(host_sees("Piano Coach") && host_sees("Games"));
+	CHECK(host_sees("Puzzles") && !host_sees("Programming"));
 	desk_click(70, 40);
 	CHECK(!host_sees("About this K2"));
 	desk_click(6, 21);
@@ -214,12 +260,12 @@ int main(int argc, char **argv)
 	start(sample_card);
 	CHECK(host_sees("RUN STOP") && host_sees("RETURN") && host_sees("BS"));
 	press(BREAK);
-	CHECK(host_sees("Close the menu"));
+	CHECK(host_sees("Next menu") && host_sees("Close"));
 
 	/* the window moves: with the keys, and by its title */
 	start(sample_card);
 	i = host_row("C:/ ");
-	press(BREAK LEFT DOWN ENTER);
+	press(BREAK LEFT LEFT DOWN ENTER);
 	CHECK(host_sees("Move the window"));
 	press(UP UP);
 	CHECK(host_row("C:/ ") == (int)i - 4);
@@ -235,7 +281,7 @@ int main(int argc, char **argv)
 	desk_drop();
 	desk_drag(20, 21);
 	CHECK(host_row("C:/ ") == (int)i - 6);
-	press(TAB TAB TAB);
+	press(TAB TAB);
 	CHECK(host_sees("C:/ "));
 	desk_click(20, 15);
 	desk_drag(20, 21);
@@ -247,7 +293,9 @@ int main(int argc, char **argv)
 	host_forget_files();
 	bare_start(sample_card);
 	CHECK(host_sees("Who is here?"));
-	press(TAB TAB ENTER);
+	press(BREAK);
+	CHECK(host_row("Who is here?") == 2);          /* in the bar, and nothing else on the desktop */
+	desk_click(60, 1);
 	CHECK(host_sees("New") && !host_sees("that is me"));
 	press(ENTER);
 	CHECK(host_sees("What is your name?"));
@@ -258,35 +306,34 @@ int main(int argc, char **argv)
 	CHECK(!strcmp(host_file_text("/System/names.txt"), "Forge names 1\nnext 2\nnow 1\n1 5 Anna Marin\n"));
 	bare_start(sample_card);                        /* and still, after the K2 has been off */
 	CHECK(host_sees("Anna Marin"));
-	press(BREAK DOWN ENTER RIGHT ENTER "Ben" ENTER ENTER);      /* from the menu */
+	press(LEFT DOWN ENTER RIGHT ENTER "Ben" ENTER ENTER);      /* from the menu */
 	CHECK(host_sees("Ben") && !host_sees("Anna Marin"));
-	press(BREAK DOWN ENTER LEFT ENTER);
+	press(BREAK LEFT DOWN ENTER LEFT ENTER);
 	CHECK(host_sees("Anna Marin"));
 	host_put_file("/System/1-spelling.txt", "x");
 	host_put_file("/System/1-sums.txt", "x");
 	host_put_file("/System/2-sums.txt", "x");
-	press(BREAK DOWN ENTER "dn");
+	press(BREAK LEFT DOWN ENTER "dn");
 	CHECK(host_sees("Anna Marin") && host_sees("take off the list"));
 	press("dy");
 	CHECK(!host_sees("Anna Marin") && !host_file_text("/System/1-spelling.txt") && !host_file_text("/System/1-sums.txt"));
 	CHECK(host_file_text("/System/2-sums.txt") != 0);
 	press(BREAK);
 	CHECK(host_sees("Who is here?"));
-	desk_click(72, 20);
-	desk_click(72, 20);
+	desk_click(60, 1);
 	desk_click(18, 20);                             /* Ben, with the mouse */
 	CHECK(host_sees("Ben") && !host_sees("Who is here?"));
 	host_locked = 1;
-	press(BREAK DOWN ENTER ENTER);
+	press(BREAK LEFT DOWN ENTER ENTER);
 	CHECK(host_sees("That could not be kept"));
 	host_locked = 0;
 	host_put_file("/System/names.txt", "rubbish");
 	bare_start(sample_card);
-	press(BREAK DOWN ENTER);
+	press(LEFT DOWN ENTER);
 	CHECK(host_sees("The names cannot be read"));
 	press(" ");
 	bare_start(0);
-	press(BREAK DOWN ENTER);
+	press(LEFT DOWN ENTER);
 	CHECK(host_sees("nothing can be kept"));
 	press(" ");
 	host_forget_files();

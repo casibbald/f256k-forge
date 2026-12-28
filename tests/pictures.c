@@ -16,11 +16,10 @@ static void take(const char *name, const char *keys)
 
 int main(void)
 {
-	take("build/desktop.ppm", "");
-	take("build/menus.ppm", "\003\006\006");
-	take("build/folder.ppm", "\011\015p\015\015\016\016");
-	take("build/about.ppm", "\003\015");
-	take("build/names.ppm", "\003\016\015");
-	take("build/faces.ppm", "\003\016\015\006\006\015Viktor\015\006\006");
+	take("build/clear.ppm", "\003");
+	take("build/folder.ppm", "\003\015p\015\015\016\016");
+	take("build/about.ppm", "\003\003\002\015");
+	take("build/names.ppm", "\003\003\002\016\015");
+	take("build/faces.ppm", "\003\003\002\016\015\006\006\015Viktor\015\006\006");
 	return 0;
 }

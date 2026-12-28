@@ -34,7 +34,7 @@ help:
 	@echo "make try KEYS='stop down right'   the same, pressing keys by itself"
 
 # The programs for children.  Each has a folder in programs/, a test, and a folder as it goes on a card, in
-# build/card/Applications.  They share programs/kit.
+# build/card.  They share programs/kit.
 KIT       := $(wildcard programs/kit/*.[ch])
 PROGRAMS  := spelling sums drafts turtle chess paint memory four typing editor wifi
 DIR_spelling := programs/spelling-b
@@ -49,7 +49,6 @@ DIR_typing   := programs/typing
 DIR_editor   := programs/editor
 DIR_wifi     := programs/wifi
 FLAGS_editor := -Os
-ON_CARD   := build/card/Applications
 
 programs/%/gen_assets.h: programs/%/icons.txt assets/font.txt assets/icons.txt tools/make_assets.py
 	$(PYTHON) tools/make_assets.py $@ assets/icons.txt $<
@@ -82,21 +81,28 @@ $(eval $(call PROGRAM,typing,$(DIR_typing),$(DIR_typing)/gen_says.h $(DIR_typing
 $(eval $(call PROGRAM,editor,$(DIR_editor),$(DIR_editor)/gen_says.h))
 $(eval $(call PROGRAM,wifi,$(DIR_wifi),))
 
-programs: $(PROGRAMS:%=build/%.pgz)
-	@mkdir -p $(ON_CARD)/Spelling\ B $(ON_CARD)/Sums $(ON_CARD)/Drafts $(ON_CARD)/Turtle $(ON_CARD)/Chess $(ON_CARD)/Paint \
-		$(ON_CARD)/Memory $(ON_CARD)/Four\ in\ a\ Row $(ON_CARD)/Typing $(ON_CARD)/Editor $(ON_CARD)/Wi-Fi\ Test
-	cp build/spelling.pgz $(ON_CARD)/Spelling\ B/
-	cp -R $(DIR_spelling)/languages/. $(ON_CARD)/Spelling\ B/
-	cp build/sums.pgz $(ON_CARD)/Sums/
-	cp build/drafts.pgz $(ON_CARD)/Drafts/
-	cp build/turtle.pgz $(ON_CARD)/Turtle/
-	cp build/chess.pgz $(ON_CARD)/Chess/
-	cp build/paint.pgz $(ON_CARD)/Paint/
-	cp build/memory.pgz $(ON_CARD)/Memory/
-	cp build/four.pgz $(ON_CARD)/Four\ in\ a\ Row/
-	cp build/typing.pgz $(ON_CARD)/Typing/
-	cp build/editor.pgz $(ON_CARD)/Editor/
-	cp build/wifi.pgz $(ON_CARD)/Wi-Fi\ Test/
+# Where each goes on the card.  The folders are what the menus Games and Applications show.
+GAMES     := build/card/Games
+APPS      := build/card/Applications
+programs: $(PROGRAMS:%=build/%.pgz) build/forge-cartridge.pgz
+	rm -rf build/card
+	mkdir -p "$(GAMES)/Educational/Spelling B" "$(GAMES)/Educational/Sums" "$(GAMES)/Educational/Typing" \
+		"$(GAMES)/Board Games/Chess" "$(GAMES)/Board Games/Drafts" "$(GAMES)/Board Games/Four in a Row" "$(GAMES)/Puzzles/Memory" \
+		"$(APPS)/Creativity/Paint" "$(APPS)/Productivity/Editor" "$(APPS)/Programming/Turtle" \
+		"$(APPS)/Utilities/Update Forge" "$(APPS)/Utilities/Wi-Fi Test"
+	cp build/spelling.pgz "$(GAMES)/Educational/Spelling B/"
+	cp -R $(DIR_spelling)/languages/. "$(GAMES)/Educational/Spelling B/"
+	cp build/sums.pgz "$(GAMES)/Educational/Sums/"
+	cp build/typing.pgz "$(GAMES)/Educational/Typing/"
+	cp build/chess.pgz "$(GAMES)/Board Games/Chess/"
+	cp build/drafts.pgz "$(GAMES)/Board Games/Drafts/"
+	cp build/four.pgz "$(GAMES)/Board Games/Four in a Row/"
+	cp build/memory.pgz "$(GAMES)/Puzzles/Memory/"
+	cp build/paint.pgz "$(APPS)/Creativity/Paint/"
+	cp build/editor.pgz "$(APPS)/Productivity/Editor/"
+	cp build/turtle.pgz "$(APPS)/Programming/Turtle/"
+	cp build/forge-cartridge.pgz "$(APPS)/Utilities/Update Forge/"
+	cp build/wifi.pgz "$(APPS)/Utilities/Wi-Fi Test/"
 
 # The programs as the K2 gets them, on a simulated 6502: is every screen what this computer's tests make of it?
 SIM       := .venv/bin/python tests/k2_sim.py
@@ -110,7 +116,7 @@ TURTLE_SIM := $(SIM) build/turtle.pgz build/turtle_prog_test
 DRAFTS_SIM := $(SIM) build/drafts.pgz build/drafts_prog_test
 SUMS_SIM  := $(SIM) build/sums.pgz build/sums_prog_test
 SPELL_SIM := $(SIM) build/spelling.pgz build/spelling_prog_test
-SPELL_AT  := /Applications/Spelling B
+SPELL_AT  := /Games/Educational/Spelling B
 SPELL_CARD := $(foreach l,Bulgarian English,"$(SPELL_AT)/$(l)/words.txt=$(DIR_spelling)/languages/$(l)/words.txt")
 CHILD     := /System/names.txt=tests/child/names.txt
 SUMS_KEYS := 1<enter><enter>2<bs>30<enter><enter>9<enter><enter><20>8<enter><20>99<enter><enter><stop>

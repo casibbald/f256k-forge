@@ -22,7 +22,7 @@ Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRA
 
 ## On the card
 
-- `Applications/World/<language>/places.txt`, and maps
+- `Games/Educational/World/<language>/places.txt`, and maps
 - `System/<number>-world.txt`
 
 ## Finished when

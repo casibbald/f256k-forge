@@ -17,8 +17,8 @@ them.
 
 - [x] Menu bar, menus and submenus
 - [x] Folder window from the real card
-- [x] Applications menu made from the card
-- [x] Rows of programs, each with its own picture, and SuperBASIC
+- [x] Games and Applications menus made from the card, by kind
+- [x] A clean desktop: no programs on it, and the name of who is here in the bar
 - [x] Keys shown on the screen, by the names on the keyboard
 - [x] A window that moves
 - [ ] Try a PS/2 mouse by hand

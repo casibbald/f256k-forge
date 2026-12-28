@@ -336,7 +336,7 @@ letter.
 | It refuses a certificate with another name | Gmail asked for by its number. If it is let through, the module checks who signed, but not **for whom**: anyone with a certificate from the same signer, which costs nothing, could stand between |
 | It fetches a page, nothing lost | 12 KB as fast as it comes, counted |
 
-The result stays on the screen, and is on the card as `Applications/Wi-Fi Test/report.txt`. The network's name, its password and
+The result stays on the screen, and is on the card as `Applications/Utilities/Wi-Fi Test/report.txt`. The network's name, its password and
 the home's public address are not in it. The password is kept in memory only, and wiped at the end. Afterwards the module trusts
 nobody and checks nothing, as when it was new; a certificate that somebody else had put into it is gone.
 

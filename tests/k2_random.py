@@ -11,7 +11,7 @@ ARROWS = ["<up>", "<down>", "<left>", "<right>", "<enter>", "<enter>", "<enter>"
 EDIT = ["<up>", "<down>", "<left>", "<right>", "<home>", "<end>", "<bs>", "<del>", "<enter>", "<enter>", "<tab>", "<9>"] + [
     "ab ", "cde", "f ", "1", "long words here and ", "<s-up>", "<s-down>", "<s-left>", "<s-right>", "<c-left>", "<c-right>", "<c-up>", "<c-down>",
     "<c-c>", "<c-v>", "<c-v>", "<c-x>", "<c-z>", "<c-z>", "<c-a>", "<c-g>", "<stop><right><down>", "<stop><right><right><enter>"]
-SPELL = "/Applications/Spelling B"
+SPELL = "/Games/Educational/Spelling B"
 PROGRAMS = {
     "turtle": ("<enter>fast<enter>", ARROWS + [
         "<tab>", "forward 30 ", "right 77 ", "repeat 3 [", "] ", "fast<enter>", "sq 20 ", "to sq n<enter>", "repeat 4 [fd n rt 90]<enter>",

@@ -233,13 +233,18 @@ static u8 find_program(char *path, u8 *folders)
 	return found[0] && path_add(path, found);
 }
 
-/* The programs in the folders of path.  Folders with only folders in them become groups, when
- * groups are wanted. */
-static void add_apps(struct apps *a, struct listing *scratch, const char *path, u8 group, u8 want_groups)
+const char *app_path(const struct apps *a, u8 i)
 {
-	struct app *found;
+	return a->paths + a->app[i].path;
+}
+
+/* The programs in the folders of path; in says where they belong.  Folders with only folders in them
+ * become groups, when groups are wanted. */
+static void add_apps(struct apps *a, struct listing *scratch, const char *path, u8 in, u8 want_groups)
+{
+	char where[PATH_MAX_LEN];
 	const char *name;
-	u8 i, folders;
+	u8 i, n, folders;
 
 	if (!card_list(path, scratch))
 		return;
@@ -247,16 +252,22 @@ static void add_apps(struct apps *a, struct listing *scratch, const char *path, 
 		if (a->count == APPS_MAX)
 			return;
 		name = list_name(scratch, i);
-		found = &a->app[a->count];
-		copy(found->path, path);
-		if (!path_add(found->path, name) || same_name(found->path, APPS_FOLDER))
+		copy(where, path);
+		if (!path_add(where, name) || same_name(where, APPS_FOLDER) || same_name(where, GAMES_FOLDER))
 			continue;
-		if (find_program(found->path, &folders)) {
-			shorten(found->name, name, APP_NAME - 1);
-			found->group = group;
+		if (find_program(where, &folders)) {
+			n = (u8)(length_of(where) + 1);
+			if (a->used + n > PATHS_ROOM)
+				return;
+			copy(a->paths + a->used, where);
+			shorten(a->app[a->count].name, name, APP_NAME - 1);
+			a->app[a->count].group = in;
+			a->app[a->count].path = a->used;
+			a->used += n;
 			a->count++;
-		} else if (want_groups && folders && a->groups < GROUPS_MAX) {
-			shorten(a->group[a->groups], name, APP_NAME - 1);
+		} else if (want_groups && folders && a->groups < GROUPS_MAX && length_of(name) < APP_NAME) {
+			copy(a->group[a->groups], name);
+			a->group_in[a->groups] = in;
 			a->groups++;
 		}
 	}
@@ -269,11 +280,13 @@ void card_apps(struct apps *a, struct listing *scratch)
 
 	a->count = 0;
 	a->groups = 0;
-	add_apps(a, scratch, APPS_FOLDER, GROUP_NONE, 1);
+	a->used = 0;
+	add_apps(a, scratch, GAMES_FOLDER, IN_GAMES, 1);
+	add_apps(a, scratch, APPS_FOLDER, IN_APPS, 1);
 	for (i = 0; i < a->groups; i++) {
-		copy(path, APPS_FOLDER);
+		copy(path, a->group_in[i] == IN_GAMES ? GAMES_FOLDER : APPS_FOLDER);
 		if (path_add(path, a->group[i]))
 			add_apps(a, scratch, path, i, 0);
 	}
-	add_apps(a, scratch, "/", GROUP_NONE, 0);       /* cards from before there was an Applications folder */
+	add_apps(a, scratch, "/", IN_APPS, 0);          /* cards from before there was an Applications folder */
 }

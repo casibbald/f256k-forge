@@ -1,7 +1,7 @@
 /* Paint on the Foenix F256K2: oscar64 (f256k-support branch) + f256lib-oscar64.  One translation unit.
  * The page to draw on is at $020000, and what can be undone from $034000 on (page_k2.c). */
 #include "../kit/machine.h"
-#define PROG_FOLDER "Applications/Paint"
+#define PROG_FOLDER "Applications/Creativity/Paint"
 #define PROG_IDLE               /* filling goes on between keys */
 #define PROG_FRAME              /* arrows and SPACE are held; there may be a mouse */
 #define PAGE_UNDO

@@ -40,6 +40,7 @@
 #pragma heapsize(0)
 #pragma stacksize(768)
 
+#define ICONS_PACKED            /* they would not fit on the cartridge otherwise (gen_assets.h) */
 #include "desk.h"
 #include "ui.h"
 

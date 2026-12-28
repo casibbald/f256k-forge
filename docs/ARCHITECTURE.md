@@ -64,7 +64,7 @@ flowchart LR
 
 ## What a program can count on
 
-- **Its own path.** The loader passes on what Forge gave it: `argv[0]` is, say, `Applications/Xenon 2/xenon2.pgz`, so
+- **Its own path.** The loader passes on what Forge gave it: `argv[0]` is, say, `Games/Action/Xenon 2/xenon2.pgz`, so
   a program can find its files in its own folder.
 - **An unread answer.** The loader leaves the kernel's "file closed" for the program file unread. A program that
   waits for an answer about its first file must skip it.
@@ -84,7 +84,7 @@ flowchart LR
 - 80 x 60 characters of 8 x 8 dots, over sprites. The font goes in font set 1, so set 0 stays as the
   kernel left it for other programs.
 - Icons are sprites of 32 x 32 dots, two screen dots each. The middle 24 x 24 is the picture and takes
-  6 x 6 characters. They are packed in the program, 288 bytes each, and unpacked to `$010000`.
+  6 x 6 characters. They are packed in the program, a byte for up to 16 dots of a colour, and unpacked to `$010000`.
 - Paper colour 0 is see-through. Any other covers the icons, so windows and menus hide what is under
   them without the icons being moved.
 

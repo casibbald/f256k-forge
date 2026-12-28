@@ -1,6 +1,6 @@
 # Programs for Forge
 
-What a child finds in the Applications menu. Each has its own requirements in `programs/`,
+What a child finds in the Games and Applications menus ([which is where](DESIGN.md#desktop)). Each has its own requirements in `programs/`,
 and the numbers are those of its page. Piano Coach and Xenon 2 are projects of their own.
 
 | | Program | | State |

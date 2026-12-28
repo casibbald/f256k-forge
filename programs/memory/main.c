@@ -1,6 +1,6 @@
 /* Memory on the Foenix F256K2: oscar64 (f256k-support branch) + f256lib-oscar64.  One translation unit. */
 #include "../kit/machine.h"
-#define PROG_FOLDER "Applications/Memory"
+#define PROG_FOLDER "Games/Puzzles/Memory"
 #include "memory.h"
 #include "gen_assets.h"         /* this program's own: it keeps src/gen_assets.h out */
 #include "../kit/kit_k2.c"

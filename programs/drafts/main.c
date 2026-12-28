@@ -1,7 +1,7 @@
 /* Drafts on the Foenix F256K2: oscar64 (f256k-support branch) + f256lib-oscar64.  One translation unit.
  * The lists of moves and the positions to go back to are kept at $A000. */
 #include "../kit/machine.h"
-#define PROG_FOLDER "Applications/Drafts"
+#define PROG_FOLDER "Games/Board Games/Drafts"
 #define PROG_IDLE               /* the K2 thinks between keys */
 #include "drafts.h"
 #include "gen_assets.h"         /* this program's own: it keeps src/gen_assets.h out */

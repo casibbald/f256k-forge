@@ -39,7 +39,7 @@ one place for each, and a way back from a wrong one, are in. The code is in [`pr
 
 ## On the card
 
-- `Applications/Spelling B/`: the program, and a folder for each language
+- `Games/Educational/Spelling B/`: the program, and a folder for each language
 - `<language>/words.txt`, UTF-8: the language's name for itself, its alphabet in order, what the program says, then `level;word;sentence with ___`. `keys=` gives the key for each letter when the K2's keyboard doesn't have it
 - `System/<number>-spelling.txt`: level, and the words to practise again
 

@@ -14,7 +14,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from k2_sim import K2, KEY, RELEASED, Left, shown  # noqa: E402
 
-HOME = "/Applications/Wi-Fi Test/"
+HOME = "/Applications/Utilities/Wi-Fi Test/"
 NETWORK, PASSWORD = 'Our "home"', "pass\\word 1"
 REAL = "real" in sys.argv
 STORE = 4095                    # what the K2's store for the module's bytes holds

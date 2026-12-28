@@ -80,15 +80,40 @@ u8 plat_colour_at(u8 x, u8 y)
 /* The pictures go where only the graphics chip looks, seen meanwhile in place of the tables at $A000. */
 static void unpack_icons(void)
 {
+#ifdef ICONS_PACKED
+	const unsigned char *from = gen_packed;
+	u8 left = 0, dot = 0;
+#else
 	const unsigned char *from = gen_icons[0];
+#endif
 	volatile byte *to;
 	u8 kind, x, y, two, edge, was = PEEK(MMU_MEM_BANK_5);
 
 	for (kind = 0; kind < ICONS; kind++) {
 		POKE(MMU_MEM_BANK_5, ICONS_BLOCK + (kind >> 3));
 		to = (volatile byte *)(0xa000u + ((u16)(kind & 7) << 10));
-		edge = (u8)((*from >> 4) * 17);         /* what the icon stands on, or nothing: as its corner */
+		/* what the icon stands on, or nothing: as its corner */
+#ifdef ICONS_PACKED
+		edge = *from & 15;
+#else
+		edge = (u8)((*from >> 4) * 17);
+#endif
 		for (y = 0; y < ICON_SIZE; y++) {
+#ifdef ICONS_PACKED
+			for (x = 0; x < ICON_SIZE; x++) {
+				two = edge;
+				if (y >= ICON_EDGE && y < ICON_SIZE - ICON_EDGE && x >= ICON_EDGE && x < ICON_SIZE - ICON_EDGE) {
+					if (!left) {
+						dot = *from & 15;
+						left = (u8)((*from >> 4) + 1);
+						from++;
+					}
+					left--;
+					two = dot;
+				}
+				to[x] = two;
+			}
+#else
 			for (x = 0; x < ICON_SIZE; x += 2) {
 				two = edge;
 				if (y >= ICON_EDGE && y < ICON_SIZE - ICON_EDGE && x >= ICON_EDGE && x < ICON_SIZE - ICON_EDGE)
@@ -96,6 +121,7 @@ static void unpack_icons(void)
 				to[x] = two >> 4;
 				to[x + 1] = two & 15;
 			}
+#endif
 			to += ICON_SIZE;
 		}
 	}

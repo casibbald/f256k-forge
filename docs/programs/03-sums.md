@@ -34,7 +34,7 @@ Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRA
 
 ## On the card
 
-- `Applications/Sums/`: the program. Its words are in `says.txt` in the source, a column for each language
+- `Games/Educational/Sums/`: the program. Its words are in `says.txt` in the source, a column for each language
 - `System/<number>-sums.txt`: what has been learned, table by table
 
 ## Finished when

@@ -9,6 +9,7 @@
 #define BAR_ROW         2       /* a television can hide two rows at the top and at the bottom, and three letters at the sides */
 #define BAR_ROWS        3
 #define CLOCK_X         71
+#define NAME_END        69      /* who is here: the name, up to this column */
 
 #define WIN_HOME_X      4       /* where the window is at first; it can be moved */
 #define WIN_HOME_Y      20
@@ -26,15 +27,10 @@
 
 #define DRIVE_X         67
 #define DRIVE_Y         6
-#define DOCK_Y          47      /* the last row of programs; there are up to three */
-#define DOCK_PITCH      15
-#define DOCK_PITCH_Y    10
-#define DOCK_ACROSS     5
-#define DOCK_MAX        15
+#define SHOWN_Y         18      /* the picture of the program that is chosen in a menu */
 #define HINT_ROW        57
 #define ICON_CELLS      6
 
-#define FACE_Y          18      /* who is here, under the card */
 
 #define WHO_X           10      /* the box that asks */
 #define WHO_Y           12
@@ -46,24 +42,22 @@
 #define SLOT_WHO        0       /* which icon slots each of them has: the first are in front */
 #define SLOT_WIN        8
 #define SLOT_DRIVE      16
-#define SLOT_FACE       17
-#define SLOT_DOCK       18
+#define SLOT_SHOWN      17
 
 /* ---- what the keys go to ---- */
 #define ZONE_WINDOW     0
-#define ZONE_DOCK       1
-#define ZONE_DRIVE      2
-#define ZONE_FACE       3
+#define ZONE_DRIVE      1
 
 /* ---- menus ---- */
 #define MENU_NONE       0xff
 #define MENU_K2         0       /* these are in the bar, from left to right */
-#define MENU_APPS       1
-#define MENU_FILE       2
-#define MENU_VIEW       3
-#define BAR_MENUS       4
-#define MENU_SYSTEM     4
-#define MENU_GROUP      5       /* and up: a folder of programs */
+#define MENU_GAMES      1
+#define MENU_APPS       2
+#define MENU_FILE       3
+#define MENU_VIEW       4
+#define BAR_MENUS       5
+#define MENU_SYSTEM     5
+#define MENU_GROUP      6       /* and up: a folder of programs */
 
 #define CMD_RULE        0       /* a line, not a choice */
 #define CMD_LATER       1       /* shown, but not there yet */
@@ -81,7 +75,7 @@
 #define CMD_MENU        0x40    /* + the menu it opens */
 #define CMD_APP         0x80    /* + which program */
 
-#define ITEMS_MAX       (APPS_MAX + GROUPS_MAX + 6)
+#define ITEMS_MAX       ((ROWS - 6) / 2)        /* what fits on the screen */
 #define DEEPEST         3
 
 struct item
@@ -113,8 +107,7 @@ static u8   window_open, card_in;
 static u8   win_x = WIN_HOME_X, win_y = WIN_HOME_Y;
 static u8   moving;                     /* the arrow keys move the window */
 static u8   held, held_x, held_y;       /* the mouse has the title bar, this far from its corner */
-static u8   zone, chosen[4], first;     /* first: the first entry in the window */
-static u8   dock_app[DOCK_MAX], dock_count;     /* programs; the last is BASIC */
+static u8   zone, chosen[2], first;     /* first: the first entry in the window */
 static u8   clock_hours = 0xff, clock_minutes;
 static const char *box_title, *box_line[3];
 static char box_words[36];
@@ -129,8 +122,8 @@ static struct kids known;
 static u8   kids_state, who, who_at, who_length;
 static char who_name[KID_LETTERS + 1];
 
-static const char *const bar_words[BAR_MENUS] = { "K2", "Applications", "File", "View" };
-static const u8 bar_x[BAR_MENUS] = { 2, 15, 29, 35 };   /* the running program's name is after K2 */
+static const char *const bar_words[BAR_MENUS] = { "K2", "Games", "Applications", "File", "View" };
+static const u8 bar_x[BAR_MENUS] = { 2, 15, 23, 38, 45 };   /* the running program's name is after K2 */
 
 /* ---- drawing ---- */
 static void draw_clock(void)
@@ -146,6 +139,16 @@ static void draw_clock(void)
 	words[4] = (char)('0' + clock_minutes % 10);
 	words[5] = 0;
 	ui_text(CLOCK_X, BAR_ROW, words, INK(C_INK, C_WHITE));
+}
+
+static const char *here(void)
+{
+	return known.now == KID_NONE ? "Who is here?" : known.kid[known.now].name;
+}
+
+static u8 name_x(void)
+{
+	return (u8)(NAME_END - text_length(here()));
 }
 
 static void draw_bar(void)
@@ -168,6 +171,7 @@ static void draw_bar(void)
 		ui_text((u8)(x + 1), BAR_ROW, bar_words[i], open ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
 	}
 	ui_text(7, BAR_ROW, "Desktop", INK(C_BLUE, C_WHITE));
+	ui_text(name_x(), BAR_ROW, here(), INK(C_BLUE, C_WHITE));
 	draw_clock();
 }
 
@@ -185,11 +189,13 @@ static void icon_label(u8 x, u8 y, const char *name, u8 is_chosen, u8 paper)
 static u8 app_icon(const char *name)
 {
 	static const char *const names[] = {
-		"Piano Coach", "Coach", "Spelling B", "Xenon 2", "Chess", "Drafts", "Turtle", "Four in a Row", "Memory", "Paint", "Sums", "Typing", "Editor"
+		"Piano Coach", "Coach", "Spelling B", "Xenon 2", "Chess", "Drafts", "Turtle", "Four in a Row", "Memory", "Paint", "Sums", "Typing", "Editor",
+		"Gods", "Prince of Persia", "Pascal", "Wi-Fi Test", "Update Forge"
 	};
 	static const u8 icons[] = {
 		ICON_PIANO, ICON_PIANO, ICON_FACE_BEE, ICON_FACE_ROCKET, ICON_BLACK_KNIGHT, ICON_RED_MAN, ICON_TURTLE_4, ICON_APP_FOUR, ICON_APP_CARDS,
-		ICON_APP_PALETTE, ICON_APP_SUMS, ICON_APP_KEYS, ICON_PAGE
+		ICON_APP_PALETTE, ICON_APP_SUMS, ICON_APP_KEYS, ICON_PAGE,
+		ICON_APP_TEMPLE, ICON_APP_HOURGLASS, ICON_APP_CODE, ICON_TERMINAL, ICON_FLOPPY
 	};
 	u8 i;
 
@@ -311,54 +317,29 @@ static void draw_window(void)
 	draw_inside();
 }
 
-static u8 dock_x(u8 i)                  /* where a program's place begins */
+/* The picture and the name of the program that is chosen in a menu, on the desktop.  Not beside a window: it may lie there. */
+static void draw_shown(void)
 {
-	u8 across = dock_count < DOCK_ACROSS ? dock_count : DOCK_ACROSS;
-
-	return (u8)((COLS - across * DOCK_PITCH) / 2 + i % DOCK_ACROSS * DOCK_PITCH);
-}
-
-static u8 dock_y(u8 i)
-{
-	return (u8)(DOCK_Y - ((dock_count - 1) / DOCK_ACROSS - i / DOCK_ACROSS) * DOCK_PITCH_Y);
-}
-
-static void draw_dock(void)
-{
+	const struct menu *m = &open_menu[depth ? depth - 1 : 0];
 	const char *name;
-	u8 i, x, y;
+	u8 i, what = depth && !window_open && !who && !box_title && m->chosen != MENU_NONE ? m->item[m->chosen].command : CMD_LATER;
 
-	for (i = 0; i < DOCK_MAX; i++) {
-		if (i >= dock_count) {
-			plat_icon_off((u8)(SLOT_DOCK + i));
-			continue;
-		}
-		x = (u8)(dock_x(i) + (DOCK_PITCH - ICON_CELLS) / 2);
-		y = dock_y(i);
-		name = i + 1 == dock_count ? "BASIC" : programs.app[dock_app[i]].name;
-		plat_icon((u8)(SLOT_DOCK + i), i + 1 == dock_count ? ICON_BASIC : app_icon(name), x, y, ON_GROUND);
-		icon_label(x, (u8)(y + ICON_CELLS + 1), name, zone == ZONE_DOCK && chosen[ZONE_DOCK] == i, C_CLEAR);
+	if (!window_open)
+		for (i = SHOWN_Y + ICON_CELLS; i < SHOWN_Y + ICON_CELLS + 3; i++)
+			plat_fill(DRIVE_X - 5, i, ' ', COLS - DRIVE_X + 5, INK(C_INK, C_CLEAR));
+	if (!(what & CMD_APP) && what != CMD_BASIC) {
+		plat_icon_off(SLOT_SHOWN);
+		return;
 	}
+	name = what == CMD_BASIC ? "SuperBASIC" : programs.app[what - CMD_APP].name;
+	plat_icon(SLOT_SHOWN, what == CMD_BASIC ? ICON_BASIC : app_icon(name), DRIVE_X, SHOWN_Y, ON_GROUND);
+	icon_label(DRIVE_X, SHOWN_Y + ICON_CELLS + 1, name, 0, C_CLEAR);
 }
 
 static void draw_drives(void)
 {
 	plat_icon(SLOT_DRIVE, ICON_CARD, DRIVE_X, DRIVE_Y, ON_GROUND);
-	icon_label(DRIVE_X, DRIVE_Y + ICON_CELLS + 1, card_in ? "C: SD card" : "No card", zone == ZONE_DRIVE, C_CLEAR);
-}
-
-static void draw_face(void)
-{
-	const struct kid *one;
-
-	if (known.now == KID_NONE) {
-		plat_icon(SLOT_FACE, ICON_FACE_GUEST, DRIVE_X, FACE_Y, ON_GROUND);
-		icon_label(DRIVE_X, FACE_Y + ICON_CELLS + 1, "Who is here?", zone == ZONE_FACE, C_CLEAR);
-	} else {
-		one = &known.kid[known.now];
-		plat_icon(SLOT_FACE, (u8)(ICON_FACE_CAT + one->face), DRIVE_X, FACE_Y, ON_GROUND);
-		icon_label(DRIVE_X, FACE_Y + ICON_CELLS + 1, one->name, zone == ZONE_FACE, C_CLEAR);
-	}
+	icon_label(DRIVE_X, DRIVE_Y + ICON_CELLS + 1, card_in ? "C: SD card" : "No card", zone == ZONE_DRIVE && !depth, C_CLEAR);
 }
 
 static void draw_typed(void)
@@ -493,14 +474,16 @@ static void draw_hints(void)
 	} else if (depth) {
 		x = hint(x, "Arrows", "Move");
 		x = hint(x, "RETURN", "Choose");
-		hint(x, "RUN STOP", "Close the menu");
+		x = hint(x, "TAB", "Next menu");
+		hint(x, "RUN STOP", "Close");
 	} else {
 		x = hint(x, "RUN STOP", "Menu");
 		x = hint(x, "Arrows", "Move");
 		x = hint(x, "RETURN", "Open");
 		if (window_open)
 			x = hint(x, "BS", folder[1] ? "Back" : "Close");
-		hint(x, "TAB", "Next");
+		if (window_open)
+			hint(x, "TAB", "Next");
 	}
 }
 
@@ -512,8 +495,7 @@ static void draw_all(void)
 		plat_fill(0, i, ' ', COLS, INK(C_INK, C_CLEAR));
 	draw_bar();
 	draw_drives();
-	draw_face();
-	draw_dock();
+	draw_shown();
 	draw_window();                                  /* it may be over the others */
 	draw_hints();
 	for (i = 0; i < depth; i++)
@@ -527,8 +509,6 @@ static void draw_all(void)
 static void draw_icons(void)
 {
 	draw_drives();
-	draw_face();
-	draw_dock();
 	draw_window();
 }
 
@@ -546,22 +526,15 @@ static void read_folder(void)
 
 static void read_card(void)
 {
-	u8 i;
-
 	card_apps(&programs, &files);
-	dock_count = 0;
-	for (i = 0; i < programs.count && dock_count < DOCK_MAX - 1; i++)
-		if (programs.app[i].group == GROUP_NONE)
-			dock_app[dock_count++] = i;
-	dock_count++;                                   /* BASIC */
-	if (chosen[ZONE_DOCK] >= dock_count)
-		chosen[ZONE_DOCK] = 0;
 	read_folder();
 	kids_state = names_load(&known);
 }
 
 /* ---- menus ---- */
 static u8 editor(void);
+
+#define PROGRAMMING     "Programming"           /* the group that SuperBASIC belongs to, though it is not on the card */
 
 static void add_item(struct menu *m, const char *words, const char *keys, u8 command)
 {
@@ -576,6 +549,8 @@ static void add_item(struct menu *m, const char *words, const char *keys, u8 com
 	m->count++;
 	if (keys)
 		need += (u8)(text_length(keys) + 2);
+	if ((command & 0xc0) == CMD_MENU)
+		need += 2;                              /* its arrow */
 	if (need > m->width)
 		m->width = need;
 }
@@ -593,10 +568,28 @@ static void choose_first(struct menu *m)
 		m->chosen = MENU_NONE;
 }
 
+/* The folders of programs in Games or in Applications, then the programs that are in no such folder. */
+static void add_programs(struct menu *m, u8 in)
+{
+	u8 i;
+
+	for (i = 0; i < programs.groups && in >= IN_APPS; i++)
+		if (programs.group_in[i] == in)
+			add_item(m, programs.group[i], 0, (u8)(CMD_MENU + MENU_GROUP + i));
+	for (i = 0; i < programs.count; i++)
+		if (programs.app[i].group == in)
+			add_item(m, programs.app[i].name, 0, (u8)(CMD_APP + i));
+}
+
+static u8 is_programming(u8 group)
+{
+	return programs.group_in[group] == IN_APPS && same_name(programs.group[group], PROGRAMMING);
+}
+
 static void push_menu(u8 which, u8 x, u8 y)
 {
 	struct menu *m = &open_menu[depth];
-	u8 i, group;
+	u8 i, basic = 0;
 
 	m->which = which;
 	m->count = 0;
@@ -621,18 +614,21 @@ static void push_menu(u8 which, u8 x, u8 y)
 		add_item(m, "Read the card again", 0, CMD_AGAIN);
 		add_item(m, "Move the window", 0, window_open ? CMD_MOVE : CMD_LATER);
 		break;
+	case MENU_GAMES:
+		add_programs(m, IN_GAMES);
+		if (!m->count)
+			add_item(m, card_in ? "No games yet" : "There is no card", 0, CMD_LATER);
+		break;
 	case MENU_APPS:
-		for (i = 0; i < programs.groups; i++)
-			add_item(m, programs.group[i], 0, (u8)(CMD_MENU + MENU_GROUP + i));
-		for (i = 0; i < programs.count; i++)
-			if (programs.app[i].group == GROUP_NONE)
-				add_item(m, programs.app[i].name, 0, (u8)(CMD_APP + i));
+		add_programs(m, IN_APPS);
 		if (!m->count)
 			add_item(m, card_in ? "No programs yet" : "There is no card", 0, CMD_LATER);
 		add_item(m, "", 0, CMD_RULE);
-		add_item(m, "SuperBASIC", 0, CMD_BASIC);
-		add_item(m, "", 0, CMD_RULE);
-		add_item(m, "Files", 0, CMD_LATER);
+		for (i = 0; i < programs.groups; i++)
+			basic |= is_programming(i);
+		if (!basic)
+			add_item(m, "SuperBASIC", 0, CMD_BASIC);
+		add_item(m, "Files", 0, CMD_DRIVE);
 		if (editor() == APPS_MAX)
 			add_item(m, "Editor", 0, CMD_LATER);
 		add_item(m, "Terminal", 0, CMD_LATER);
@@ -641,16 +637,13 @@ static void push_menu(u8 which, u8 x, u8 y)
 		add_item(m, "Card information", 0, CMD_CARD);
 		break;
 	default:
-		group = (u8)(which - MENU_GROUP);
-		for (i = 0; i < programs.count; i++)
-			if (programs.app[i].group == group)
-				add_item(m, programs.app[i].name, 0, (u8)(CMD_APP + i));
+		add_programs(m, (u8)(which - MENU_GROUP));
+		if (is_programming((u8)(which - MENU_GROUP)))
+			add_item(m, "SuperBASIC", 0, CMD_BASIC);
 		if (!m->count)
 			add_item(m, "Empty", 0, CMD_LATER);
 		break;
 	}
-	if (m->count > (ROWS - 6) / 2)
-		m->count = (ROWS - 6) / 2;
 	if (y + m->count * 2 + 4 > ROWS)
 		y = (u8)(ROWS - 4 - m->count * 2);
 	m->x = x;
@@ -690,6 +683,24 @@ static void step_menu(int8_t by)
 	}
 	m->chosen = at;
 	draw_menu(m);
+	draw_shown();
+}
+
+/* In a menu a letter goes to the next choice that starts with it. */
+static void menu_letter(u8 letter)
+{
+	struct menu *m = &open_menu[depth - 1];
+	u8 i, at;
+
+	for (i = 1; i <= m->count; i++) {
+		at = (u8)((m->chosen + i) % m->count);
+		if (m->chosen != MENU_NONE && can_choose(m, at) && ((u8)m->item[at].words[0] | 32) == (letter | 32)) {
+			m->chosen = at;
+			draw_menu(m);
+			draw_shown();
+			return;
+		}
+	}
 }
 
 /* ---- doing things ---- */
@@ -733,21 +744,23 @@ static u8 editor(void)                  /* which program it is; APPS_MAX: there 
 
 static u8 edit(void)                    /* the file in run_path, with the Editor */
 {
+	const char *from;
 	u8 at = editor(), i;
 
 	if (at == APPS_MAX) {
 		say("There is no Editor on this card", "Its folder belongs in Applications.", 0, 0);
 		return DO_NOTHING;
 	}
-	if (text_length(programs.app[at].path) + text_length(run_path) > PATH_MAX_LEN - 12) {
+	if (text_length(app_path(&programs, at)) + text_length(run_path) > PATH_MAX_LEN - 12) {
 		say("Too deep", "That file is too many folders down.", 0, 0);
 		return DO_NOTHING;
 	}
 	for (i = 0; run_path[i]; i++)
 		told_path[i] = run_path[i];
 	told_path[i] = 0;
-	for (i = 0; programs.app[at].path[i]; i++)
-		run_path[i] = programs.app[at].path[i];
+	from = app_path(&programs, at);
+	for (i = 0; from[i]; i++)
+		run_path[i] = from[i];
 	run_path[i] = 0;
 	return DO_RUN;
 }
@@ -965,12 +978,6 @@ static u8 open_zone(void)               /* Enter, or a click on what is chosen *
 		action = open_entry();
 	else if (zone == ZONE_DRIVE)
 		open_window();
-	else if (zone == ZONE_FACE)
-		open_who();
-	else if (chosen[ZONE_DOCK] + 1 == dock_count)
-		open_basic();
-	else
-		action = run(programs.app[dock_app[chosen[ZONE_DOCK]]].path);
 	draw_all();
 	return action;
 }
@@ -981,7 +988,7 @@ static u8 command(u8 what)
 
 	depth = 0;
 	if (what & CMD_APP)
-		action = run(programs.app[what - CMD_APP].path);
+		action = run(app_path(&programs, (u8)(what - CMD_APP)));
 	else switch (what) {
 	case CMD_ABOUT:
 		say("About this K2", "Forge, first desktop", "Runs on the Foenix F256K2", 0);
@@ -1035,6 +1042,7 @@ static u8 menu_enter(void)
 	if ((what & 0xc0) == CMD_MENU) {
 		open_chosen();
 		draw_menu(&open_menu[depth - 1]);
+		draw_shown();
 		return DO_NOTHING;
 	}
 	return command(what);
@@ -1065,6 +1073,10 @@ static u8 menu_key(u8 key)
 			open_bar_menu(which ? (u8)(which - 1) : BAR_MENUS - 1);
 		draw_all();
 		break;
+	case KEY_TAB:                                   /* the next menu in the bar, however deep this one is */
+		open_bar_menu(which + 1 == BAR_MENUS ? 0 : (u8)(which + 1));
+		draw_all();
+		break;
 	case KEY_ENTER:
 		return menu_enter();
 	case KEY_ESC:
@@ -1072,6 +1084,10 @@ static u8 menu_key(u8 key)
 	case KEY_BACKSPACE:
 		depth = 0;
 		draw_all();
+		break;
+	default:
+		if (key > ' ' && key < 127)
+			menu_letter(key);
 		break;
 	}
 	return DO_NOTHING;
@@ -1101,27 +1117,8 @@ static void move(u8 key)
 {
 	u8 at = chosen[zone], last;
 
-	if (zone == ZONE_DOCK) {
-		if (key == KEY_LEFT && at)
-			chosen[zone]--;
-		else if (key == KEY_RIGHT && at + 1 < dock_count)
-			chosen[zone]++;
-		else if (key == KEY_UP && at >= DOCK_ACROSS)
-			chosen[zone] = (u8)(at - DOCK_ACROSS);
-		else if (key == KEY_DOWN && at / DOCK_ACROSS < (dock_count - 1) / DOCK_ACROSS)
-			chosen[zone] = at + DOCK_ACROSS < dock_count ? (u8)(at + DOCK_ACROSS) : (u8)(dock_count - 1);
-		else
-			return;
-		draw_icons();
+	if (zone == ZONE_DRIVE)
 		return;
-	}
-	if (zone == ZONE_DRIVE || zone == ZONE_FACE) {
-		if (key == KEY_DOWN || key == KEY_UP) {
-			zone = key == KEY_DOWN ? ZONE_FACE : ZONE_DRIVE;
-			draw_icons();
-		}
-		return;
-	}
 	if (!files.count)
 		return;
 	last = (u8)(files.count - 1);
@@ -1205,11 +1202,11 @@ void desk_start(void)
 	depth = moving = held = who = after_box = 0;
 	box_title = NULL;
 	window_open = 0;                                /* the desktop is clear until something is opened */
-	zone = ZONE_DOCK;
-	chosen[ZONE_DOCK] = 0;
+	zone = ZONE_DRIVE;
 	folder[0] = '/';
 	folder[1] = 0;
 	read_card();
+	open_bar_menu(MENU_GAMES);                      /* what most come for */
 	draw_all();
 }
 
@@ -1263,13 +1260,11 @@ u8 desk_key(u8 key)
 	switch (key) {
 	case KEY_ESC:
 	case KEY_BREAK:
-		open_bar_menu(MENU_K2);
+		open_bar_menu(MENU_GAMES);
 		draw_all();
 		break;
 	case KEY_TAB:
-		do
-			zone = zone == ZONE_FACE ? ZONE_WINDOW : (u8)(zone + 1);
-		while (zone == ZONE_WINDOW && !window_open);
+		zone = zone == ZONE_DRIVE && window_open ? ZONE_WINDOW : ZONE_DRIVE;
 		draw_icons();
 		break;
 	case KEY_ENTER:
@@ -1381,6 +1376,12 @@ u8 desk_click(u8 x, u8 y)
 				draw_all();
 				return DO_NOTHING;
 			}
+		if (within(x, 0, name_x(), 0, text_length(here()), 1)) {
+			depth = 0;
+			open_who();
+			draw_all();
+			return DO_NOTHING;
+		}
 	}
 	if (depth)
 		return click_menu(x, y);
@@ -1405,11 +1406,6 @@ u8 desk_click(u8 x, u8 y)
 	}
 	if (within(x, y, DRIVE_X - 3, DRIVE_Y, 12, 9))
 		return click_icon(ZONE_DRIVE, 0);
-	if (within(x, y, DRIVE_X - 3, FACE_Y, 12, 9))
-		return click_icon(ZONE_FACE, 0);
-	for (i = 0; i < dock_count; i++)
-		if (within(x, y, dock_x(i), dock_y(i), DOCK_PITCH, 9))
-			return click_icon(ZONE_DOCK, i);
 	return DO_NOTHING;
 }
 

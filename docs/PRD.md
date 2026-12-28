@@ -47,7 +47,7 @@ The two timing figures are targets to test in the first milestone, not measureme
 
 Everything works from the keyboard, and a PS/2 mouse makes it nicer.
 
-1. **Switch on.** The desktop appears: a menu bar on top, an icon for each drive, and shortcuts to your programs.
+1. **Switch on.** The desktop appears: a menu bar on top, the Games menu open, and an icon for each drive.
 2. **Open a drive or folder.** The file commander opens there, with a second panel beside it.
 3. **Press Enter on a file.** A `.pgz` runs, a folder opens, and a `.pas`, BASIC, text or `.rtf` file opens in the editor.
 4. **Write a program.** F5 runs it, in either language.
@@ -66,12 +66,13 @@ The look sits between Atari and Mac, as the [screen designs](DESIGN.md) show.
 - **From Atari:** one menu bar, drives on the desktop, flat blocks of colour and sharp edges
 - **From Mac:** the running program’s name and its own menus in the bar, and folders that open in a window
 - **K2 menu:** always first, with a System submenu
-- **Applications menu:** in the bar, one step from any program; everything can be started and closed without a mouse
+- **Games and Applications menus:** in the bar, the programs by kind; everything can be started and closed without a mouse
 - **One folder window at a time;** the two-panel file commander handles copying and moving
 
 | Folder on the card | What goes in it |
 | --- | --- |
-| Applications | One folder for each program; its name is what the menu shows. A folder of programs, such as Games, becomes a submenu |
+| Games | A folder for each kind (Platform, Educational and so on), and in it one for each program. The names are what the menu shows |
+| Applications | The same: Programming, Productivity, Creativity, Utilities |
 | Documents | Text and notes |
 | Projects | Programs you write, in BASIC or Pascal, plus an Examples folder |
 | System | Forge settings only |
@@ -105,13 +106,13 @@ A program takes over the whole K2, so the terminal saves its history and current
 | Built-in command table | Reuse the pattern |
 | Status colours, error beep, shortened path | Copy the idea |
 | Short lessons run from the prompt | Copy the idea, for a later version |
-| Search path list | Replace with a search of the Applications folder |
+| Search path list | Replace with a search of the Games and Applications folders |
 | No quoting, exact capitals, error codes | Change, as listed above |
 
 ### Desktop and program launcher
 
-- Shows each connected drive and a row of program shortcuts
-- Builds the Applications menu from the card’s Applications folder, one folder per program; Piano Coach moves there from `coach`
+- Shows each connected drive, and no programs: they are in the menus
+- Builds the Games and Applications menus from the card’s folders of those names: a folder for each kind, then one for each program
 - Starts any standard `.pgz` through pexec, the loader already in the K2’s flash, and passes it a file name when needed
 - Remembers the last folder and selection in a small settings file on the card
 - Offers BASIC as a menu choice, so nothing is lost
