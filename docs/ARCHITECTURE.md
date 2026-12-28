@@ -69,7 +69,10 @@ flowchart LR
 - **Programs too big for the loader.** It counts memory in blocks of 8 KB with one byte, so it cannot reach the three
   windows of memory above bank `$20`: it hangs. `tools/big_program.py` makes a pair of files from such a `.pgz`: a small
   loader of our own under the program's name, and the program, packed, as `.big` beside it. While it loads, the screen
-  shows how to play. Then the K2 is as after a cold start, without its kernel; Reset leads back to Forge. It needs `ca65`
+  shows how to play. Then the K2 is as after a cold start, without its kernel; Reset leads back to Forge. A program
+  that reads a card of its own by the number of the sector can have that card as a file, `NAME.dat`: the loader finds the
+  file on the FAT32 card (`tools/bigload/carddata.s`), refuses it when its size is wrong or it is in pieces, and gives
+  the program the number of its first sector. It needs `ca65`
   and `ld65` (cc65) to build, and a K2 with 2 MB in four windows, as its first core has it.
 - **An unread answer.** The loader leaves the kernel's "file closed" for the program file unread. A program that
   waits for an answer about its first file must skip it.

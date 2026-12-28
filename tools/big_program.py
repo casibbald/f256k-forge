@@ -63,18 +63,19 @@ def gaps(found, lowest, highest):
         yield at, highest
 
 
-def assemble(at, clears, all_memory):
+def assemble(at, clears, all_memory, sectors=0, hole=0):
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         (folder / 'clears.inc').write_text(''.join(
             f'\t.byte ${a & 255:02x},${a >> 8 & 255:02x},${a >> 16:02x},${n & 255:02x},${n >> 8:02x}\n'
             for a, n in clears))
         (folder / 'link.cfg').write_text(
-            f'MEMORY {{ LOW: start=${at:x}, size=$C00, file="low.bin"; ROOM: start=$0, size=0, file=""; }}\n'
+            f'MEMORY {{ LOW: start=${at:x}, size=$1800, file="low.bin"; ROOM: start=$0, size=0, file=""; }}\n'
             .replace(' ROOM: start=$0, size=0, file="";', '') +
             'SEGMENTS { CODE: load=LOW, type=rw; ROOM: load=LOW, type=bss, define=yes; }\n'
             f'SYMBOLS {{ __LOAD_AT__: type=export, value=${at:x}; }}\n')
-        subprocess.run([os.environ.get('CA65', 'ca65'), '-D', f'NEEDS_ALL={int(all_memory)}', '-I', str(folder), str(HERE / 'bigload.s'),
+        subprocess.run([os.environ.get('CA65', 'ca65'), '-D', f'NEEDS_ALL={int(all_memory)}',
+                        '-D', f'DATA_SECTORS={sectors}', '-D', f'DATA_HOLE={hole}', '-I', str(folder), str(HERE / 'bigload.s'),
                         '-o', 'b.o'], check=True, cwd=folder)
         subprocess.run([os.environ.get('LD65', 'ld65'), '-C', 'link.cfg', 'b.o', '-o', 'b.bin',
                         '-m', 'b.map'], check=True, cwd=folder)
@@ -139,15 +140,16 @@ def unpack(data):
     return bytes(out)
 
 
-def make(data, words=''):
-    """The two files."""
+def make(data, words='', sectors=0, hole=0, all_memory=False):
+    """The two files. A program that reads a card of its own by sectors can have a file for it:
+    so many `sectors`, the first one's number to be left in the 4 bytes at `hole`."""
     found, start = segments(data)
     found = [(a, b) for a, b in found if b]
     check(found, start)
-    windows = WINDOWS if any(a >= WINDOWS[1] for a, b in found) else WINDOWS[:1]
+    windows = WINDOWS if all_memory or any(a >= WINDOWS[1] for a, b in found) else WINDOWS[:1]
     low = [(a, b) for a, b in found if a < 0xC000]
     # the loader: in the first gap of bank zero that takes it
-    size = assemble(0x200, [(0, 0)] * 34, len(windows) > 1)
+    size = assemble(0x200, [(0, 0)] * 34, len(windows) > 1, sectors, 0x200000)
     size = size[1] - 0x200
     for a, b in gaps(low, 0x200, 0xC000):
         if b - a >= size:
@@ -194,7 +196,9 @@ def make(data, words=''):
     clears.append((at + size, 0xC000 - at - size - 2))
     for window in windows:
         clears += [(window + bank * 0x10000, 0xFFFE) for bank in range(8) if window or bank]
-    code, end = assemble(at, clears, len(windows) > 1)
+    if TOP <= hole < 0x10000:
+        hole += stage - TOP
+    code, end = assemble(at, clears, len(windows) > 1, sectors, hole)
     if end > at + size:
         raise SystemExit('the loader grew')
     pgz = b'Z' + at.to_bytes(3, 'little') + len(code).to_bytes(3, 'little') + code

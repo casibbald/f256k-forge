@@ -18,6 +18,12 @@
 ; The program then finds the machine as after a cold start: all other memory zero, bank zero
 ; straight through, no interrupts, the processor in its 6502 way.
 
+;
+; Some programs read the card themselves, by the number of the sector, and want a card of their
+; own. With DATA_SECTORS that card is a file, NAME.dat, beside the program: the loader finds
+; where it begins, looks that it has the right size and is in one piece, and leaves the number
+; of its first sector at DATA_HOLE, for the program to add to its own (see big_program.py).
+
 .setcpu "65816"
 .import __LOAD_AT__
 
@@ -238,6 +244,14 @@ all_there:
 	lda stream
 	sta args_stream
 	jsr kernel_close
+.if DATA_SECTORS
+	jsr find_data
+	bcc :+
+	lda #<says_data
+	ldx #>says_data
+	jmp fail
+:
+.endif
 	lda #<says_play
 	ldx #>says_play
 	jsr say
@@ -715,6 +729,9 @@ last_end:
 magic:        .byte "BIG1"
 ending:       .byte "big", 0
 line:         .word HELP
+.if DATA_SECTORS
+says_data:    .byte "Its .dat file is not right: copy it again.", 0
+.endif
 says_play:    .byte "Press a key to play.               ", 0
 says_wait:    .byte "One moment, this is a big one...", 0
 says_path:    .byte "This one has to be started by its name.", 0
@@ -726,8 +743,15 @@ grey:         .byte $40,$40,$40,0
 clears:       .include "clears.inc"
 	.byte 0,0,0,0,0
 
+.if DATA_SECTORS
+.include "carddata.s"
+.endif
+
 .segment "ROOM"
 path_length:  .res 1
 path:         .res 126
 buffer:       .res CHUNK
+.if DATA_SECTORS
+sector:       .res 512
+.endif
 loader_end:

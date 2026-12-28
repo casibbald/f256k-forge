@@ -46,14 +46,14 @@ for from in "$from" "$others"; do
 		program=${program%/}
 		find "$program" -type d | while read -r d; do mkdir -p "$card/$d"; done
 		find "$program" -type f ! -name '.*' | while read -r f; do
-			case $f in */ours.txt) [ -s "$card/$f" ] && continue ;; esac    # the family's own words
+			case $f in */ours.txt|*/dpaint.dat) [ -s "$card/$f" ] && continue ;; esac    # the family's own words and pictures
 			cp -X "$f" "$card/$f"
 		done
 	done
 	find "$card/Games" "$card/Applications" "$card/System" -name '._*' -exec rm -f {} + 2>/dev/null || true
 	sync
 	find * -type f ! -name '.*' | while read -r f; do
-		case $f in */ours.txt) continue ;; esac
+		case $f in */ours.txt|*/dpaint.dat) continue ;; esac
 		cmp "$f" "$card/$f" || echo "$f" >> "$here/build/card-wrong"
 	done
 	number=$((number + $(find * -type f ! -name '.*' | wc -l)))
