@@ -71,18 +71,23 @@ for from in "$from" "$others"; do
 	done
 	number=$((number + $(find * -type f ! -name '.*' | wc -l)))
 done
-# Folders of pictures that a program wants to find: only when the card has none yet.  Then they are the family's.
-for one in "$(dirname "$here")"/f256k-community/pictures/*/; do
-	one=${one%/}
-	[ -d "$one" ] && [ ! -e "$card/Pictures/${one##*/}" ] || continue
-	mkdir -p "$card/Pictures/${one##*/}"
-	for f in "$one"/*; do
-		cp -X "$f" "$card/Pictures/${one##*/}/"
-		cmp "$f" "$card/Pictures/${one##*/}/${f##*/}" || echo "$f" >> "$here/build/card-wrong"
+# Folders that a program wants to find, with files for it to fill: each only when the card has none yet.  Then it is the
+# family's.  "Sprites" goes beside Pictures, the others into it.
+ready=$(dirname "$here")/f256k-community/pictures
+if [ -d "$ready" ]; then
+	cd "$ready"
+	find * -type d | sort | while read -r one; do
+		case $one in Sprites|Sprites/*) to=$card/$one ;; *) to=$card/Pictures/$one ;; esac
+		[ ! -e "$to" ] || continue
+		mkdir -p "$to"
+		find "$one" -maxdepth 1 -type f ! -name '.*' | while read -r f; do
+			cp -X "$f" "$to/"
+			cmp "$f" "$to/${f##*/}" || echo "$f" >> "$here/build/card-wrong"
+		done
+		find "$to" -name '._*' -exec rm -f {} + 2>/dev/null || true
+		echo "New: ${to#"$card"/}"
 	done
-	find "$card/Pictures" -name '._*' -exec rm -f {} + 2>/dev/null || true
-	echo "New: Pictures/${one##*/}"
-done
+fi
 [ ! -s "$here/build/card-wrong" ] || { rm -f "$here/build/card-wrong"; echo "Some files are not the same on the card" >&2; exit 1; }
 echo "On the card, and compared: $number files"
 cd "$card" && ls -d Games/*/* Applications/*/*
