@@ -71,6 +71,18 @@ for from in "$from" "$others"; do
 	done
 	number=$((number + $(find * -type f ! -name '.*' | wc -l)))
 done
+# Folders of pictures that a program wants to find: only when the card has none yet.  Then they are the family's.
+for one in "$(dirname "$here")"/f256k-community/pictures/*/; do
+	one=${one%/}
+	[ -d "$one" ] && [ ! -e "$card/Pictures/${one##*/}" ] || continue
+	mkdir -p "$card/Pictures/${one##*/}"
+	for f in "$one"/*; do
+		cp -X "$f" "$card/Pictures/${one##*/}/"
+		cmp "$f" "$card/Pictures/${one##*/}/${f##*/}" || echo "$f" >> "$here/build/card-wrong"
+	done
+	find "$card/Pictures" -name '._*' -exec rm -f {} + 2>/dev/null || true
+	echo "New: Pictures/${one##*/}"
+done
 [ ! -s "$here/build/card-wrong" ] || { rm -f "$here/build/card-wrong"; echo "Some files are not the same on the card" >&2; exit 1; }
 echo "On the card, and compared: $number files"
 cd "$card" && ls -d Games/*/* Applications/*/*

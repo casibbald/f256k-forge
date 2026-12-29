@@ -31,6 +31,7 @@ run:                            ; processor in its own way, 8-bit registers
 	txs
 	stz $01
 	jsr quiet
+	stz $d001               ; 60 pictures a second again: the K2's system leaves that as it is
 	lda #$80                ; the K2's own system at the top again
 	sta $00
 	lda #$7f
@@ -91,6 +92,7 @@ cold:
 .else
 	jmp run
 .endif
+
 
 quiet:                          ; no interrupts, no timers, no sound
 	lda #$ff
