@@ -10,15 +10,19 @@
 #include "../programs/editor/view.c"
 #include "../programs/editor/editor.c"
 #include "script.h"
+#include <string.h>
 
 /* Instead of run_k2.c and Pascal itself */
 static u8 comes = RUN_WELL, ends = RUN_WELL, has_run;
 static const char *run_text = "";
+static char made[100];
 u8  run_kept, run_column;
 u16 run_line;
-u8 run_compile(u8 which)
+u8 run_compile(u8 which, const char *path_, u8 n)
 {
 	u8 end = 1;
+
+	CHECK(n && path_[0] == '/' && path_[n - 1] == '/');
 
 	doc_whole();
 	far_read(PART_LETTERS, doc_length, &end, 1);
@@ -26,11 +30,11 @@ u8 run_compile(u8 which)
 	run_kept = which;
 	return comes;
 }
+u8 run_make(const char *to) { run_text = "made"; strcpy(made, to); return RUN_WELL; }
 u8   run_compiled(void) { has_run = 1; return ends; }
 void run_back(void) { u8 i; for (i = 0; i < ROWS; i++) plat_fill(0, i, ' ', COLS, INK(C_INK, C_CLEAR)); sheet_open(1, small_kept); }
 void run_tell(u8 x, u8 y, u8 colour) { ui_text(x, y, run_text, colour); }
 
-#include <string.h>
 #include <stdlib.h>
 
 static const struct host_file card[] = {
@@ -488,6 +492,18 @@ int main(int argc, char **argv)
 	CHECK(state == AT_RAN && has_run && host_row(say(SAY_ENDED)) == 28 && host_row(say(SAY_ANY_KEY)) == 28);
 	keys(BREAK);
 	CHECK(state == AT_TEXT && caret == 8 && host_row(say(SAY_ENDED)) == -1);
+	copy_words(path, "/Projects/stars.pas");         /* as a program of its own */
+	doc_changed = 0;
+	act(C_MAKE);
+	CHECK(!strcmp(made, "/Applications/My programs/Stars/Stars.pgz") && host_row(say(SAY_MADE)) >= 0);
+	copy_words(path, "/Projects/a very long name for it.pas");
+	act(C_MAKE);
+	CHECK(!strcmp(made, "/Applications/My programs/A very long name/A very long name.pgz"));
+	path[0] = 0;
+	doc_changed = 1;
+	act(C_MAKE);
+	CHECK(!strncmp(made, "/Applications/My programs/A very", 32));
+	to_text();
 	ends = RUN_BROKE;
 	run_line = 3;
 	run_column = 0;

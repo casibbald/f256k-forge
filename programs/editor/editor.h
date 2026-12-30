@@ -70,9 +70,12 @@ u8   file_write(const char *path, u8 kind);     /* 0: it could not; what was the
 extern u8  run_kept;                    /* 0: a page has been where Pascal was */
 extern u16 run_line;
 extern u8  run_column;
-u8   run_compile(u8 language);          /* 1 English, 2 Bulgarian: for what is said */
+u8   run_compile(u8 language, const char *path, u8 n);   /* 1 English, 2 Bulgarian; its files are in the folder that is the first n letters */
+u8   run_make(const char *path);        /* what was compiled, as a program of its own: RUN_WELL, or RUN_BROKE and run_tell() */
 u8   run_compiled(void);                 /* what it wrote is still to be seen, in 80 x 30 letters */
 void run_back(void);                    /* the screen as before; the paper is empty */
+#define RAN_PAPER       0xf1            /* the screen still has Pascal's colours: white, and yellow, on blue */
+#define RAN_TELL        0xe1
 void run_tell(u8 x, u8 y, u8 colour);
 
 /* ---- view.c ---- */

@@ -23,14 +23,15 @@
 #define C_TYPING        18
 #define C_LANGUAGE      19
 #define C_RUN           20
-#define COMMANDS        21
+#define C_MAKE          21
+#define COMMANDS        22
 
 static const u8 command_say[COMMANDS] = {
 	0, SAY_NEW, SAY_OPEN, SAY_SAVE, SAY_SAVE_AS, SAY_LEAVE, SAY_UNDO, SAY_CUT, SAY_COPY, SAY_PASTE, SAY_ALL, SAY_FIND, SAY_FIND_NEXT,
-	SAY_TO_LINE, SAY_BOLD, SAY_ITALIC, SAY_UNDERLINE, SAY_SIZE, SAY_TYPING, SAY_LANGUAGE, SAY_RUN
+	SAY_TO_LINE, SAY_BOLD, SAY_ITALIC, SAY_UNDERLINE, SAY_SIZE, SAY_TYPING, SAY_LANGUAGE, SAY_RUN, SAY_MAKE
 };
 static const char command_key[COMMANDS] = {     /* with CTRL */
-	0, 'N', 'O', 'S', 0, 0, 'Z', 'X', 'C', 'V', 'A', 'F', 'G', 'L', 'B', 'I', 'U', 'K', 'T', 0, 'R'
+	0, 'N', 'O', 'S', 0, 0, 'Z', 'X', 'C', 'V', 'A', 'F', 'G', 'L', 'B', 'I', 'U', 'K', 'T', 0, 'R', 0
 };
 #define MENUS           4
 static const u8 menu_from[MENUS + 1] = { C_NEW, C_UNDO, C_BOLD, C_RUN, COMMANDS };
@@ -60,8 +61,6 @@ static const u8 menu_say[MENUS] = { SAY_FILE, SAY_EDIT, SAY_LETTERS, SAY_PROGRAM
 #define BDS             2
 
 static u8   state, row, language, board, kind, small_kept;
-static char path[PATH_MAX_LEN];         /* of what is being written; empty: it has no name yet */
-static char last_path[PATH_MAX_LEN];
 static u8   strange;                    /* what is on the card has more than there is here */
 static u8   menu, menu_at;
 static u8   look_now, typing;           /* how the next letter looks; typing: the last key was a letter */
@@ -86,10 +85,11 @@ static char answer_text[ANSWER_MOST + 1], look_for[ANSWER_MOST + 1];
 #define LIST_MOST       120
 #define LIST_NAME       40
 #define LIST_ROWS       16
-static char folder[PATH_MAX_LEN];
 #ifdef __OSCAR64C__
 #pragma bss(tables)
 #endif
+static char path[PATH_MAX_LEN];         /* of what is being written; empty: it has no name yet */
+static char last_path[PATH_MAX_LEN], made_path[68], folder[PATH_MAX_LEN];
 static char list_name[LIST_MOST][LIST_NAME + 1];
 static u8   list_folder[LIST_MOST];
 #ifdef __OSCAR64C__
@@ -296,6 +296,8 @@ static u8 can(u8 command)
 		return kind != KIND_PAGE;
 	case C_TYPING:
 		return kind != KIND_BASIC;              /* SuperBASIC has no such letters */
+	case C_MAKE:
+		return kind == KIND_PASCAL && path[0];
 	case C_RUN:
 		return kind >= KIND_BASIC;
 	case C_CUT:
@@ -1017,7 +1019,34 @@ static void to_trouble(void)                    /* where it is, and what it is *
 	notice = LASTING;
 }
 
-static void run_it(void)
+static void make_it(void)               /* /Applications/My programs/Stars/Stars.pgz of stars.pas */
+{
+	static const char folder[] = "/Applications/My programs/";
+	char *to = made_path;
+	const char *name = path + ends_at(path);
+	u8 i, n = text_length(name) - 4, twice;
+
+	if (n > 16)
+		n = 16;
+	copy_words(to, folder);
+	to += sizeof(folder) - 1;
+	for (twice = 0; twice < 2; twice++) {
+		for (i = 0; i < n; i++)
+			*to++ = i || name[i] < 'a' || name[i] > 'z' ? name[i] : name[i] - 32;
+		*to++ = twice ? '.' : '/';
+	}
+	copy_words(to, "pgz");
+	tell(SAY_READING, C_BLUE);
+	if (run_make(made_path) == RUN_WELL) {
+		tell(SAY_MADE, C_BLUE);
+		return;
+	}
+	clear_rows(56, 57);
+	run_tell(SAFE_X, 56, INK(C_RED, C_CLEAR));
+	notice = LASTING;
+}
+
+static void run_it(u8 make)
 {
 	u8 x;
 
@@ -1032,7 +1061,7 @@ static void run_it(void)
 	}
 	if (run_kept != language + 1)
 		tell(SAY_READING, C_BLUE);
-	ran = run_compile((u8)(language + 1));
+	ran = path[0] ? run_compile((u8)(language + 1), path, ends_at(path)) : run_compile((u8)(language + 1), "/Projects/", 10);
 	if (ran == RUN_NO_PASCAL) {
 		tell(SAY_NO_PASCAL, C_RED);
 		return;
@@ -1042,20 +1071,24 @@ static void run_it(void)
 		to_trouble();
 		return;
 	}
+	if (make) {
+		make_it();
+		return;
+	}
 	view_caret(0);
 	ran = run_compiled();
 	state = AT_RAN;
-	plat_fill(0, 28, ' ', COLS, INK(C_WHITE, C_INK));
+	plat_fill(0, 28, ' ', COLS, RAN_PAPER);
 	if (ran == RUN_BROKE) {
-		ui_text(SAFE_X, 28, say(SAY_LINE), INK(C_AMBER, C_INK));
-		x = number((u8)(SAFE_X + 1 + text_length(say(SAY_LINE))), 28, run_line, INK(C_AMBER, C_INK));
-		plat_fill(x, 28, ':', 1, INK(C_AMBER, C_INK));
-		run_tell((u8)(x + 2), 28, INK(C_AMBER, C_INK));
+		ui_text(SAFE_X, 28, say(SAY_LINE), RAN_TELL);
+		x = number((u8)(SAFE_X + 1 + text_length(say(SAY_LINE))), 28, run_line, RAN_TELL);
+		plat_fill(x, 28, ':', 1, RAN_TELL);
+		run_tell((u8)(x + 2), 28, RAN_TELL);
 		return;
 	}
 	x = ran == RUN_WELL ? SAY_ENDED : SAY_STOPPED;
-	ui_text(SAFE_X, 28, say(x), INK(C_AMBER, C_INK));
-	ui_text((u8)(SAFE_X + 2 + text_length(say(x))), 28, say(SAY_ANY_KEY), INK(C_WHITE, C_INK));
+	ui_text(SAFE_X, 28, say(x), RAN_TELL);
+	ui_text((u8)(SAFE_X + 2 + text_length(say(x))), 28, say(SAY_ANY_KEY), RAN_PAPER);
 }
 
 static void after_run(void)
@@ -1158,7 +1191,8 @@ static void act(u8 command)
 		to_text();
 		break;
 	case C_RUN:
-		run_it();
+	case C_MAKE:
+		run_it(command == C_MAKE);
 		break;
 	}
 }

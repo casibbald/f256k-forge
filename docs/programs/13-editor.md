@@ -49,6 +49,9 @@ F5 or CTRL R, as in Turbo Pascal. The program is saved first when it has a name,
 the text, at the place where one was; RUN STOP stops a program. When something is wrong, the caret stands at the mistake and the
 line below says in a sentence what it is, until it is put right.
 
+"Make it a program", in the menu, puts it on the card as a program of its own: `stars.pas` becomes Applications, My programs,
+Stars in Forge.
+
 The compiler is our own, [f256k-pascal](https://github.com/casibbald/f256k-pascal): `make` there, then copy its
 `build/card/Applications/Programming/Pascal` to the card. The Editor finds `pascal.k2` in it.
 

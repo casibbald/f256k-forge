@@ -56,7 +56,7 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 ## 7. Later: the rest of Pascal
 
 - [x] Records, sets, pointers and real numbers
-- [ ] Files
+- [x] Files, include files, pictures, sprites, sound, joystick; finished programs as `.pgz` (in the emulator; not yet on a real K2)
 - [ ] SuperPascal, as far as one pass on a K2 goes: [the plan](https://github.com/casibbald/f256k-pascal/blob/main/docs/SUPERPASCAL.md)
 - [ ] A wider set of original Turbo Pascal 3 programs
 

@@ -32,6 +32,8 @@ UNDERLINE   | Underlined               | Подчертан
 SIZE        | Large or small           | Големи или малки
 TYPING      | Type Bulgarian           | Пиши на български
 RUN         | Run                      | Стартирай
+MAKE        | Make it a program        | Направи я програма
+MADE        | Now it is in Forge: Applications, My programs           | Вече е във Forge: Applications, My programs
 SOON        | BASIC programs cannot be run from here yet              | Програми на BASIC още не могат да се стартират оттук
 NO_PASCAL   | Pascal is not on the card                | Pascal го няма на картата
 ENDED       | The program has ended.                   | Програмата свърши.

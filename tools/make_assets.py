@@ -18,7 +18,7 @@ EDGE = 4                        # more of what it stands on, all round: the K2 s
 def read_font(path):
     font = bytearray(2048)
     for number, line in enumerate(path.read_text().splitlines(), 1):
-        if not line or line.startswith("# "):
+        if not line or line.startswith("# ") and set(line[2:]) - set("#./"):    # (the letter # has a line of its own)
             continue
         key, rows = line.split(" ", 1)
         code = int(key) if len(key) > 1 else ord(key)

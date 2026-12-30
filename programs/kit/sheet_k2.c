@@ -108,10 +108,18 @@ static void sheet_ground(void)
 		plat_fill(0, i, ' ', COLS, INK(C_INK, sheet_small ? C_WHITE : C_CLEAR));
 }
 
-void sheet_open(u8 coloured, u8 small)
+static void sheet_shapes(void)
 {
 	u8 i, was = PEEK(MMU_MEM_BANK_5);
 
+	for (i = 0; i < 8; i++) {
+		sheet_letters(i);
+		POKE(MMU_MEM_BANK_5, was);
+	}
+}
+
+void sheet_open(u8 coloured, u8 small)
+{
 	sheet_small = small;
 	sheet_coloured = coloured;
 	sheet_ground();
@@ -119,10 +127,7 @@ void sheet_open(u8 coloured, u8 small)
 		POKE(VKY_TM0_CTRL, 0);
 		return;
 	}
-	for (i = 0; i < 8; i++) {
-		sheet_letters(i);
-		POKE(MMU_MEM_BANK_5, was);
-	}
+	sheet_shapes();
 	sheet_show();
 }
 
@@ -150,9 +155,11 @@ static void sheet_show(void)
 	POKE(VKY_TM0_CTRL, 0x11);                       /* 8 x 8 dots; shown */
 }
 
-void sheet_again(void)
+void sheet_again(u8 letters)
 {
 	sheet_ground();
+	if (letters && !sheet_small)
+		sheet_shapes();
 	if (!sheet_small)
 		sheet_show();
 }
