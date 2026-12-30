@@ -184,9 +184,9 @@ static void draw_player(u8 which, u8 x)
 {
 	u8 colour = turn == which && state != AT_END ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE);
 
-	plat_fill(x, 2, ' ', 17, colour);
-	ui_text((u8)(x + 1), 2, player(which), colour);
-	number((u8)(x + 13), 2, score[which], colour);
+	plat_fill(x, BAR_ROW, ' ', 17, colour);
+	ui_text((u8)(x + 1), BAR_ROW, player(which), colour);
+	number((u8)(x + 13), BAR_ROW, score[which], colour);
 }
 
 static void draw_bar(void)
@@ -200,17 +200,17 @@ static void draw_bar(void)
 		draw_player(0, 16);
 		draw_player(1, 35);
 	} else {
-		ui_text(28, 2, words_say(SAY_LEVEL), INK(C_INK, C_WHITE));
-		number((u8)(29 + text_length(words_say(SAY_LEVEL))), 2, kept[language].level, INK(C_INK, C_WHITE));
-		ui_text(42, 2, words_say(SAY_HONEY), INK(C_INK, C_WHITE));
-		number((u8)(43 + text_length(words_say(SAY_HONEY))), 2, honey, INK(C_BROWN, C_WHITE));
+		ui_text(28, BAR_ROW, words_say(SAY_LEVEL), INK(C_INK, C_WHITE));
+		number((u8)(29 + text_length(words_say(SAY_LEVEL))), BAR_ROW, kept[language].level, INK(C_INK, C_WHITE));
+		ui_text(42, BAR_ROW, words_say(SAY_HONEY), INK(C_INK, C_WHITE));
+		number((u8)(43 + text_length(words_say(SAY_HONEY))), BAR_ROW, honey, INK(C_BROWN, C_WHITE));
 	}
 	if (state == AT_END || state == AT_CROSS || state == AT_CROSSED)
 		return;
-	ui_text(62, 2, words_say(SAY_WORD), INK(C_INK, C_WHITE));
-	x = number((u8)(63 + text_length(words_say(SAY_WORD))), 2, (u8)(asked + 1), INK(C_INK, C_WHITE));
-	plat_fill(x, 2, '/', 1, INK(C_DIM, C_WHITE));
-	number((u8)(x + 1), 2, queued, INK(C_DIM, C_WHITE));
+	ui_text(62, BAR_ROW, words_say(SAY_WORD), INK(C_INK, C_WHITE));
+	x = number((u8)(63 + text_length(words_say(SAY_WORD))), BAR_ROW, (u8)(asked + 1), INK(C_INK, C_WHITE));
+	plat_fill(x, BAR_ROW, '/', 1, INK(C_DIM, C_WHITE));
+	number((u8)(x + 1), BAR_ROW, queued, INK(C_DIM, C_WHITE));
 }
 
 /* A bar that fills: "of" is all of it. */

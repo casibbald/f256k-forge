@@ -416,7 +416,7 @@ void sheet_open(u8 coloured, u8 small)
 	sheet_is = small ? 0 : 1;
 	sheet_small = small;
 	sheet_coloured = coloured;
-	for (y = 4; y < 56; y++)
+	for (y = SHEET_Y_SMALL; y < SHEET_Y_SMALL + SHEET_HIGH_SMALL; y++)
 		plat_fill(0, (u8)y, ' ', 80, INK(C_INK, small ? C_WHITE : C_CLEAR));
 	for (y = 0; y < 30; y++)
 		for (x = 0; x < 40; x++) {
@@ -441,7 +441,7 @@ void sheet_row(u8 x, u8 y, const u8 *letters, const u8 *looks, u8 n)
 		if (sheet_small) {
 			if (y >= SHEET_HIGH_SMALL || x + i >= SHEET_WIDE_SMALL)
 				host_wild++;
-			plat_fill((u8)(SHEET_X + x + i), (u8)(SHEET_Y + y), letters[i], 1, looks[i] & LOOK_CARET ? INK(C_INK, C_AMBER)
+			plat_fill((u8)(SHEET_X + x + i), (u8)(SHEET_Y_SMALL + y), letters[i], 1, looks[i] & LOOK_CARET ? INK(C_INK, C_AMBER)
 				: looks[i] & LOOK_CHOSEN ? INK(C_WHITE, C_BLUE) : INK(sheet_coloured ? ink[looks[i] & 7] : C_INK, C_WHITE));
 		} else if (y >= SHEET_HIGH || x + i >= SHEET_WIDE)
 			host_wild++;

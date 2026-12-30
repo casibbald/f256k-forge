@@ -395,9 +395,9 @@ int main(int argc, char **argv)
 	keys("cprint");
 	CHECK(!strcmp(whole(), "for i=1 to 3\n  cprint i\nnext\n"));
 	ctrl('K');
-	CHECK(view_small && host_sees("cprint i") && drawn_right());
-	ctrl('K');
 	CHECK(!view_small && drawn_right());
+	ctrl('K');
+	CHECK(view_small && host_sees("cprint i") && drawn_right());
 	ctrl('B');                                      /* not in a program */
 	CHECK(!look_now);
 	ctrl('R');
@@ -458,12 +458,16 @@ int main(int argc, char **argv)
 	/* everything said fits its place */
 	for (language = 0; language < LANGUAGES; language++) {
 		for (i = 1; i < COMMANDS; i++)
-			CHECK(strlen(say(command_say[i])) < MENU_WIDE - 10);
+			CHECK(strlen(say(command_say[i])) < 26);
 		for (i = SAY_ASK_NAME; i <= SAY_ASK_KIND; i++)
 			CHECK(strlen(say((u8)i)) < 54);
 		for (i = SAY_SAVED; i <= SAY_IN_BDS; i++)
 			CHECK(strlen(say((u8)i)) < 76);
-		CHECK(strlen(say(SAY_SOON)) < 76 && menu_x(MENUS) + 28 < 78 && menu_x(3) + MENU_WIDE < 80);
+		CHECK(strlen(say(SAY_SOON)) < 76 && menu_x(MENUS) + 28 < 78);
+		for (menu = 0, menu_at = 0; menu < MENUS; menu++) {
+			draw_menu();
+			CHECK(menu_x(menu) + menu_wide < COLS);
+		}
 		CHECK(strlen(say(SAY_BOLD)) < 10 && strlen(say(SAY_ITALIC)) < 10 && strlen(say(SAY_UNDERLINE)) < 12);
 		CHECK(strlen(say(SAY_GO_ON)) < 17 && strlen(say(SAY_LANGUAGE)) < 17);
 	}
@@ -480,9 +484,9 @@ int main(int argc, char **argv)
 	run_text = "I do not know this word.";
 	at = caret;
 	ctrl('R');
-	CHECK(state == AT_TEXT && caret == 7 && !has_run && host_row(run_text) == 56);
+	CHECK(state == AT_TEXT && caret == 7 && !has_run && host_row(run_text) == 57);
 	ticks(1000);
-	CHECK(host_row(run_text) == 56);                /* it stays until something is done */
+	CHECK(host_row(run_text) == 57);                /* it stays until something is done */
 	keys("y");
 	CHECK(!strcmp(whole(), "begin\nxy\nend."));
 	ticks(300);
@@ -511,7 +515,7 @@ int main(int argc, char **argv)
 	ctrl('R');
 	CHECK(state == AT_RAN && host_row(run_text) == 28);
 	keys("q");
-	CHECK(state == AT_TEXT && caret == 9 && !strcmp(whole(), "begin\nxy\nend.") && host_row(run_text) == 56);
+	CHECK(state == AT_TEXT && caret == 9 && !strcmp(whole(), "begin\nxy\nend.") && host_row(run_text) == 57);
 	ends = RUN_WELL;
 
 	/* a monkey writes, chooses, cuts, pastes and goes everywhere, in each kind, large and small */

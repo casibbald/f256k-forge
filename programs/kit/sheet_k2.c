@@ -104,7 +104,7 @@ static void sheet_ground(void)
 {
 	u8 i;
 
-	for (i = SHEET_Y; i < SHEET_Y + SHEET_HIGH_SMALL; i++)
+	for (i = SHEET_Y_SMALL; i < SHEET_Y_SMALL + SHEET_HIGH_SMALL; i++)
 		plat_fill(0, i, ' ', COLS, INK(C_INK, sheet_small ? C_WHITE : C_CLEAR));
 }
 
@@ -187,7 +187,7 @@ void sheet_row(u8 x, u8 y, const u8 *letters, const u8 *looks, u8 n)
 
 	if (sheet_small) {
 		for (i = 0; i < n; i++)
-			plat_fill((u8)(SHEET_X + x + i), (u8)(SHEET_Y + y), letters[i], 1, small_colour(looks[i]));
+			plat_fill((u8)(SHEET_X + x + i), (u8)(SHEET_Y_SMALL + y), letters[i], 1, small_colour(looks[i]));
 		return;
 	}
 	at = (volatile byte *)(0xa000u + mathUnsignedMultiply(MAP_WIDE * 2, y + SHEET_Y / 2)) + (x + SHEET_X / 2 + MAP_FIRST) * 2;

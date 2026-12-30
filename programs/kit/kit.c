@@ -182,29 +182,33 @@ void title_bar(const char *title)
 {
 	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 2, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 3, G_LINE_TOP, COLS, INK(C_INK, C_CLEAR));
-	ui_text(SAFE_X, 2, title, INK(C_BLUE, C_WHITE));
+	plat_fill(0, BAR_LINE, G_LINE_TOP, COLS, INK(C_INK, C_CLEAR));
+	ui_text(SAFE_X, BAR_ROW, title, INK(C_BLUE, C_WHITE));
 	if (family.now != KID_NONE)
-		ui_text((u8)(text_length(title) + SAFE_X + 3), 2, family.kid[family.now].name, INK(C_INK, C_WHITE));
+		ui_text((u8)(text_length(title) + SAFE_X + 3), BAR_ROW, family.kid[family.now].name, INK(C_INK, C_WHITE));
 }
 
 /* ---- the menu ---- */
+static u8 menu_on;                      /* the row with the bar, which reaches half over the lines above and below */
+
 void menu_box(u8 rows)
 {
-	ui_box(6, MENU_Y, 68, (u8)(rows * 4 + 2), C_WHITE);
-	ui_shadow(6, MENU_Y, 68, (u8)(rows * 4 + 2));
+	ui_box(6, MENU_Y, 68, (u8)(rows * 2 + 3), C_WHITE);
+	ui_shadow(6, MENU_Y, 68, (u8)(rows * 2 + 3));
+	menu_on = 255;
 }
 
 void menu_row(u8 i, u8 on, const char *label, const char *value)
 {
-	u8 y = (u8)(MENU_Y + 3 + i * 4), colour = on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE), k;
+	u8 y = (u8)(MENU_Y + 2 + i * 2), colour = on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE), k;
 
-	if (on)
+	if (on) {
 		ui_bar(7, y, 66, C_BLUE, C_WHITE);
-	else                                            /* (one line for each row: oscar64 lost the second) */
+		menu_on = i;
+	} else                                          /* (one line for each row: oscar64 lost the second) */
 		for (k = 0; k < 3; k++)
-			plat_fill(7, (u8)(y + k - 1), ' ', 66, INK(C_INK, C_WHITE));
+			if (k == 1 || i == menu_on)
+				plat_fill(7, (u8)(y + k - 1), ' ', 66, INK(C_INK, C_WHITE));
 	ui_text(9, y, label, colour);
 	if (value == NULL)
 		return;

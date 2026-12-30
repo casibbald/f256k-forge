@@ -72,6 +72,20 @@ void ui_bar(u8 x, u8 y, u8 width, u8 paper, u8 outside)
 	}
 }
 
+/* Beside the edge the bar goes as far as the line of the box, elsewhere over half of the rows above and below. */
+void ui_choice(u8 x, u8 y, u8 width, u8 i, u8 n, u8 on)
+{
+	u8 paper = on ? C_BLUE : C_WHITE, edge = INK(C_INK, paper), half = INK(paper, C_WHITE);
+
+	x++;
+	width -= 2;
+	y = MENU_ROW(y, i);
+	plat_fill(x, (u8)(y - 1), i ? G_LOWER : G_LINE_TOP, width, i ? half : edge);
+	plat_fill(x, y, ' ', width, edge);
+	i = i + 1 == n;
+	plat_fill(x, (u8)(y + 1), i ? G_LINE_BOTTOM : G_UPPER, width, i ? edge : half);
+}
+
 /* Words on a small bar of their own. */
 void ui_label(u8 centre, u8 y, const char *text, u8 paper, u8 letters, u8 outside)
 {

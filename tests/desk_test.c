@@ -294,7 +294,7 @@ int main(int argc, char **argv)
 	bare_start(sample_card);
 	CHECK(host_sees("Who is here?"));
 	press(BREAK);
-	CHECK(host_row("Who is here?") == 2);          /* in the bar, and nothing else on the desktop */
+	CHECK(host_row("Who is here?") == 1);          /* in the bar, and nothing else on the desktop */
 	desk_click(60, 1);
 	CHECK(host_sees("New") && !host_sees("that is me"));
 	press(ENTER);

@@ -308,8 +308,8 @@ void turtle_turn(int degrees)
 
 static void draw_speed(void)
 {
-	plat_fill(60, 2, ' ', 19, INK(C_INK, C_WHITE));
-	ui_text(60, 2, say((u8)(SAY_SPEED_1 + speed - 1)), INK(C_DIM, C_WHITE));
+	plat_fill(60, BAR_ROW, ' ', 19, INK(C_INK, C_WHITE));
+	ui_text(60, BAR_ROW, say((u8)(SAY_SPEED_1 + speed - 1)), INK(C_DIM, C_WHITE));
 }
 
 void turtle_do(u8 what, int n)
@@ -460,7 +460,7 @@ static void draw_page(void)                     /* the bar, the page and the lin
 	icons_off();
 	title_bar(say(SAY_TITLE));
 	draw_speed();
-	clear_rows(4, TYPE_TOP);
+	clear_rows(3, TYPE_TOP);
 	for (y = TYPE_TOP; y < HINT_ROW - 1; y++)
 		plat_fill(0, y, ' ', COLS, INK(C_INK, C_WHITE));
 	clear_rows(HINT_ROW - 1, HINT_ROW);

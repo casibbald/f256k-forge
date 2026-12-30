@@ -388,7 +388,7 @@ static void draw_page(void)                     /* all but the page itself */
 {
 	icons_off();
 	title_bar(say(SAY_TITLE));
-	clear_rows(4, STRIP_TOP);
+	clear_rows(3, STRIP_TOP);
 	draw_strip();
 	draw_hints();
 	page_show(1);

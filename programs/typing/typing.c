@@ -816,11 +816,11 @@ static void draw_points(void)
 {
 	u8 x = 40;
 
-	plat_fill(x, 2, ' ', 39, INK(C_INK, C_WHITE));
-	ui_text(x, 2, say(SAY_POINTS), INK(C_INK, C_WHITE));
-	number((u8)(x + 8), 2, points, INK(C_BLUE, C_WHITE));
-	ui_text((u8)(x + 16), 2, say(SAY_BEST), INK(C_INK, C_WHITE));
-	number((u8)(x + 28), 2, most_points[board], INK(C_BLUE, C_WHITE));
+	plat_fill(x, BAR_ROW, ' ', 39, INK(C_INK, C_WHITE));
+	ui_text(x, BAR_ROW, say(SAY_POINTS), INK(C_INK, C_WHITE));
+	number((u8)(x + 8), BAR_ROW, points, INK(C_BLUE, C_WHITE));
+	ui_text((u8)(x + 16), BAR_ROW, say(SAY_BEST), INK(C_INK, C_WHITE));
+	number((u8)(x + 28), BAR_ROW, most_points[board], INK(C_BLUE, C_WHITE));
 }
 
 static void draw_hearts(void)

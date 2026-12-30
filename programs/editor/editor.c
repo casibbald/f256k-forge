@@ -36,7 +36,6 @@ static const char command_key[COMMANDS] = {     /* with CTRL */
 #define MENUS           4
 static const u8 menu_from[MENUS + 1] = { C_NEW, C_UNDO, C_BOLD, C_RUN, COMMANDS };
 static const u8 menu_say[MENUS] = { SAY_FILE, SAY_EDIT, SAY_LETTERS, SAY_PROGRAM };
-#define MENU_WIDE       36
 
 /* ---- the program ---- */
 #define AT_HOME         0
@@ -60,9 +59,11 @@ static const u8 menu_say[MENUS] = { SAY_FILE, SAY_EDIT, SAY_LETTERS, SAY_PROGRAM
 #define PHONETIC        1
 #define BDS             2
 
+#define TELL_ROW        57              /* where the caret is, or something to be told; the keys are below */
+
 static u8   state, row, language, board, kind, small_kept;
 static u8   strange;                    /* what is on the card has more than there is here */
-static u8   menu, menu_at;
+static u8   menu, menu_at, menu_wide;
 static u8   look_now, typing;           /* how the next letter looks; typing: the last key was a letter */
 static u8   blink, still, notice;       /* still: ticks without a key; notice: ticks that a message is still to be seen */
 #define LASTING         255             /* a notice that stays until a key comes */
@@ -79,7 +80,6 @@ static u8   counted;
 #define ANSWER_MOST     30
 static u8   ask, answer_at, answer_long, afterwards;    /* afterwards: what to do when it has been saved */
 static u8   answers[4], answers_many;
-static char answer_text[ANSWER_MOST + 1], look_for[ANSWER_MOST + 1];
 
 /* the files in a folder */
 #define LIST_MOST       120
@@ -89,6 +89,7 @@ static char answer_text[ANSWER_MOST + 1], look_for[ANSWER_MOST + 1];
 #pragma bss(tables)
 #endif
 static char path[PATH_MAX_LEN];         /* of what is being written; empty: it has no name yet */
+static char answer_text[ANSWER_MOST + 1], look_for[ANSWER_MOST + 1];
 static char last_path[PATH_MAX_LEN], made_path[68], folder[PATH_MAX_LEN];
 static char list_name[LIST_MOST][LIST_NAME + 1];
 static u8   list_folder[LIST_MOST];
@@ -123,7 +124,7 @@ static u8 ends_at(const char *whole)            /* where the name in a path begi
 static void save_settings(void)
 {
 	note_begin();
-	note("Editor 1\nset ");
+	note("Editor 2\nset ");
 	note_letter((char)('0' + language));
 	note_letter((char)('0' + board));
 	note_letter((char)('0' + small_kept));
@@ -152,6 +153,7 @@ static u8 setting(char c, u8 most)
 static void load_settings(void)
 {
 	const char *line;
+	u8 newer = 0;
 
 	if (!note_load("editor"))
 		return;
@@ -159,10 +161,13 @@ static void load_settings(void)
 		line = note_line();
 		if (line == NULL)
 			return;
+		if (begins(line, "Editor 2"))
+			newer = 1;                      /* an older file says "large", but that was only how it began */
 		if (begins(line, "set ") && text_length(line) == 7) {
 			language = setting(line[4], LANGUAGES - 1);
 			board = setting(line[5], BDS);
-			small_kept = setting(line[6], 1);
+			if (newer)
+				small_kept = setting(line[6], 1);
 		} else if (begins(line, "file /") && text_length(line) < PATH_MAX_LEN)
 			copy_words(last_path, line + 5);
 	}
@@ -185,20 +190,19 @@ static void draw_bar(void)
 
 	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 2, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 3, G_LINE_TOP, COLS, INK(C_INK, C_CLEAR));
+	plat_fill(0, BAR_LINE, G_LINE_TOP, COLS, INK(C_INK, view_small ? C_WHITE : C_CLEAR));
 	for (i = 0; i < MENUS; i++) {
 		x = menu_x(i);
 		on = state == AT_MENU && menu == i;
 		if (on)
-			plat_fill((u8)(x - 1), 2, ' ', (u8)(text_length(say(menu_say[i])) + 2), INK(C_WHITE, C_BLUE));
-		ui_text(x, 2, say(menu_say[i]), on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
+			plat_fill((u8)(x - 1), BAR_ROW, ' ', (u8)(text_length(say(menu_say[i])) + 2), INK(C_WHITE, C_BLUE));
+		ui_text(x, BAR_ROW, say(menu_say[i]), on ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
 	}
 	if (n > 28)
 		n = 28;
-	plat_put((u8)(COLS - SAFE_X - n), 2, name, n, INK(C_BLUE, C_WHITE));
+	plat_put((u8)(COLS - SAFE_X - n), BAR_ROW, name, n, INK(C_BLUE, C_WHITE));
 	if (doc_changed)
-		plat_fill((u8)(COLS - SAFE_X - 2 - n), 2, G_DOT, 1, INK(C_RED, C_WHITE));
+		plat_fill((u8)(COLS - SAFE_X - 2 - n), BAR_ROW, G_DOT, 1, INK(C_RED, C_WHITE));
 }
 
 static void draw_hints(void)
@@ -230,21 +234,21 @@ static void draw_counts(void)                   /* where the caret is, and how m
 {
 	u8 x;
 
-	clear_rows(56, 57);
-	ui_text(SAFE_X, 56, say(SAY_LINE), INK(C_INK, C_CLEAR));
-	x = number((u8)(SAFE_X + 1 + text_length(say(SAY_LINE))), 56, line_now, INK(C_INK, C_CLEAR));
-	ui_text((u8)(x + 1), 56, say(SAY_OF), INK(C_INK, C_CLEAR));
-	number((u8)(x + 2 + text_length(say(SAY_OF))), 56, doc_lines + 1, INK(C_INK, C_CLEAR));
+	clear_rows(TELL_ROW, TELL_ROW + 1);
+	ui_text(SAFE_X, TELL_ROW, say(SAY_LINE), INK(C_INK, C_CLEAR));
+	x = number((u8)(SAFE_X + 1 + text_length(say(SAY_LINE))), TELL_ROW, line_now, INK(C_INK, C_CLEAR));
+	ui_text((u8)(x + 1), TELL_ROW, say(SAY_OF), INK(C_INK, C_CLEAR));
+	number((u8)(x + 2 + text_length(say(SAY_OF))), TELL_ROW, doc_lines + 1, INK(C_INK, C_CLEAR));
 	if (kind < KIND_BASIC) {
-		x = number(30, 56, words_now, INK(C_INK, C_CLEAR));
-		ui_text((u8)(x + 1), 56, say(SAY_WORDS), INK(C_INK, C_CLEAR));
+		x = number(30, TELL_ROW, words_now, INK(C_INK, C_CLEAR));
+		ui_text((u8)(x + 1), TELL_ROW, say(SAY_WORDS), INK(C_INK, C_CLEAR));
 	}
 	if (look_now & LOOK_BOLD)
-		ui_text(48, 56, say(SAY_BOLD), INK(C_BLUE, C_CLEAR));
+		ui_text(48, TELL_ROW, say(SAY_BOLD), INK(C_BLUE, C_CLEAR));
 	if (look_now & LOOK_ITALIC)
-		ui_text(58, 56, say(SAY_ITALIC), INK(C_BLUE, C_CLEAR));
+		ui_text(58, TELL_ROW, say(SAY_ITALIC), INK(C_BLUE, C_CLEAR));
 	if (look_now & LOOK_LINE)
-		ui_text(68, 56, say(SAY_UNDERLINE), INK(C_BLUE, C_CLEAR));
+		ui_text(68, TELL_ROW, say(SAY_UNDERLINE), INK(C_BLUE, C_CLEAR));
 }
 
 static void count(void)
@@ -258,8 +262,8 @@ static void count(void)
 
 static void tell(u8 what, u8 colour)            /* for some seconds, in place of the counts */
 {
-	clear_rows(56, 57);
-	ui_text(SAFE_X, 56, say(what), INK(colour, C_CLEAR));
+	clear_rows(TELL_ROW, TELL_ROW + 1);
+	ui_text(SAFE_X, TELL_ROW, say(what), INK(colour, C_CLEAR));
 	notice = 4 * TICKS_A_SECOND;
 }
 
@@ -268,10 +272,10 @@ static void uncover(void)                       /* the paper again, where a box 
 	u8 y;
 
 	if (view_small)
-		for (y = 3; y < SHEET_Y + SHEET_HIGH_SMALL; y++)
+		for (y = SHEET_Y_SMALL; y < SHEET_Y_SMALL + SHEET_HIGH_SMALL; y++)
 			plat_fill(0, y, ' ', COLS, INK(C_INK, C_WHITE));
 	else
-		clear_rows(4, SHEET_Y + SHEET_HIGH_SMALL);
+		clear_rows(3, TELL_ROW);
 }
 
 static void to_text(void)
@@ -311,33 +315,41 @@ static u8 can(u8 command)
 
 static void draw_menu_row(u8 i)
 {
-	u8 command = (u8)(menu_from[menu] + i), x = (u8)(menu_x(menu) - 1), y = (u8)(5 + i * 2), on = menu_at == i, ink = C_INK, key;
+	u8 command = (u8)(menu_from[menu] + i), x = (u8)(menu_x(menu) - 1), y = MENU_ROW(BAR_LINE, i), on = menu_at == i, ink = C_INK, key;
 
 	if (!can(command))
 		ink = C_SHADOW;
 	else if (on)
 		ink = C_WHITE;
-	plat_fill((u8)(x + 1), y, ' ', MENU_WIDE - 2, INK(ink, on ? C_BLUE : C_WHITE));
+	ui_choice(x, BAR_LINE, menu_wide, i, (u8)(menu_from[menu + 1] - menu_from[menu]), on);
 	ui_text((u8)(x + 2), y, say(command_say[command]), INK(ink, on ? C_BLUE : C_WHITE));
 	key = (u8)command_key[command];
 	if (key) {
-		ui_text((u8)(x + MENU_WIDE - 8), y, "CTRL", INK(ink, on ? C_BLUE : C_WHITE));
-		plat_fill((u8)(x + MENU_WIDE - 3), y, key, 1, INK(ink, on ? C_BLUE : C_WHITE));
+		ui_text((u8)(x + menu_wide - 8), y, "CTRL", INK(ink, on ? C_BLUE : C_WHITE));
+		plat_fill((u8)(x + menu_wide - 3), y, key, 1, INK(ink, on ? C_BLUE : C_WHITE));
 	}
 }
 
 static void draw_menu(void)
 {
-	u8 many = (u8)(menu_from[menu + 1] - menu_from[menu]), x = (u8)(menu_x(menu) - 1), i;
+	u8 many = (u8)(menu_from[menu + 1] - menu_from[menu]), x = (u8)(menu_x(menu) - 1), i, n;
+
+	menu_wide = 0;
+	for (i = menu_from[menu]; i < menu_from[menu + 1]; i++) {
+		n = (u8)(text_length(say(command_say[i])) + (command_key[i] ? 12 : 4));
+		if (n > menu_wide)
+			menu_wide = n;
+	}
 
 	uncover();
 	if (view_small)
 		view_draw();
 	draw_bar();
-	ui_box(x, 3, MENU_WIDE, (u8)(many * 2 + 3), C_WHITE);
-	ui_shadow(x, 3, MENU_WIDE, (u8)(many * 2 + 3));
+	ui_box(x, BAR_LINE, menu_wide, MENU_HEIGHT(many), C_WHITE);
+	ui_shadow(x, BAR_LINE, menu_wide, MENU_HEIGHT(many));
 	for (i = 0; i < many; i++)
 		draw_menu_row(i);
+	draw_menu_row(menu_at);                         /* last: its bar reaches over its neighbours */
 }
 
 static __noinline void menu_step(u8 up)         /* to the next that can be chosen, if there is one */
@@ -457,16 +469,16 @@ static void open_path(const char *from)
 
 	if (what == KINDS)
 		what = KIND_TEXT;
-	clear_rows(56, 57);
-	ui_text(SAFE_X, 56, say(SAY_READING), INK(C_INK, C_CLEAR));
+	clear_rows(TELL_ROW, TELL_ROW + 1);
+	ui_text(SAFE_X, TELL_ROW, say(SAY_READING), INK(C_INK, C_CLEAR));
 	found = file_read(from, what);
-	clear_rows(56, 57);
+	clear_rows(TELL_ROW, TELL_ROW + 1);
 	if (found) {
 		if (state == AT_HOME)
 			go_home();
 		else
 			begin_new(what);
-		ui_text(SAFE_X, 56, say(found == FILE_NONE ? SAY_E_NONE : found == FILE_LONG ? SAY_E_LONG : SAY_E_READ), INK(C_RED, C_CLEAR));
+		ui_text(SAFE_X, TELL_ROW, say(found == FILE_NONE ? SAY_E_NONE : found == FILE_LONG ? SAY_E_LONG : SAY_E_READ), INK(C_RED, C_CLEAR));
 		notice = 4 * TICKS_A_SECOND;
 		return;
 	}
@@ -1014,8 +1026,8 @@ static void to_trouble(void)                    /* where it is, and what it is *
 {
 	show_line(run_line, run_column);
 	to_text();
-	clear_rows(56, 57);
-	run_tell(SAFE_X, 56, INK(C_RED, C_CLEAR));
+	clear_rows(TELL_ROW, TELL_ROW + 1);
+	run_tell(SAFE_X, TELL_ROW, INK(C_RED, C_CLEAR));
 	notice = LASTING;
 }
 
@@ -1041,8 +1053,8 @@ static void make_it(void)               /* /Applications/My programs/Stars/Stars
 		tell(SAY_MADE, C_BLUE);
 		return;
 	}
-	clear_rows(56, 57);
-	run_tell(SAFE_X, 56, INK(C_RED, C_CLEAR));
+	clear_rows(TELL_ROW, TELL_ROW + 1);
+	run_tell(SAFE_X, TELL_ROW, INK(C_RED, C_CLEAR));
 	notice = LASTING;
 }
 
@@ -1518,7 +1530,8 @@ void prog_start(const char *home, u16 seed)
 {
 	(void)home;
 	chance_from(seed);
-	language = board = small_kept = answer_long = afterwards = 0;
+	small_kept = 1;
+	language = board = answer_long = afterwards = 0;
 	path[0] = last_path[0] = look_for[0] = 0;
 	clip_length = 0;
 	copy_words(folder, "/");

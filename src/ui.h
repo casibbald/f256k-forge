@@ -54,6 +54,10 @@ void ui_text(u8 x, u8 y, const char *text, u8 colour);
 void ui_box(u8 x, u8 y, u8 width, u8 height, u8 paper);
 void ui_shadow(u8 x, u8 y, u8 width, u8 height);
 void ui_rule(u8 x, u8 y, u8 width, u8 paper);
+/* Row i of a drop-down menu of n whose box begins at x, y: chosen or not, without its words.  They go to MENU_ROW.  Draw the chosen one last. */
+#define MENU_HEIGHT(n)  ((u8)((n) * 2 + 1))
+#define MENU_ROW(y, i)  ((u8)((y) + 1 + (i) * 2))
+void ui_choice(u8 x, u8 y, u8 width, u8 i, u8 n, u8 on);
 void ui_bar(u8 x, u8 y, u8 width, u8 paper, u8 outside);
 void ui_label(u8 centre, u8 y, const char *text, u8 paper, u8 letters, u8 outside);
 

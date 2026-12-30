@@ -487,7 +487,13 @@ u8 file_read(const char *path, u8 kind)
 
 u8 file_write(const char *path, u8 kind)        /* beside the old one first, so that that one is there until it is done */
 {
+#ifdef __OSCAR64C__
+#pragma bss(tables)
+#endif
 	static char beside[PATH_MAX_LEN];
+#ifdef __OSCAR64C__
+#pragma bss(bss)
+#endif
 	u8 n = text_length(path), i;
 
 	if (n > PATH_MAX_LEN - 2)

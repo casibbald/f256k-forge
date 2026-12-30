@@ -25,7 +25,7 @@ In Forge, RETURN on a `.rtf`, `.txt`, `.bas` or `.pas` file opens it here.
 - Pages have bold, italic and underlined letters, seen as they are, and a count of words
 - Programs have colours for their words, numbers, quotes, remarks and the names of procedures. A new line starts as far in
   as the one before
-- 38 large letters in a line; programs and plain text also with 76 small ones
+- Programs and plain text in small, crisp letters, 72 in a line and 54 lines at once; CTRL K gives large ones. Written pages always have large letters, 36 in a line, because only those can be bold or italic
 - Choose with SHIFT and the arrows; cut, copy and paste, also between two files; find; go to a line
 - Undo, many steps back
 - English and Bulgarian letters, on the phonetic keys or those of the Bulgarian typewriter

@@ -6,8 +6,8 @@
 #include <stddef.h>
 
 /* ---- where things are, in character cells ---- */
-#define BAR_ROW         2       /* a television can hide two rows at the top and at the bottom, and three letters at the sides */
-#define BAR_ROWS        3
+#define BAR_ROW         1       /* a television can hide a row at the top and at the bottom, and three letters at the sides */
+#define BAR_ROWS        2
 #define CLOCK_X         71
 #define NAME_END        69      /* who is here: the name, up to this column */
 
@@ -26,9 +26,9 @@
 #define WIN_Y_MAX       (HINT_ROW - WIN_HEIGHT - 1)
 
 #define DRIVE_X         67
-#define DRIVE_Y         6
-#define SHOWN_Y         18      /* the picture of the program that is chosen in a menu */
-#define HINT_ROW        57
+#define DRIVE_Y         5
+#define SHOWN_Y         17      /* the picture of the program that is chosen in a menu */
+#define HINT_ROW        58
 #define ICON_CELLS      6
 
 
@@ -157,7 +157,6 @@ static void draw_bar(void)
 
 	plat_fill(0, 0, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, 1, ' ', COLS, INK(C_INK, C_WHITE));
-	plat_fill(0, 2, ' ', COLS, INK(C_INK, C_WHITE));
 	plat_fill(0, BAR_ROWS, G_LINE_TOP, COLS, INK(C_INK, C_CLEAR));
 	for (i = 0; i < BAR_MENUS; i++) {
 		open = depth && open_menu[0].which == i;
@@ -166,7 +165,6 @@ static void draw_bar(void)
 		if (open) {
 			plat_fill(x, 0, ' ', width, INK(C_WHITE, C_BLUE));
 			plat_fill(x, 1, ' ', width, INK(C_WHITE, C_BLUE));
-			plat_fill(x, 2, ' ', width, INK(C_WHITE, C_BLUE));
 		}
 		ui_text((u8)(x + 1), BAR_ROW, bar_words[i], open ? INK(C_WHITE, C_BLUE) : INK(C_INK, C_WHITE));
 	}
@@ -401,14 +399,14 @@ static void draw_who(void)
 static void draw_item(const struct menu *m, u8 i)
 {
 	const struct item *it = &m->item[i];
-	u8 y = (u8)(m->y + 2 + i * 2), on = i == m->chosen, paper = on ? C_BLUE : C_WHITE, letters = on ? C_WHITE : C_INK;
+	u8 y = MENU_ROW(m->y, i), on = i == m->chosen, paper = on ? C_BLUE : C_WHITE, letters = on ? C_WHITE : C_INK;
 
 	if (it->command == CMD_RULE)
 		return;
 	if (it->command == CMD_LATER)
 		letters = C_DIM;
 	if (on)
-		ui_bar((u8)(m->x + 1), y, (u8)(m->width - 2), C_BLUE, C_WHITE);
+		ui_choice(m->x, m->y, m->width, i, m->count, 1);
 	ui_text((u8)(m->x + 2), y, it->words, INK(letters, paper));
 	if (it->keys)
 		ui_text((u8)(m->x + m->width - 2 - text_length(it->keys)), y, it->keys, INK(letters, paper));
@@ -418,13 +416,13 @@ static void draw_item(const struct menu *m, u8 i)
 
 static void draw_menu(const struct menu *m)
 {
-	u8 i, height = (u8)(m->count * 2 + 3);
+	u8 i, height = MENU_HEIGHT(m->count);
 
 	ui_box(m->x, m->y, m->width, height, C_WHITE);
 	ui_shadow(m->x, m->y, m->width, height);
 	for (i = 0; i < m->count; i++)
 		if (m->item[i].command == CMD_RULE)
-			ui_rule(m->x, (u8)(m->y + 2 + i * 2), m->width, C_WHITE);
+			ui_rule(m->x, MENU_ROW(m->y, i), m->width, C_WHITE);
 	for (i = 0; i < m->count; i++)
 		if (i != m->chosen)
 			draw_item(m, i);
@@ -539,7 +537,7 @@ static u8 editor(void);
 static void add_item(struct menu *m, const char *words, const char *keys, u8 command)
 {
 	struct item *it = &m->item[m->count];
-	u8 need = (u8)(text_length(words) + 5);
+	u8 need = (u8)(text_length(words) + 4);
 
 	if (m->count == ITEMS_MAX)
 		return;
@@ -644,8 +642,8 @@ static void push_menu(u8 which, u8 x, u8 y)
 			add_item(m, "Empty", 0, CMD_LATER);
 		break;
 	}
-	if (y + m->count * 2 + 4 > ROWS)
-		y = (u8)(ROWS - 4 - m->count * 2);
+	if (y + MENU_HEIGHT(m->count) + 1 > ROWS)
+		y = (u8)(ROWS - 1 - MENU_HEIGHT(m->count));
 	m->x = x;
 	m->y = y;
 	choose_first(m);
@@ -1318,11 +1316,11 @@ static u8 click_menu(u8 x, u8 y)
 
 	for (level = depth; level; level--) {
 		m = &open_menu[level - 1];
-		if (!within(x, y, m->x, m->y, m->width, (u8)(m->count * 2 + 3)))
+		if (!within(x, y, m->x, m->y, m->width, MENU_HEIGHT(m->count)))
 			continue;
-		if (y < m->y + 2)
+		if (y < m->y + 1)
 			return DO_NOTHING;
-		i = (u8)((y - m->y - 2) / 2);
+		i = (u8)((y - m->y - 1) / 2);
 		if (i >= m->count || !can_choose(m, i))
 			return DO_NOTHING;
 		depth = level;
