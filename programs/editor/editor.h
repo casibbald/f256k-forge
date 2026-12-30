@@ -3,7 +3,8 @@
  *   lang.c   which words of a program have which colour
  *   files.c  reading and writing: UTF-8, RTF for written pages, and SuperBASIC's line numbers
  *   view.c   what is on the paper, and where the caret is
- *   editor.c the menus, the keys and the rest; main.c the machine */
+ *   editor.c the menus, the keys and the rest; main.c the machine
+ *   run_k2.c our Pascal, called from here */
 #ifndef EDITOR_H
 #define EDITOR_H
 
@@ -39,6 +40,7 @@ u16  doc_undo(void);                                            /* where to go, 
 u16  doc_line_start(u16 at);
 u16  doc_line_end(u16 at);
 u16  doc_find(u16 from, const char *words);                     /* round the end; capitals or not; NOWHERE */
+void doc_whole(void);                                           /* in one piece at the start of part 0, with a 0 behind it */
 u16  doc_words(void);
 u16  doc_line_number(u16 at);
 extern u16 clip_length;
@@ -58,6 +60,20 @@ u8   file_read(const char *path, u8 kind);
 #define FILE_LONG       2
 #define FILE_TROUBLE    3
 u8   file_write(const char *path, u8 kind);     /* 0: it could not; what was there is there still */
+
+/* ---- run_k2.c ---- */
+#define RUN_WELL        0
+#define RUN_MISTAKE     1               /* in run_line at run_column (from 0); run_tell() says what */
+#define RUN_STOPPED     2
+#define RUN_BROKE       3               /* it went wrong in run_line */
+#define RUN_NO_PASCAL   4               /* it is not on the card */
+extern u8  run_kept;                    /* 0: a page has been where Pascal was */
+extern u16 run_line;
+extern u8  run_column;
+u8   run_compile(u8 language);          /* 1 English, 2 Bulgarian: for what is said */
+u8   run_compiled(void);                 /* what it wrote is still to be seen, in 80 x 30 letters */
+void run_back(void);                    /* the screen as before; the paper is empty */
+void run_tell(u8 x, u8 y, u8 colour);
 
 /* ---- view.c ---- */
 extern u16 caret, anchor;               /* anchor: the other end of what is chosen, or NOWHERE */

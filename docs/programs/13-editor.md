@@ -6,8 +6,8 @@ Part of the [Forge PRD](../PRD.md); the whole list is in [PROGRAMS.md](../PROGRA
 
 ![A page about whales](../images/editor-page.png)
 
-**State:** version 1 works in the emulator, in English and Bulgarian. Not yet tried on a real K2. It cannot run programs
-yet: that comes next. The code is in [`programs/editor`](../../programs/editor).
+**State:** version 1 works in the emulator, in English and Bulgarian. Not yet tried on a real K2. It runs Pascal
+programs; SuperBASIC ones come later. The code is in [`programs/editor`](../../programs/editor).
 
 ## How it goes
 
@@ -38,10 +38,19 @@ In Forge, RETURN on a `.rtf`, `.txt`, `.bas` or `.pas` file opens it here.
 | CTRL F, G, L | Find, find the next one, go to a line |
 | CTRL B, I, U | Bold, italic, underlined |
 | CTRL K, T | Large or small letters; English or Bulgarian |
-| CTRL R | Run (also F5): not yet |
+| CTRL R | Run a Pascal program (also F5) |
 | CTRL and arrows | A word left or right, a screen up or down |
 
 ![Pascal in small letters](../images/editor-small.png)
+
+## Running a program
+
+F5 or CTRL R, as in Turbo Pascal. The program is saved first when it has a name, then compiled and run. Any key leads back to
+the text, at the place where one was; RUN STOP stops a program. When something is wrong, the caret stands at the mistake and the
+line below says in a sentence what it is, until it is put right.
+
+The compiler is our own, [f256k-pascal](https://github.com/casibbald/f256k-pascal): `make` there, then copy its
+`build/card/Applications/Programming/Pascal` to the card. The Editor finds `pascal.k2` in it.
 
 ## BASIC without line numbers
 
@@ -50,7 +59,7 @@ A program that uses `goto`, `gosub` or `restore` with a number keeps its numbers
 
 ## Later
 
-- **Run**, as in Turbo Pascal: SuperBASIC first, then our Pascal
+- **Run** for SuperBASIC
 - F1 explains the word at the caret; examples; a list of the procedures
 - Replace, larger headings, pictures from Paint
 - Spelling help, from Spelling B's words

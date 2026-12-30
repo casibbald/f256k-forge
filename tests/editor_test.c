@@ -11,6 +11,25 @@
 #include "../programs/editor/editor.c"
 #include "script.h"
 
+/* Instead of run_k2.c and Pascal itself */
+static u8 comes = RUN_WELL, ends = RUN_WELL, has_run;
+static const char *run_text = "";
+u8  run_kept, run_column;
+u16 run_line;
+u8 run_compile(u8 which)
+{
+	u8 end = 1;
+
+	doc_whole();
+	far_read(PART_LETTERS, doc_length, &end, 1);
+	CHECK(!end);
+	run_kept = which;
+	return comes;
+}
+u8   run_compiled(void) { has_run = 1; return ends; }
+void run_back(void) { u8 i; for (i = 0; i < ROWS; i++) plat_fill(0, i, ' ', COLS, INK(C_INK, C_CLEAR)); sheet_open(1, small_kept); }
+void run_tell(u8 x, u8 y, u8 colour) { ui_text(x, y, run_text, colour); }
+
 #include <string.h>
 #include <stdlib.h>
 
@@ -201,6 +220,7 @@ int main(int argc, char **argv)
 	host_card = card;
 	if (argc > 3) {
 		host_card = script_card;
+		comes = RUN_NO_PASCAL;
 		return run_script("/Applications/Editor", argc, argv);
 	}
 
@@ -377,7 +397,7 @@ int main(int argc, char **argv)
 	ctrl('B');                                      /* not in a program */
 	CHECK(!look_now);
 	ctrl('R');
-	CHECK(host_sees("Programs cannot be run from here yet"));
+	CHECK(host_sees("BASIC programs cannot be run from here yet"));
 
 	/* opening from the card */
 	keys(BREAK DOWN ENTER);
@@ -444,6 +464,40 @@ int main(int argc, char **argv)
 		CHECK(strlen(say(SAY_GO_ON)) < 17 && strlen(say(SAY_LANGUAGE)) < 17);
 	}
 
+	/* a program runs, and what is wrong with it is shown at its place */
+	host_forget_files();
+	host_put_file("/System/names.txt", names);
+	prog_start("", 3);
+	begin_new(KIND_PASCAL);
+	keys("begin" ENTER "x" ENTER "end." HOME);
+	comes = RUN_MISTAKE;
+	run_line = 2;
+	run_column = 1;
+	run_text = "I do not know this word.";
+	at = caret;
+	ctrl('R');
+	CHECK(state == AT_TEXT && caret == 7 && !has_run && host_row(run_text) == 56);
+	ticks(1000);
+	CHECK(host_row(run_text) == 56);                /* it stays until something is done */
+	keys("y");
+	CHECK(!strcmp(whole(), "begin\nxy\nend."));
+	ticks(300);
+	CHECK(host_row(run_text) == -1);
+	comes = RUN_WELL;
+	prog_key(KEY_F1 + 4);
+	CHECK(state == AT_RAN && has_run && host_row(say(SAY_ENDED)) == 28 && host_row(say(SAY_ANY_KEY)) == 28);
+	keys(BREAK);
+	CHECK(state == AT_TEXT && caret == 8 && host_row(say(SAY_ENDED)) == -1);
+	ends = RUN_BROKE;
+	run_line = 3;
+	run_column = 0;
+	run_text = "one cannot divide by zero.";
+	ctrl('R');
+	CHECK(state == AT_RAN && host_row(run_text) == 28);
+	keys("q");
+	CHECK(state == AT_TEXT && caret == 9 && !strcmp(whole(), "begin\nxy\nend.") && host_row(run_text) == 56);
+	ends = RUN_WELL;
+
 	/* a monkey writes, chooses, cuts, pastes and goes everywhere, in each kind, large and small */
 	host_wild = 0;
 	for (n = 0; n < 6; n++) {
@@ -452,7 +506,8 @@ int main(int argc, char **argv)
 			'a', 'b', 'i', 'o', 'm', '"', '\'', '{', '}', '1', '.', 'e',
 			KEY_SHIFTED + KEY_UP, KEY_SHIFTED + KEY_DOWN, KEY_SHIFTED + KEY_LEFT, KEY_SHIFTED + KEY_RIGHT, KEY_SHIFTED + KEY_HOME,
 			KEY_WITH_CTRL + KEY_LEFT, KEY_WITH_CTRL + KEY_RIGHT, KEY_WITH_CTRL + KEY_UP, KEY_WITH_CTRL + KEY_DOWN, KEY_WITH_CTRL + KEY_HOME,
-			KEY_CTRL + 3, KEY_CTRL + 22, KEY_CTRL + 24, KEY_CTRL + 26, KEY_CTRL + 26, KEY_CTRL + 2, KEY_CTRL + 9, KEY_CTRL + 21, KEY_CTRL + 7
+			KEY_CTRL + 3, KEY_CTRL + 22, KEY_CTRL + 24, KEY_CTRL + 26, KEY_CTRL + 26, KEY_CTRL + 2, KEY_CTRL + 9, KEY_CTRL + 21, KEY_CTRL + 7,
+			KEY_CTRL + 18
 		};
 		int right = 1;
 
@@ -469,7 +524,7 @@ int main(int argc, char **argv)
 				ticks(1);
 			if (doc_length > 20000)
 				ctrl('A'), keys(BS);
-			if (i % 5 == 0) {
+			if (i % 5 == 0 && state != AT_RAN) {
 				view_caret(1);
 				right = paper_right() && drawn_right();
 			}

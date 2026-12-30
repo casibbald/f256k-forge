@@ -48,8 +48,18 @@ void doc_empty(u8 looks)
 {
 	doc_length = doc_lines = gap_at = undo_top = 0;
 	doc_looks = looks;
+	if (looks)
+		run_kept = 0;
 	doc_changed = 0;
 	undo_now = 1;
+}
+
+void doc_whole(void)
+{
+	u8 end = 0;
+
+	gap_to(doc_length);
+	far_write(PART_LETTERS, doc_length, &end, 1);
 }
 
 static u8 lines_in(const u8 *letters, u8 n)

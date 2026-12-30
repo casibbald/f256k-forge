@@ -121,6 +121,7 @@ SPELL_CARD := "$(SPELL_AT)=$(DIR_spelling)/languages"
 CHILD     := /System/names.txt=tests/child/names.txt
 SUMS_KEYS := 1<enter><enter>2<bs>30<enter><enter>9<enter><enter><20>8<enter><20>99<enter><enter><stop>
 test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
+	@awk '/ : call_(compile|run), NATIVE/ { if ($$1 < "2000") { print "run_k2.c: " $$5 " must be above 2000"; exit 1 } n++ } END { exit n < 2 }' build/editor.raw.map
 	.venv/bin/python tests/wifi_sim.py
 	$(SUMS_SIM) "<up><up><up><up><up><right><right><left><up><right><up><right><right><right><down><down><right><up><up><up><down><enter><enter><down><down><enter><down><enter><enter><up><up><up><enter><up><up><enter>12<40><enter><enter><stop><stop>"
 	for k in "" "<right>" "<right><right>" "<right><right><right>" "<right><right><right><right>"; do for l in "" "<right>" "<right><right>" "<left>"; do \

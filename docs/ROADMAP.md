@@ -44,18 +44,20 @@ This is the first version a child can program with.
 
 ## 5. Pascal compiler, first stage
 
-- [ ] On the Mac first, with a test for every language feature
-- [ ] Then on the K2
+- [x] On the Mac first, with a test for every language feature
+- [x] Then on the K2: [f256k-pascal](https://github.com/casibbald/f256k-pascal), in the emulator so far
 
 ## 6. Edit, compile and run
 
-- [ ] F5 for Pascal; errors at the right line
+- [x] F5 for Pascal; errors at the right line (in the emulator; not yet on a real K2)
 
 Version 1 ends here: hello worlds, sorting programs and short games for ages 8 to 10.
 
 ## 7. Later: the rest of Pascal
 
-- [ ] Records, sets, pointers and files, then real numbers
+- [x] Records, sets, pointers and real numbers
+- [ ] Files
+- [ ] SuperPascal, as far as one pass on a K2 goes: [the plan](https://github.com/casibbald/f256k-pascal/blob/main/docs/SUPERPASCAL.md)
 - [ ] A wider set of original Turbo Pascal 3 programs
 
 ## Programs for children

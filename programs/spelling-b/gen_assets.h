@@ -24,6 +24,9 @@
 #define ICON_JAR 17
 #define ICONS 18
 
+#ifdef FONT_APART               /* programs/kit/machine.h */
+#pragma data(letters)
+#endif
 static const unsigned char gen_font[2048] = {
 	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -112,6 +115,9 @@ static const unsigned char gen_font[2048] = {
 	0,0,192,192,252,198,252,0,0,0,124,6,62,6,124,0,0,0,206,219,251,219,206,0,
 	0,0,126,198,126,102,198,0
 };
+#ifdef FONT_APART
+#pragma data(data)
+#endif
 
 /* Two dots in a byte, the left one in its upper half; without the edge. */
 #ifndef ICONS_PACKED

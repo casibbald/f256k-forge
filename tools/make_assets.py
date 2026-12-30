@@ -97,7 +97,9 @@ def main():
            "#ifndef GEN_ASSETS_H", "#define GEN_ASSETS_H", "", f"#define ICON_EDGE {EDGE}", f"#define ICON_SIZE {SIZE + 2 * EDGE}"]
     out += [f"#define ICON_{name.upper()} {i}" for i, (name, _) in enumerate(icons)]
     out += [f"#define ICONS {len(icons)}", "",
-            "static const unsigned char gen_font[2048] = {", c_bytes(font), "};", "",
+            "#ifdef FONT_APART               /* programs/kit/machine.h */", "#pragma data(letters)", "#endif",
+            "static const unsigned char gen_font[2048] = {", c_bytes(font), "};",
+            "#ifdef FONT_APART", "#pragma data(data)", "#endif", "",
             "/* Two dots in a byte, the left one in its upper half; without the edge. */",
             "#ifndef ICONS_PACKED", "#define ICON_BYTES 288", "static const unsigned char gen_icons[ICONS][ICON_BYTES] = {"]
     out += ["{" + c_bytes([row[x] << 4 | row[x + 1] for row in rows for x in range(0, SIZE, 2)]) + "}," for _, rows in icons]

@@ -27,6 +27,7 @@
 #define LOOK_CARET      16              /* small letters only: where the next letter goes */
 
 void sheet_open(u8 coloured, u8 small);         /* clears it too */
+void sheet_again(void);                         /* empty, when something else was on the screen */
 void sheet_close(void);
 void sheet_row(u8 x, u8 y, const u8 *letters, const u8 *looks, u8 n);   /* counted from the paper's corner */
 void sheet_caret(u8 x, u8 y, u8 on);            /* large letters only */

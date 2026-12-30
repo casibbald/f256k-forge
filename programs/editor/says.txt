@@ -32,7 +32,11 @@ UNDERLINE   | Underlined               | Подчертан
 SIZE        | Large or small           | Големи или малки
 TYPING      | Type Bulgarian           | Пиши на български
 RUN         | Run                      | Стартирай
-SOON        | Programs cannot be run from here yet: that comes next   | Оттук още не може да се стартира: това е следващото
+SOON        | BASIC programs cannot be run from here yet              | Програми на BASIC още не могат да се стартират оттук
+NO_PASCAL   | Pascal is not on the card                | Pascal го няма на картата
+ENDED       | The program has ended.                   | Програмата свърши.
+STOPPED     | Stopped.                                 | Спряна.
+ANY_KEY     | Any key: back                            | Клавиш: назад
 ASK_NAME    | What is it called?       | Как се казва?
 ASK_FIND    | What are you looking for?               | Какво търсиш?
 ASK_LINE    | Which line?              | Кой ред?

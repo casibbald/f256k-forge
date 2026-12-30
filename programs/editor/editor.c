@@ -44,6 +44,7 @@ static const u8 menu_say[MENUS] = { SAY_FILE, SAY_EDIT, SAY_LETTERS, SAY_PROGRAM
 #define AT_CHOOSE       3               /* a question with some answers */
 #define AT_TYPE         4               /* a question with an answer to type */
 #define AT_LIST         5               /* the files in a folder */
+#define AT_RAN          6               /* what a program wrote is still to be seen */
 
 #define ROW_GO_ON       0
 #define ROW_PAGE        1
@@ -65,6 +66,7 @@ static u8   strange;                    /* what is on the card has more than the
 static u8   menu, menu_at;
 static u8   look_now, typing;           /* how the next letter looks; typing: the last key was a letter */
 static u8   blink, still, notice;       /* still: ticks without a key; notice: ticks that a message is still to be seen */
+#define LASTING         255             /* a notice that stays until a key comes */
 static u16  unsaved, line_now, words_now;
 static u8   counted;
 
@@ -993,6 +995,78 @@ static void to_line(void)
 }
 
 /* ---- doing what a menu or a key says ---- */
+static void show_line(u16 line, u8 column)
+{
+	u16 at = 0;
+
+	for (; line > 1 && at < doc_length; line--)
+		at = doc_line_end(at) + 1;
+	anchor = NOWHERE;
+	go_to(at + column > doc_length ? doc_length : at + column);
+}
+
+/* ---- a program runs ---- */
+static u8 ran;
+
+static void to_trouble(void)                    /* where it is, and what it is */
+{
+	show_line(run_line, run_column);
+	to_text();
+	clear_rows(56, 57);
+	run_tell(SAFE_X, 56, INK(C_RED, C_CLEAR));
+	notice = LASTING;
+}
+
+static void run_it(void)
+{
+	u8 x;
+
+	if (kind != KIND_PASCAL) {
+		tell(SAY_SOON, C_BLUE);
+		return;
+	}
+	if (path[0] && doc_changed && !strange) {       /* before anything can go wrong */
+		if (!save())
+			return;
+		draw_bar();
+	}
+	if (run_kept != language + 1)
+		tell(SAY_READING, C_BLUE);
+	ran = run_compile((u8)(language + 1));
+	if (ran == RUN_NO_PASCAL) {
+		tell(SAY_NO_PASCAL, C_RED);
+		return;
+	}
+	if (ran == RUN_MISTAKE) {
+		tune(TUNE_WRONG);
+		to_trouble();
+		return;
+	}
+	view_caret(0);
+	ran = run_compiled();
+	state = AT_RAN;
+	plat_fill(0, 28, ' ', COLS, INK(C_WHITE, C_INK));
+	if (ran == RUN_BROKE) {
+		ui_text(SAFE_X, 28, say(SAY_LINE), INK(C_AMBER, C_INK));
+		x = number((u8)(SAFE_X + 1 + text_length(say(SAY_LINE))), 28, run_line, INK(C_AMBER, C_INK));
+		plat_fill(x, 28, ':', 1, INK(C_AMBER, C_INK));
+		run_tell((u8)(x + 2), 28, INK(C_AMBER, C_INK));
+		return;
+	}
+	x = ran == RUN_WELL ? SAY_ENDED : SAY_STOPPED;
+	ui_text(SAFE_X, 28, say(x), INK(C_AMBER, C_INK));
+	ui_text((u8)(SAFE_X + 2 + text_length(say(x))), 28, say(SAY_ANY_KEY), INK(C_WHITE, C_INK));
+}
+
+static void after_run(void)
+{
+	run_back();
+	if (ran == RUN_BROKE)
+		to_trouble();
+	else
+		to_text();
+}
+
 static void act(u8 command)
 {
 	u16 at;
@@ -1084,7 +1158,7 @@ static void act(u8 command)
 		to_text();
 		break;
 	case C_RUN:
-		tell(SAY_SOON, C_BLUE);
+		run_it();
 		break;
 	}
 }
@@ -1331,6 +1405,12 @@ static void choose_key(u8 key)
 u8 prog_key(u8 key)
 {
 	still = 0;
+	if (state == AT_RAN) {
+		after_run();
+		return KIT_STAY;
+	}
+	if (notice == LASTING)
+		notice = 8 * TICKS_A_SECOND;            /* while it is put right */
 	if (leaves(key)) {
 		switch (state) {
 		case AT_HOME:
@@ -1383,12 +1463,13 @@ void prog_tick(void)
 	if ((blink & 7) == 0)
 		view_caret((u8)!(blink & 8));
 	if (notice) {
-		notice--;
+		if (notice != LASTING)
+			notice--;
 		if (!notice)
 			counted = 0;
 		return;
 	}
-	if (!counted && still == 5)
+	if (!counted && still >= 5)
 		count();
 	if (unsaved > 45 * TICKS_A_SECOND && still > 3 * TICKS_A_SECOND && doc_changed && path[0] && !strange) {
 		if (save()) {                           /* it saves by itself */

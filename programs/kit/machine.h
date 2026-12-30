@@ -32,7 +32,13 @@
 
 #pragma region(main, 0x0280, 0xa000, , , {code, data, bss, heap, stack})
 #pragma section(tables, 0, , , bss)
+#ifdef FONT_APART                       /* a program that is short of room has the letters' shapes behind its tables */
+#pragma region(tables, 0xa000, 0xb800, , , {tables})
+#pragma section(letters, 0)
+#pragma region(letters, 0xb800, 0xc000, , , {letters})
+#else
 #pragma region(tables, 0xa000, 0xc000, , , {tables})
+#endif
 #pragma heapsize(0)
 #pragma stacksize(768)
 

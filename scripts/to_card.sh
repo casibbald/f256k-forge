@@ -52,7 +52,8 @@ fi
 others=$(dirname "$here")/f256k-community/card
 rm -f "$here/build/card-wrong"
 number=0
-for from in "$from" "$others"; do
+pascal=$(dirname "$here")/f256k-pascal/build/card       # the Editor runs Pascal programs with it
+for from in "$from" "$pascal" "$others"; do
 	[ -d "$from" ] || continue
 	cd "$from"
 	for program in */*/*/; do

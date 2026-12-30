@@ -49,6 +49,8 @@ static u8 look_dots(u8 dots, u8 row, u8 look)
 	return dots;
 }
 
+static volatile u8 sheet_shape[8];              /* (the shapes themselves may lie at $A000 and up) */
+
 static void sheet_letters(u8 set)
 {
 	const unsigned char *from;
@@ -59,10 +61,13 @@ static void sheet_letters(u8 set)
 		if (letter == 127)
 			letter = 192;
 		from = gen_font + (u16)letter * 8;
+		POKE(MMU_MEM_BANK_5, 5);
+		for (row = 0; row < 8; row++)
+			sheet_shape[row] = from[row];
 		POKE(MMU_MEM_BANK_5, (u8)(SET_BLOCK + set * 2 + (letter >> 7)));
 		to = (volatile byte *)(0xa000u + ((u16)(letter & 127) << 6));
 		for (row = 0; row < 8; row++) {
-			dots = look_dots(from[row], row, look);
+			dots = look_dots(sheet_shape[row], row, look);
 			for (bit = 0; bit < 8; bit++) {
 				to[bit] = dots & 0x80 ? ink : SHEET_PAPER;
 				dots <<= 1;
@@ -93,22 +98,40 @@ static void sheet_clear(void)                   /* paper, and nothing where the 
 	POKE(MMU_MEM_BANK_5, was);
 }
 
+static void sheet_show(void);
+
+static void sheet_ground(void)
+{
+	u8 i;
+
+	for (i = SHEET_Y; i < SHEET_Y + SHEET_HIGH_SMALL; i++)
+		plat_fill(0, i, ' ', COLS, INK(C_INK, sheet_small ? C_WHITE : C_CLEAR));
+}
+
 void sheet_open(u8 coloured, u8 small)
 {
 	u8 i, was = PEEK(MMU_MEM_BANK_5);
 
 	sheet_small = small;
 	sheet_coloured = coloured;
-	for (i = SHEET_Y; i < SHEET_Y + SHEET_HIGH_SMALL; i++)
-		plat_fill(0, i, ' ', COLS, INK(C_INK, small ? C_WHITE : C_CLEAR));
+	sheet_ground();
 	if (small) {
 		POKE(VKY_TM0_CTRL, 0);
 		return;
 	}
-	sheet_colours();
 	for (i = 0; i < 8; i++) {
 		sheet_letters(i);
 		POKE(MMU_MEM_BANK_5, was);
+	}
+	sheet_show();
+}
+
+static void sheet_show(void)
+{
+	u8 i;
+
+	sheet_colours();
+	for (i = 0; i < 8; i++) {
 		POKEA(VKY_TS0_ADDR_L + i * 4, 0x020000ul + ((uint32_t)i << 14));
 		POKE(VKY_TS0_SQUARE + i * 4, 0);
 	}
@@ -125,6 +148,13 @@ void sheet_open(u8 coloured, u8 small)
 	POKE(VKY_LAYER_CTRL_0, 0x04);                   /* tile map 0 in front, and bitmap 0, which is off */
 	POKE(VKY_LAYER_CTRL_1, GROUND_LAYER);
 	POKE(VKY_TM0_CTRL, 0x11);                       /* 8 x 8 dots; shown */
+}
+
+void sheet_again(void)
+{
+	sheet_ground();
+	if (!sheet_small)
+		sheet_show();
 }
 
 void sheet_close(void)
