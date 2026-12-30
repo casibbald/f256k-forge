@@ -1,7 +1,7 @@
 #include "editor.h"
 
 /* The words of each language, in the order of the alphabet.  SuperBASIC's are from its own list (tokens.py, but for the
- * assembler's); Turbo Pascal 3's are its reserved words and its types. */
+ * assembler's); Turbo Pascal 3's are its reserved words and its types, and break and continue with them. */
 static const char basic_words[] =
 	"abs alloc asc assemble assert at bitmap bload bsave by call cd chr$ circle clear cls color colour "
 	"cos cprint cursor cwd$ data delete dim dir dir$ downto drive else end endfn endif endproc event "
@@ -13,7 +13,7 @@ static const char basic_words[] =
 	"solid sound spc sprite sprites step stop str$ tab tan text then tile tiles timer to true try until "
 	"val verify wend while xgo xload zap ";
 static const char pascal_words[] =
-	"and array begin boolean byte case char const div do downto else end external false file for forward "
+	"and array begin boolean break byte case char const continue div do downto else end external false file for forward "
 	"function goto if in inline integer label mod nil not of or packed procedure program real record "
 	"repeat set shl shr string text then to true type until var while with xor ";
 
@@ -194,6 +194,13 @@ static __noinline u8 is_remark(u8 c)            /* does one begin here?  1 with 
 	return c == '(' && letter_at((u8)(lang_at + 1)) == '*' ? 2 : 0;
 }
 
+static __noinline u8 rest_is_remark(u8 c)       /* up to the end of the line */
+{
+	if (lang_kind == KIND_BASIC)
+		return c == '\'';
+	return c == '/' && letter_at((u8)(lang_at + 1)) == '/';
+}
+
 static __noinline u8 mark_look(u8 c)
 {
 	lang_at++;
@@ -219,7 +226,7 @@ u8 lang_line(const u8 *line, u8 *looks, u8 n, u8 inside)
 		if (inside) {
 			inside = to_remark_end(inside);
 			look = LOOK_REMARK;
-		} else if (basic && c == '\'') {
+		} else if (rest_is_remark(c)) {
 			lang_at = n;
 			look = LOOK_REMARK;
 		} else if (c == quote) {

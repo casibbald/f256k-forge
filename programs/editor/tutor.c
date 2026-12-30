@@ -1,6 +1,6 @@
 /* The tutor's panel: what was said, and a place to ask.  It only pretends as yet: pretend_answer() picks one of the fixed answers in
  * tutor_says.txt by the words of the question, one step further each time the same thing is asked.  A real tutor takes its place
- * there; ../../../f256k-pascal/tutor/PLAN.md says how. */
+ * there; ../../../f256k-pascal/tutor/PRD.md says how. */
 #include "tutor.h"
 #include "gen_tutor.h"
 

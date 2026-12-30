@@ -67,7 +67,7 @@ after; CTRL H closes it.
 **It only pretends as yet,** and says so. The answers are fixed: `programs/editor/tutor_says.txt` has them, and the words by which it
 knows what a question is about. Each time the same is asked, it goes one step further, from a question to a small example about
 something else. "More" or "I still do not get it" are enough. This is to see whether such a panel is good to use; what a real
-tutor would need is in [f256k-pascal](https://github.com/casibbald/f256k-pascal/blob/main/tutor/PLAN.md). It would take the place of `pretend_answer()`
+tutor would need is in [f256k-pascal](https://github.com/casibbald/f256k-pascal/blob/main/tutor/PRD.md). It would take the place of `pretend_answer()`
 in `programs/editor/tutor.c`.
 
 ## BASIC without line numbers

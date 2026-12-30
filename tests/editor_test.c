@@ -340,6 +340,7 @@ int main(int argc, char **argv)
 	CHECK(!strcmp(looks_of("Begin x:='it'; {no} END.", KIND_PASCAL), "wwwww  mmqqqqm rrrr wwwm"));
 	CHECK(!strcmp(looks_of("procedure Sort(a1:integer);", KIND_PASCAL), "wwwwwwwww ppppm  mwwwwwwwmm"));
 	CHECK(!strcmp(looks_of("x := $FF * 1.5 (* so *)", KIND_PASCAL), "  mm nnn m nnn rrrrrrrr"));
+	CHECK(!strcmp(looks_of("n += 1 / 2; // if so", KIND_PASCAL), "  mm n m nm rrrrrrrr"));
 	CHECK(!strcmp(looks_of("fortune forint print1", KIND_BASIC), "                     "));
 
 	/* files: written, read again, and the same */
