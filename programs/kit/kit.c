@@ -3,7 +3,13 @@
 
 u8 quiet;
 char kit_told[PATH_MAX_LEN];
+#ifdef FONT_APART
+#pragma bss(tables)
+#endif
 struct kids family;
+#ifdef FONT_APART
+#pragma bss(bss)
+#endif
 static u16 dice;
 
 void tune(u8 which)
@@ -107,7 +113,7 @@ u8 leaves(u8 key)
 void clear_rows(u8 from, u8 to)
 {
 	for (; from < to; from++)
-		plat_fill(0, from, ' ', COLS, INK(C_INK, C_CLEAR));
+		plat_fill(0, from, ' ', COLS, INK(C_INK, from == HINT_ROW && to == HINT_ROW + 1 ? C_WHITE : C_CLEAR));
 }
 
 u8 centred(u8 length)
@@ -163,10 +169,10 @@ u8 hint(u8 x, const char *key, const char *words)
 
 	if (x < SAFE_X)
 		x = SAFE_X;
-	plat_fill(x, HINT_ROW, G_FULL, (u8)(n + 2), INK(C_WHITE, C_WHITE));
-	ui_text((u8)(x + 1), HINT_ROW, key, INK(C_INK, C_WHITE));
+	plat_fill(x, HINT_ROW, ' ', (u8)(n + 2), INK(C_INK, C_PALE));
+	ui_text((u8)(x + 1), HINT_ROW, key, INK(C_INK, C_PALE));
 	x = (u8)(x + n + 3);
-	ui_text(x, HINT_ROW, words, INK(C_INK, C_CLEAR));
+	ui_text(x, HINT_ROW, words, INK(C_INK, C_WHITE));
 	return (u8)(x + text_length(words) + 3);
 }
 

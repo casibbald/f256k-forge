@@ -6,7 +6,6 @@
 #include <stddef.h>
 
 /* ---- where things are, in character cells ---- */
-#define BAR_ROW         1       /* a television can hide a row at the top and at the bottom, and three letters at the sides */
 #define BAR_ROWS        2
 #define CLOCK_X         71
 #define NAME_END        69      /* who is here: the name, up to this column */
@@ -28,7 +27,6 @@
 #define DRIVE_X         67
 #define DRIVE_Y         5
 #define SHOWN_Y         17      /* the picture of the program that is chosen in a menu */
-#define HINT_ROW        58
 #define ICON_CELLS      6
 
 
@@ -449,10 +447,10 @@ static u8 hint(u8 x, const char *key, const char *words)
 {
 	u8 length = text_length(key);
 
-	plat_fill(x, HINT_ROW, G_FULL, (u8)(length + 2), INK(C_WHITE, C_WHITE));
-	ui_text((u8)(x + 1), HINT_ROW, key, INK(C_INK, C_WHITE));
+	plat_fill(x, HINT_ROW, ' ', (u8)(length + 2), INK(C_INK, C_PALE));
+	ui_text((u8)(x + 1), HINT_ROW, key, INK(C_INK, C_PALE));
 	x = (u8)(x + length + 3);
-	ui_text(x, HINT_ROW, words, INK(C_INK, C_CLEAR));
+	ui_text(x, HINT_ROW, words, INK(C_INK, C_WHITE));
 	return (u8)(x + text_length(words) + 3);
 }
 
@@ -460,6 +458,7 @@ static void draw_hints(void)
 {
 	u8 x = 2;
 
+	plat_fill(0, HINT_ROW, ' ', COLS, INK(C_INK, C_WHITE));
 	if (moving) {
 		x = hint(x, "Arrows", "Move the window");
 		hint(x, "RETURN", "Done");

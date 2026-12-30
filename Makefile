@@ -59,6 +59,8 @@ programs/typing/gen_words.h: programs/typing/words.txt tools/make_words.py
 programs/%/gen_says.h: programs/%/says.txt tools/make_says.py
 	$(PYTHON) tools/make_says.py $< $@
 
+# These are short of room: the loader puts their icons where only the start of the program looks.
+APART := editor turtle
 define PROGRAM
 build/$(1)_prog_test: tests/$(1)_test.c tests/plat_host.c src/names.c src/ui.c $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(HEADERS)
 	@mkdir -p build
@@ -67,7 +69,7 @@ build/$(1)_prog_test: tests/$(1)_test.c tests/plat_host.c src/names.c src/ui.c $
 build/$(1).pgz: $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(SOURCES) tools/pgz_split.py
 	@mkdir -p build
 	$(IN_TIME) $$(OSCAR64) -tm=f256k -n $(FLAGS_$(1)) -i=$$(F256LIB) -i=src -i=programs/kit -o=build/$(1).raw.pgz $(2)/main.c
-	$$(PYTHON) tools/pgz_split.py build/$(1).raw.pgz $$@
+	$$(PYTHON) tools/pgz_split.py build/$(1).raw.pgz $$@ $(if $(filter $(1),$(APART)),$(2)/gen_assets.h)
 endef
 $(eval $(call PROGRAM,spelling,$(DIR_spelling),))
 $(eval $(call PROGRAM,sums,$(DIR_sums),$(DIR_sums)/gen_says.h))

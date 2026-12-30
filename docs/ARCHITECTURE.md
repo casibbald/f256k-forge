@@ -36,6 +36,7 @@ The Editor needs more, and sees it through the 8 KB at `$A000` (`programs/kit/sh
 | Addresses in the whole memory | Used for |
 | --- | --- |
 | `$014000` | The paper: 42 x 32 letters, as a tile map. The chip begins with the second column when tiles are 8 x 8 |
+| `$01C000` | Its icons, packed. The program loader puts them there (`tools/pgz_split.py`), to be unpacked at the start; Turtle has this too |
 | `$020000`-`$03FFFF` | The large letters, eight sets: with bold, italic and a line, or in eight colours |
 | `$040000`-`$05FFFF` | The text, and how each letter looks. The gap in it is where the caret is, so typing moves nothing |
 | `$060000`-`$06FFFF` | What was copied |
@@ -93,6 +94,10 @@ flowchart LR
 
 - 80 x 60 characters of 8 x 8 dots, over sprites. The font goes in font set 1, so set 0 stays as the
   kernel left it for other programs.
+- The bars at the top and at the bottom are two rows high, and their letters stand between the two, with room on both
+  sides. A cell cannot be moved, so `src/plat_k2.c` makes the upper and the lower part of such a letter as characters of
+  their own, in places where the font has nothing or the same shape twice. There are 80 places, and the fullest screen
+  that is known needs about 75.
 - Icons are sprites of 32 x 32 dots, two screen dots each. The middle 24 x 24 is the picture and takes
   6 x 6 characters. They are packed in the program, a byte for up to 16 dots of a colour, and unpacked to `$010000`.
 - Paper colour 0 is see-through. Any other covers the icons, so windows and menus hide what is under

@@ -16,7 +16,7 @@ u16 run_line;
 u8  run_column;
 static u16 run_words;
 static u8 load_have, load_at;
-static volatile u8 folder_bytes[66];              /* (what is copied from may lie at $A000 and up) */
+#define folder_bytes file_bytes    /* from plat_k2.c (what is copied from may lie at $A000 and up) */
 
 static __noinline u8 load_byte(void)
 {
@@ -170,6 +170,7 @@ u8 run_make(const char *path)
 u8 run_compiled(void)
 {
 	screen_end();
+	load_font();
 	POKE(VKY_TM0_CTRL, 0);
 	POKE(VKY_MSTR_CTRL_1, VKY_DBL_Y | VKY_FON_SET);         /* 80 x 30, in our letters */
 	call_run();

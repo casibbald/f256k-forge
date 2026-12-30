@@ -218,7 +218,7 @@ void sheet_caret(u8 x, u8 y, u8 on)
 }
 
 /* ---- far memory ---- */
-static volatile u8 far_bytes[256];
+#define far_bytes file_bytes    /* 256, from plat_k2.c: neither is needed when a file's reading or a move is done */
 
 /* Out of line: inside far_write() the compiler never came to an end with it. */
 static __noinline void far_copy(volatile u8 *to, const volatile u8 *from, u8 n)

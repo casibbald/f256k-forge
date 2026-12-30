@@ -24,7 +24,12 @@
 #ifdef FONT_APART               /* programs/kit/machine.h */
 #pragma data(letters)
 #endif
-static const unsigned char gen_font[2048] = {
+#ifdef __OSCAR64C__              /* src/plat_k2.c keeps lists where it is empty */
+static unsigned char
+#else
+static const unsigned char
+#endif
+gen_font[2048] = {
 	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -119,6 +124,7 @@ static const unsigned char gen_font[2048] = {
 /* Two dots in a byte, the left one in its upper half; without the edge. */
 #ifndef ICONS_PACKED
 #define ICON_BYTES 288
+#ifndef ICONS_APART            /* else tools/pgz_split.py takes them from here */
 static const unsigned char gen_icons[ICONS][ICON_BYTES] = {
 {	17,17,17,17,17,17,17,17,17,17,17,17,17,18,17,17,17,17,17,17,17,17,33,17,
 	17,18,34,17,17,17,17,17,17,34,33,17,17,18,102,34,17,17,17,17,34,102,33,17,
@@ -301,6 +307,7 @@ static const unsigned char gen_icons[ICONS][ICON_BYTES] = {
 	17,17,18,42,162,33,18,42,162,33,17,17,17,17,17,18,33,17,17,18,33,17,17,17,
 	17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17},
 };
+#endif
 #else
 /* Runs of dots of one colour: how many, less one, in the upper half; one icon after the other. */
 static const unsigned char gen_packed[] = {

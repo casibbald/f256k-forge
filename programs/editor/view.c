@@ -12,7 +12,7 @@ static u8  row_long[SHEET_HIGH_SMALL], row_inside[SHEET_HIGH_SMALL + 1];
 #ifdef __OSCAR64C__
 #pragma bss(bss)
 #endif
-static u8  rows, row_letters[256], row_looks[256];
+static u8  rows, row_letters[SHEET_WIDE_SMALL + 8], row_looks[SHEET_WIDE_SMALL + 8];
 static u8  goal, caret_on;
 static u16 drawn_top, drawn_left, drawn_lines;
 static u8  drawn_row;                           /* the caret's */

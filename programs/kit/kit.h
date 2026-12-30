@@ -59,9 +59,7 @@ u8   letter_bds(u8 key);                         /* the same on the Bulgarian ty
 u8   leaves(u8 key);                            /* RUN STOP, or ESC */
 
 /* ---- drawing ---- */
-#define BAR_ROW         1       /* the words in the bar at the top, and the line under it */
-#define BAR_LINE        2
-#define HINT_ROW        58      /* a television can hide a row at the top and at the bottom, and three letters at the sides */
+#define BAR_LINE        2       /* the line under the upper bar */
 #define SAFE_X          3
 #define LETTER_CELLS    4
 #define LETTER_PITCH    5

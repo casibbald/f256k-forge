@@ -219,6 +219,28 @@ class K2:
             page += bytes(tiles[::2]) + bytes(b & 7 | (8 if b >> 3 == 3 else 0) for b in tiles[1::2])
         return bytes(chars[:4800]), bytes(colours[:4800]), sprites, page
 
+    def shapes(self, row):
+        """What stands in a row, as dots: letters in the bars are made of halves (src/plat_k2.c)."""
+        font = self.m.pages[1][0x800:0x1000]
+        return [bytes(font[c * 8:c * 8 + 8]) for c in self.m.pages[2][row * 80:row * 80 + 80]]
+
+
+FONT = bytes(int(n) for n in re.findall(r"\d+", re.search(r"gen_font\[2048\] = \{(.*?)\};", pathlib.Path("src/gen_assets.h").read_text(), re.S)[1]))
+BAR, HINTS = 1, 58
+
+
+def wanted_row(chars, colours, y):
+    """The shapes and colours of a row, from the screen of this computer, where the bars' letters are not moved."""
+    bar = {BAR - 1: BAR, BAR: BAR, HINTS: HINTS, HINTS + 1: HINTS}.get(y, y)
+    colours = colours[bar * 80:bar * 80 + 80]
+    shapes = [FONT[c * 8:c * 8 + 8] for c in chars[bar * 80:bar * 80 + 80]]
+    if y in (BAR - 1, HINTS):
+        lined = [y == HINTS and c & 15 in (2, 7) for c in colours]
+        shapes = [(b"\xff" if line else b"\0") + bytes(4) + s[:3] for s, line in zip(shapes, lined)]
+    elif y in (BAR, HINTS + 1):
+        shapes = [s[3:] + bytes(3) for s in shapes]
+    return shapes, colours
+
 
 def steps_of(text):
     """CTRL and SHIFT keys are what programs/kit/kit.h makes of them."""
@@ -283,7 +305,7 @@ def main():
             print("\n".join(shown(chars[y * 80:y * 80 + 80]) for y in range(60) if chars[y * 80:y * 80 + 80].strip()))
         for y in range(60):
             a, b = y * 80, y * 80 + 80
-            if chars[a:b] != w_chars[a:b] or colours[a:b] != w_colours[a:b]:
+            if (k2.shapes(y), colours[a:b]) != wanted_row(w_chars, w_colours, y):
                 sys.exit(f"{pgz}: {done}, row {y} is not what it should be\n  K2:     {shown(chars[a:b])}\n  wanted: {shown(w_chars[a:b])}\n"
                          f"  colours {colours[a:b].hex()}\n  wanted  {w_colours[a:b].hex()}")
         if sprites != [s for s in w_sprites if s]:

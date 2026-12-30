@@ -18,7 +18,13 @@ static const char pascal_words[] =
 	"repeat set shl shr string text then to true type until var while with xor ";
 
 static const char *lang_words;
+#ifdef FONT_APART
+#pragma bss(tables)
+#endif
 static const char *lang_from[27];               /* where the words with each first letter begin */
+#ifdef FONT_APART
+#pragma bss(bss)
+#endif
 static u8 lang_kind;
 
 void lang_start(u8 kind)

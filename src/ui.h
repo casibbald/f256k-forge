@@ -7,6 +7,11 @@
 #define COLS            80
 #define ROWS            60
 
+/* The bars at the top and at the bottom are two rows high, and what is put on these rows stands between the two
+ * (src/plat_k2.c), with the same room above it and below.  The line under the upper bar is on the row after it. */
+#define BAR_ROW         1
+#define HINT_ROW        58
+
 /* Colours.  A cell's colour is INK(letters, paper).  Paper 0 is see-through: the ground and icons show. */
 #define C_SHADOW        0       /* as letters */
 #define C_CLEAR         0       /* as paper */

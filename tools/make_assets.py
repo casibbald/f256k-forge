@@ -98,12 +98,13 @@ def main():
     out += [f"#define ICON_{name.upper()} {i}" for i, (name, _) in enumerate(icons)]
     out += [f"#define ICONS {len(icons)}", "",
             "#ifdef FONT_APART               /* programs/kit/machine.h */", "#pragma data(letters)", "#endif",
-            "static const unsigned char gen_font[2048] = {", c_bytes(font), "};",
+            "#ifdef __OSCAR64C__              /* src/plat_k2.c keeps lists where it is empty */", "static unsigned char", "#else", "static const unsigned char", "#endif", "gen_font[2048] = {", c_bytes(font), "};",
             "#ifdef FONT_APART", "#pragma data(data)", "#endif", "",
             "/* Two dots in a byte, the left one in its upper half; without the edge. */",
-            "#ifndef ICONS_PACKED", "#define ICON_BYTES 288", "static const unsigned char gen_icons[ICONS][ICON_BYTES] = {"]
+            "#ifndef ICONS_PACKED", "#define ICON_BYTES 288", "#ifndef ICONS_APART            /* else tools/pgz_split.py takes them from here */",
+            "static const unsigned char gen_icons[ICONS][ICON_BYTES] = {"]
     out += ["{" + c_bytes([row[x] << 4 | row[x + 1] for row in rows for x in range(0, SIZE, 2)]) + "}," for _, rows in icons]
-    out += ["};", "#else", "/* Runs of dots of one colour: how many, less one, in the upper half; one icon after the other. */",
+    out += ["};", "#endif", "#else", "/* Runs of dots of one colour: how many, less one, in the upper half; one icon after the other. */",
             "static const unsigned char gen_packed[] = {", c_bytes(sum((packed(rows) for _, rows in icons), [])), "};", "#endif", "", "#endif", ""]
     output.write_text("\n".join(out))
 

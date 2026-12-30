@@ -125,7 +125,13 @@ static u8 key_mods, key_held, key_since, key_again, key_times;     /* key_mods: 
 /* What was typed waits here: the kernel's own queue is short, and when a key's coming up is lost, the key seems to be held
  * for ever.  So it is emptied before each key is worked on, and also while the card is busy (src/plat_k2.c). */
 #define KEYS_KEPT       32
+#ifdef FONT_APART
+#pragma bss(tables)
+#endif
 static u8 kept_type[KEYS_KEPT], kept_raw[KEYS_KEPT], kept_ascii[KEYS_KEPT], kept_flags[KEYS_KEPT], kept_in, kept_out, kept_lost;
+#ifdef FONT_APART
+#pragma bss(bss)
+#endif
 
 static __noinline u8 key_room(void)
 {

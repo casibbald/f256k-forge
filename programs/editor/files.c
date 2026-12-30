@@ -53,7 +53,8 @@ static void out_words(const char *words)
 }
 
 /* ---- what is read goes to the text in pieces ---- */
-static u8 got[200], got_look[200], got_many, got_full, got_column;
+#define GOT_ROOM 100
+static u8 got[GOT_ROOM], got_look[GOT_ROOM], got_many, got_full, got_column;
 
 static void got_flush(void)
 {
@@ -64,7 +65,7 @@ static void got_flush(void)
 
 static void add(u8 letter, u8 look)
 {
-	if (got_many == 200)
+	if (got_many == GOT_ROOM)
 		got_flush();
 	got[got_many] = letter;
 	got_look[got_many] = look;
