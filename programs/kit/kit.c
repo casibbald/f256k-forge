@@ -2,7 +2,13 @@
 #include "gen_assets.h"
 
 u8 quiet;
+#ifdef FONT_APART
+#pragma bss(tables)
+#endif
 char kit_told[PATH_MAX_LEN];
+#ifdef FONT_APART
+#pragma bss(bss)
+#endif
 #ifdef FONT_APART
 #pragma bss(tables)
 #endif
@@ -235,7 +241,13 @@ u8 menu_move(u8 row, u8 rows, u8 key)
 }
 
 /* ---- the child's file ---- */
+#ifdef FONT_APART
+#pragma bss(tables)
+#endif
 static char note_text[READ_ROOM];
+#ifdef FONT_APART
+#pragma bss(bss)
+#endif
 static u8   note_at, note_end;
 
 void note_begin(void)

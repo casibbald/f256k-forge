@@ -24,14 +24,15 @@
 #define C_LANGUAGE      19
 #define C_RUN           20
 #define C_MAKE          21
-#define COMMANDS        22
+#define C_TUTOR         22
+#define COMMANDS        23
 
 static const u8 command_say[COMMANDS] = {
 	0, SAY_NEW, SAY_OPEN, SAY_SAVE, SAY_SAVE_AS, SAY_LEAVE, SAY_UNDO, SAY_CUT, SAY_COPY, SAY_PASTE, SAY_ALL, SAY_FIND, SAY_FIND_NEXT,
-	SAY_TO_LINE, SAY_BOLD, SAY_ITALIC, SAY_UNDERLINE, SAY_SIZE, SAY_TYPING, SAY_LANGUAGE, SAY_RUN, SAY_MAKE
+	SAY_TO_LINE, SAY_BOLD, SAY_ITALIC, SAY_UNDERLINE, SAY_SIZE, SAY_TYPING, SAY_LANGUAGE, SAY_RUN, SAY_MAKE, SAY_TUTOR
 };
 static const char command_key[COMMANDS] = {     /* with CTRL */
-	0, 'N', 'O', 'S', 0, 0, 'Z', 'X', 'C', 'V', 'A', 'F', 'G', 'L', 'B', 'I', 'U', 'K', 'T', 0, 'R', 0
+	0, 'N', 'O', 'S', 0, 0, 'Z', 'X', 'C', 'V', 'A', 'F', 'G', 'L', 'B', 'I', 'U', 'K', 'T', 0, 'R', 0, 'H'
 };
 #define MENUS           4
 static const u8 menu_from[MENUS + 1] = { C_NEW, C_UNDO, C_BOLD, C_RUN, COMMANDS };
@@ -45,6 +46,7 @@ static const u8 menu_say[MENUS] = { SAY_FILE, SAY_EDIT, SAY_LETTERS, SAY_PROGRAM
 #define AT_TYPE         4               /* a question with an answer to type */
 #define AT_LIST         5               /* the files in a folder */
 #define AT_RAN          6               /* what a program wrote is still to be seen */
+#define AT_TUTOR        7               /* the keys go to the tutor's panel */
 
 #define ROW_GO_ON       0
 #define ROW_PAGE        1
@@ -62,6 +64,7 @@ static const u8 menu_say[MENUS] = { SAY_FILE, SAY_EDIT, SAY_LETTERS, SAY_PROGRAM
 #define TELL_ROW        57              /* where the caret is, or something to be told; the keys are below */
 
 static u8   state, row, language, board, kind, small_kept;
+static u8   ran;                        /* what became of the program when it was run last: RUN_... */
 static u8   strange;                    /* what is on the card has more than there is here */
 static u8   menu, menu_at, menu_wide;
 static u8   look_now, typing;           /* how the next letter looks; typing: the last key was a letter */
@@ -82,7 +85,7 @@ static u8   ask, answer_at, answer_long, afterwards;    /* afterwards: what to d
 static u8   answers[4], answers_many;
 
 /* the files in a folder */
-#define LIST_MOST       120
+#define LIST_MOST       100
 #define LIST_NAME       40
 #define LIST_ROWS       16
 #ifdef __OSCAR64C__
@@ -214,11 +217,19 @@ static void draw_hints(void)
 	case AT_TEXT:
 		x = hint(x, "RUN STOP", say(SAY_MENU));
 		x = hint(x, "CTRL S", say(SAY_SAVE));
-		x = hint(x, "CTRL Z", say(SAY_UNDO));
+		if (kind != KIND_PASCAL)
+			x = hint(x, "CTRL Z", say(SAY_UNDO));
 		if (kind == KIND_PAGE)
 			hint(x, "CTRL B", say(SAY_BOLD));
 		else if (kind >= KIND_BASIC)
-			hint(x, "CTRL R", say(SAY_RUN));
+			x = hint(x, "CTRL R", say(SAY_RUN));
+		if (kind == KIND_PASCAL)
+			hint(x, "CTRL H", say(SAY_HELP));
+		return;
+	case AT_TUTOR:
+		x = hint(x, "RETURN", say(SAY_ASK));
+		x = hint(x, "RUN STOP", say(SAY_PROGRAM_BACK));
+		hint(x, "CTRL H", say(SAY_CLOSE));
 		return;
 	case AT_TYPE:
 		x = hint(x, "RETURN", say(SAY_READY));
@@ -276,16 +287,23 @@ static void uncover(void)                       /* the paper again, where a box 
 			plat_fill(0, y, ' ', COLS, INK(C_INK, C_WHITE));
 	else
 		clear_rows(3, TELL_ROW);
+	if (view_beside)
+		tutor(TUTOR_DRAW, state == AT_TUTOR, language);
 }
 
-static void to_text(void)
+static __noinline void show_all(u8 now)
 {
-	state = AT_TEXT;
+	state = now;
 	uncover();
 	draw_bar();
 	draw_hints();
 	view_draw();
 	count();
+}
+
+static void to_text(void)
+{
+	show_all(AT_TEXT);
 }
 
 /* ---- menus ---- */
@@ -297,7 +315,9 @@ static u8 can(u8 command)
 	case C_UNDERLINE:
 		return kind == KIND_PAGE;
 	case C_SIZE:
-		return kind != KIND_PAGE;
+		return kind != KIND_PAGE && !view_beside;
+	case C_TUTOR:
+		return kind == KIND_PASCAL;
 	case C_TYPING:
 		return kind != KIND_BASIC;              /* SuperBASIC has no such letters */
 	case C_MAKE:
@@ -447,6 +467,8 @@ static void begin(u8 what)
 	look_now = typing = notice = still = 0;
 	unsaved = 0;
 	view_small = kind == KIND_PAGE ? 0 : small_kept;
+	view_beside = ran = 0;
+	tutor(TUTOR_BEGIN, language, 0);
 	icons_off();
 	clear_rows(0, ROWS);
 	view_open(kind);
@@ -1020,8 +1042,6 @@ static void show_line(u16 line, u8 column)
 }
 
 /* ---- a program runs ---- */
-static u8 ran;
-
 static void to_trouble(void)                    /* where it is, and what it is */
 {
 	show_line(run_line, run_column);
@@ -1110,6 +1130,41 @@ static void after_run(void)
 		to_trouble();
 	else
 		to_text();
+}
+
+static void tutor_panel(void)                   /* it comes, gets the keys, or goes */
+{
+	if (view_beside && state == AT_TUTOR) {
+		view_beside = 0;
+		view_small = small_kept;
+		view_open(kind);
+		to_text();
+		return;
+	}
+	if (!view_beside) {
+		view_beside = view_small = 1;
+		view_open(kind);
+	}
+	show_all(AT_TUTOR);
+	view_caret(0);
+}
+
+static void tutor_key(u8 key)
+{
+	if (key == KEY_CTRL + 'H' - 64) {
+		tutor_panel();
+		return;
+	}
+	if (key >= ' ' && key < 127) {
+		key = typed_letter(key);
+		if (key)
+			tutor(TUTOR_LETTER, key, 0);
+		return;
+	}
+	if (ran != RUN_MISTAKE && ran != RUN_BROKE)
+		run_line = 0;
+	tutor(TUTOR_MISTAKE, (u8)run_line, (u8)(run_line >> 8));
+	tutor(TUTOR_KEY, key, 0);
 }
 
 static void act(u8 command)
@@ -1205,6 +1260,9 @@ static void act(u8 command)
 	case C_RUN:
 	case C_MAKE:
 		run_it(command == C_MAKE);
+		break;
+	case C_TUTOR:
+		tutor_panel();
 		break;
 	}
 }
@@ -1493,12 +1551,17 @@ u8 prog_key(u8 key)
 	case AT_LIST:
 		list_key(key);
 		break;
+	case AT_TUTOR:
+		tutor_key(key);
+		break;
 	}
 	return KIT_STAY;
 }
 
 void prog_tick(void)
 {
+	if (view_beside && (state == AT_TEXT || state == AT_TUTOR))
+		tutor(TUTOR_TICK, 0, 0);
 	if (state != AT_TEXT)
 		return;
 	if (still < 250)

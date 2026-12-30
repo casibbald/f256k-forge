@@ -36,6 +36,11 @@ MAKE        | Make it a program        | Направи я програма
 MADE        | Now it is in Forge: Applications, My programs           | Вече е във Forge: Applications, My programs
 SOON        | BASIC programs cannot be run from here yet              | Програми на BASIC още не могат да се стартират оттук
 NO_PASCAL   | Pascal is not on the card                | Pascal го няма на картата
+TUTOR       | Ask the tutor            | Питай помощника
+PROGRAM_BACK| My program               | Моята програма
+ASK         | Ask                      | Питай
+CLOSE       | Close                    | Затвори
+HELP        | Tutor                    | Помощник
 ENDED       | The program has ended.                   | Програмата свърши.
 STOPPED     | Stopped.                                 | Спряна.
 ANY_KEY     | Any key: back                            | Клавиш: назад

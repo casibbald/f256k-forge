@@ -52,13 +52,20 @@ void kit_tune(u8 which)
 }
 
 /* ---- the folder this program is in: the loader says what it was started as ---- */
+#ifdef FONT_APART
+#pragma bss(tables)
+#endif
 static char started_from[PATH_MAX_LEN];
+#ifdef FONT_APART
+#pragma bss(bss)
+#endif
 
 static void find_home(int argc, char *argv[])
 {
 	const char *path = argc > 0 && argc < 16 ? argv[0] : "";
 	u8 i, folder = 0;
 
+	kit_told[0] = 0;
 	if (argc > 1 && argc < 16)
 		for (i = 0; argv[1][i] >= ' ' && argv[1][i] <= '~' && i < PATH_MAX_LEN - 1; i++) {
 			kit_told[i] = argv[1][i];

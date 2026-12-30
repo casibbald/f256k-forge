@@ -1,7 +1,7 @@
 #include "editor.h"
 
 u16 caret, anchor;
-u8  view_small;
+u8  view_small, view_beside;
 static u8  wide, high, wraps, coloured, kind_shown;
 static u16 top, left;                           /* the first row's place in the text; left: letters not shown before it */
 #ifdef __OSCAR64C__
@@ -27,7 +27,7 @@ void view_open(u8 kind)
 	wraps = !coloured;
 	if (kind == KIND_PAGE)
 		view_small = 0;                         /* only large letters can be bold */
-	wide = view_small ? SHEET_WIDE_SMALL : SHEET_WIDE;
+	wide = view_beside ? TUTOR_PAPER : view_small ? SHEET_WIDE_SMALL : SHEET_WIDE;
 	high = view_small ? SHEET_HIGH_SMALL : SHEET_HIGH;
 	top = left = 0;
 	goal = NO_GOAL;

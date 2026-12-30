@@ -188,6 +188,7 @@ static __noinline void bar_cell(u8 x, u8 y, u8 letter, u8 colour)
 	u8 above, below, paper = colour & 15;
 	volatile byte *at;
 
+	at = (volatile byte *)cells_at(y == BAR_ROW ? BAR_ROW - 1 : HINT_ROW) + x;
 	letter = twin_of(letter);
 	above = below = letter;
 	if (letter == ' ') {
@@ -195,9 +196,11 @@ static __noinline void bar_cell(u8 x, u8 y, u8 letter, u8 colour)
 			above = G_LINE_TOP;
 	} else {
 		above = half_of(letter, y == HINT_ROW ? HALF_LINED : HALF_ABOVE);
+		POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_TEXT);  /* at once: sweep_halves() takes what is not on the screen */
+		at[0] = above;
+		POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
 		below = half_of(letter, HALF_BELOW);
 	}
-	at = (volatile byte *)cells_at(y == BAR_ROW ? BAR_ROW - 1 : HINT_ROW) + x;
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_TEXT);
 	at[0] = above;
 	at[COLS] = below;

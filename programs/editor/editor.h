@@ -4,13 +4,15 @@
  *   files.c  reading and writing: UTF-8, RTF for written pages, and SuperBASIC's line numbers
  *   view.c   what is on the paper, and where the caret is
  *   editor.c the menus, the keys and the rest; main.c the machine
- *   run_k2.c our Pascal, called from here */
+ *   run_k2.c our Pascal, called from here
+ *   tutor.c  the tutor's panel; tutor_main.c the machine for it */
 #ifndef EDITOR_H
 #define EDITOR_H
 
 #include "kit.h"
 #include "page.h"              /* __noinline */
 #include "sheet.h"
+#include "tutor.h"
 
 #define NOWHERE         0xffffu
 #define NEW_LINE        10
@@ -80,7 +82,7 @@ void run_tell(u8 x, u8 y, u8 colour);
 
 /* ---- view.c ---- */
 extern u16 caret, anchor;               /* anchor: the other end of what is chosen, or NOWHERE */
-extern u8  view_small;
+extern u8  view_small, view_beside;     /* view_beside: the tutor's panel is there, and the paper is narrower */
 void view_open(u8 kind);                /* the paper, from the top */
 void view_draw(void);                   /* all of it, with the caret on it */
 void view_typed(void);                  /* only letters in the caret's line have changed */

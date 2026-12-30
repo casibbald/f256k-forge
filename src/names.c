@@ -8,7 +8,13 @@
 #define NAMES_ROOM      240
 
 static const char names_title[] = "Forge names 1";
+#ifdef FONT_APART
+#pragma bss(tables)
+#endif
 static char names_text[NAMES_ROOM];
+#ifdef FONT_APART
+#pragma bss(bss)
+#endif
 
 static u8 put_words(u8 at, const char *words)
 {

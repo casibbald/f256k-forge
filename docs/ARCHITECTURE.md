@@ -40,7 +40,8 @@ The Editor needs more, and sees it through the 8 KB at `$A000` (`programs/kit/sh
 | `$020000`-`$03FFFF` | The large letters, eight sets: with bold, italic and a line, or in eight colours |
 | `$040000`-`$05FFFF` | The text, and how each letter looks. The gap in it is where the caret is, so typing moves nothing |
 | `$060000`-`$06FFFF` | What was copied |
-| `$070000`-`$07FFFF` | What undo needs |
+| `$070000`-`$07BFFF` | What undo needs |
+| `$07C000`-`$07FFFF` | The tutor's panel, a program of its own (`programs/editor/tutor_main.c`): the Editor has it at `$8000` for as long as it does something, and its own memory there meanwhile not |
 
 - What is in the tables at `$A000` must not be given to anything that looks through there.
 - It is made with `-Os`, or it would not fit: a few hundred bytes are left. The next thing for it must be a program of its own.

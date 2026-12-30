@@ -38,6 +38,8 @@ PROGRAMS = {
     "editor": ("<enter>", EDIT + ["<c-b>", "<c-i>", "<c-u>", "<c-t>"], []),
     "editor-basic": ("<down><down><enter>", EDIT + ["print ", "for ", '"', "' ", "<c-k>", "<c-r>"], []),
     "editor-pascal": ("<down><down><down><enter>", EDIT + ["begin", "end;", "{ ", "} ", "(*", "*)", "'"], []),
+    "editor-tutor": ("<down><down><down><enter>x<c-h>", ARROWS + ["<enter>", "<enter>", "<c-h>", "<bs>", "loop ", "draw ", "help me with this ", "why", " ", "<c-up>", "<c-down>",
+                                                              "<20>", "<20>", "<40>", "<stop>", "<c-k>", "<c-t>"], []),
     "editor-open": ("", ARROWS + ["<c-o>", "<c-o>", "<c-s>", "a", "<c-z>", "<c-n>"],
                     ["/System/names.txt=tests/child/names.txt", "/Documents/whales.rtf=tests/child/whales.rtf", "/Projects/hello.bas=tests/child/hello.bas"]),
     "memory": ("", ARROWS + ["<enter>", "<space>", "<9>", "<16>", "<16>"], []),

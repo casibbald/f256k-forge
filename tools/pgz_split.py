@@ -6,12 +6,14 @@ part of a segment that starts below $8000 lies above it is lost.  A segment that
 $8000 or above is loaded correctly.  So such a segment is cut in two at $8000.
 
 With a program's gen_assets.h too: its icons become a segment of their own (ICONS_APART in src/plat_k2.c).
+The Editor has a second program with it, the tutor's panel, which goes into two blocks at the top of the memory.
 """
 import re
 import sys
 
 CUT = 0x8000
 ICONS_AT = 0x1C000
+TUTOR_AT = 0x7C000 - 0x8000       # seen at $8000 (programs/editor/tutor_main.c)
 
 
 def split(data):
@@ -32,17 +34,29 @@ def split(data):
 
 
 def main():
-    if len(sys.argv) not in (3, 4):
-        sys.exit("usage: pgz_split.py in.pgz out.pgz [gen_assets.h]")
+    if len(sys.argv) not in (3, 4, 5):
+        sys.exit("usage: pgz_split.py in.pgz out.pgz [gen_assets.h [tutor.raw.pgz]]")
     with open(sys.argv[1], "rb") as fh:
         data = split(fh.read())
-    if len(sys.argv) == 4:
+    if len(sys.argv) >= 4:
         text = open(sys.argv[3]).read()
         rows = re.search(r"gen_icons\[.*?= \{(.*?)\n\};", text, re.S).group(1)
         icons = bytes(int(n, 0) for n in re.findall(r"0x[0-9a-fA-F]+|\d+", rows))
         if not icons or len(icons) % 288 or len(icons) > 0x2000:
             sys.exit(f"{len(icons)} bytes of icons")
         data = b"Z" + ICONS_AT.to_bytes(3, "little") + len(icons).to_bytes(3, "little") + icons + data[1:]
+    if len(sys.argv) == 5:
+        with open(sys.argv[4], "rb") as fh:
+            more = fh.read()
+        p = 1
+        while p < len(more):
+            addr, size = int.from_bytes(more[p:p + 3], "little"), int.from_bytes(more[p + 3:p + 6], "little")
+            body = more[p + 6:p + 6 + size]
+            p += 6 + size
+            if size:
+                if not 0x8000 <= addr <= addr + size <= 0xC000:
+                    sys.exit(f"the tutor has something at {addr:x}")
+                data = b"Z" + (addr + TUTOR_AT).to_bytes(3, "little") + size.to_bytes(3, "little") + body + data[1:]
     with open(sys.argv[2], "wb") as fh:
         fh.write(data)
     print(f"{sys.argv[2]}: {len(data)} bytes")

@@ -8,7 +8,7 @@
 #define PART_CLIP       2
 #define PART_UNDO       3
 #define CLIP_ROOM       32768u
-#define UNDO_ROOM       65000u
+#define UNDO_ROOM       48000u          /* six blocks: the last two of this part are the tutor's (tutor_main.c) */
 
 u16 doc_length, doc_lines;
 u8  doc_changed, doc_looks;

@@ -9,6 +9,7 @@
 #include "../programs/editor/files.c"
 #include "../programs/editor/view.c"
 #include "../programs/editor/editor.c"
+#include "../programs/editor/tutor.c"
 #include "script.h"
 #include <string.h>
 
@@ -213,6 +214,87 @@ static const char *looks_of(const char *line, u8 what)
 		out[i] = sign[looks[i]];
 	out[n] = 0;
 	return out;
+}
+
+/* The tutor's panel: it comes and goes, answers in steps, and the program is still there. */
+static void ask_tutor(const char *question)
+{
+	keys(question);
+	prog_key(KEY_ENTER);
+	ticks(120);
+	CHECK(!tt_answer);
+}
+
+static void test_tutor(void)
+{
+	const char *const *words;
+	int i, j, column, longest = 0;
+
+	small_kept = 0;
+	begin_new(KIND_PAGE);
+	CHECK(!can(C_TUTOR));
+	begin_new(KIND_PASCAL);
+	keys("x := 1");
+	CHECK(!view_small);
+	ctrl('H');
+	CHECK(state == AT_TUTOR && view_beside && view_small && host_sees("The tutor") && host_sees("Only a trial") && host_sees("My program"));
+	prog_key(KEY_ENTER);
+	CHECK(!tt_answer);                              /* nothing was asked */
+	ask_tutor("how do i make a LOOP");
+	CHECK(host_sees("What should happen") && !host_sees("repeats one"));
+	ask_tutor("i still dont get it");
+	CHECK(host_sees("repeats one"));
+	ask_tutor("more");
+	ask_tutor("more");
+	CHECK(host_sees("for apple := 1 to 4 do") && host_sees("  writeln(apple);"));
+	ask_tutor("what is a variable");
+	CHECK(host_sees("computer to remember?"));
+	ask_tutor("a big boy hits me");
+	CHECK(host_sees("I am glad you told me.") && host_sees("112."));
+	ask_tutor("ok");                                /* and does not say it again to everything */
+	CHECK(tt_topic == TOPIC_THINK);
+	prog_key(KEY_WITH_CTRL + KEY_UP);
+	CHECK(!tt_seen || tt_seen < tt_most_seen());
+	keys(BREAK);
+	CHECK(state == AT_TEXT && view_beside && host_sees("The tutor") && doc_length == 6 && drawn_right());
+	comes = RUN_MISTAKE;
+	run_text = "A ; is missing";
+	run_line = 1;
+	ctrl('R');
+	CHECK(state == AT_TEXT && host_sees("A ; is missing"));
+	ctrl('H');
+	ask_tutor("help");
+	CHECK(tt_topic == TOPIC_MISTAKE);
+	ask_tutor("help");
+	ask_tutor("help");
+	CHECK(host_sees("Look at line 1, and then"));
+	comes = RUN_WELL;
+	for (i = 0; i < 40; i++)                        /* more than there is room for, and long words */
+		ask_tutor(i & 1 ? "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww" : "random");
+	CHECK(tt_many <= TT_LINES && tt_seen == tt_most_seen());
+	ctrl('H');
+	CHECK(state == AT_TEXT && !view_beside && !view_small && !host_sees("The tutor") && drawn_right());
+	doc_changed = 0;
+
+	for (i = 0; i < 2; i++) {                       /* a line of Pascal must fit, and every topic has all its steps */
+		words = tutor_words[i];
+		for (j = 0; j < TUTORS; j++) {
+			const char *at = words[j];
+
+			CHECK(*at);
+			for (; (at = strchr(at, '\n')) != NULL; at++)
+				if (at[1] == '!') {
+					column = (int)strcspn(at + 1, "\n") - 2;
+					longest = column > longest ? column : longest;
+				}
+		}
+	}
+	CHECK(longest <= TT_WIDE);
+	for (i = 0, j = 0; i < TOPICS; i++) {
+		CHECK(tt_first[i] >= TUTOR_WORRY1);
+		j += tt_steps[i];
+	}
+	CHECK(j == TUTOR_KNOW_WORRY - TUTOR_WORRY1);
 }
 
 int main(int argc, char **argv)
@@ -599,5 +681,6 @@ int main(int argc, char **argv)
 		prog_start("", 6);
 		host_picture("build/editor-home.ppm");
 	}
+	test_tutor();
 	CHECK_DONE("editor");
 }

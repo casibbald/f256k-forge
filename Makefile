@@ -66,10 +66,10 @@ build/$(1)_prog_test: tests/$(1)_test.c tests/plat_host.c src/names.c src/ui.c $
 	@mkdir -p build
 	$$(HOSTCC) $$(HOSTFLAGS) -DSHOW_CYRILLIC -DHOST_ASSETS='"../$(2)/gen_assets.h"' -Isrc -Iprograms/kit -o $$@ $$< tests/plat_host.c src/names.c src/ui.c
 
-build/$(1).pgz: $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(SOURCES) tools/pgz_split.py
+build/$(1).pgz: $(4) $$(KIT) $$(wildcard $(2)/*.[ch]) $(2)/gen_assets.h $(3) $$(SOURCES) tools/pgz_split.py
 	@mkdir -p build
 	$(IN_TIME) $$(OSCAR64) -tm=f256k -n $(FLAGS_$(1)) -i=$$(F256LIB) -i=src -i=programs/kit -o=build/$(1).raw.pgz $(2)/main.c
-	$$(PYTHON) tools/pgz_split.py build/$(1).raw.pgz $$@ $(if $(filter $(1),$(APART)),$(2)/gen_assets.h)
+	$$(PYTHON) tools/pgz_split.py build/$(1).raw.pgz $$@ $(if $(filter $(1),$(APART)),$(2)/gen_assets.h) $(4)
 endef
 $(eval $(call PROGRAM,spelling,$(DIR_spelling),))
 $(eval $(call PROGRAM,sums,$(DIR_sums),$(DIR_sums)/gen_says.h))
@@ -80,7 +80,12 @@ $(eval $(call PROGRAM,paint,$(DIR_paint),$(DIR_paint)/gen_says.h))
 $(eval $(call PROGRAM,memory,$(DIR_memory),$(DIR_memory)/gen_says.h))
 $(eval $(call PROGRAM,four,$(DIR_four),$(DIR_four)/gen_says.h))
 $(eval $(call PROGRAM,typing,$(DIR_typing),$(DIR_typing)/gen_says.h $(DIR_typing)/gen_words.h))
-$(eval $(call PROGRAM,editor,$(DIR_editor),$(DIR_editor)/gen_says.h))
+$(DIR_editor)/gen_tutor.h: $(DIR_editor)/tutor_says.txt tools/make_says.py
+	$(PYTHON) tools/make_says.py $< $@ TUTOR
+build/tutor.raw.pgz: $(addprefix $(DIR_editor)/,tutor_main.c tutor.c tutor.h gen_tutor.h) $(KIT) $(HEADERS)
+	@mkdir -p build
+	$(IN_TIME) $(OSCAR64) -tm=f256k -n -Os -dNOBSSCLEAR -i=src -i=programs/kit -o=$@ $<
+$(eval $(call PROGRAM,editor,$(DIR_editor),$(DIR_editor)/gen_says.h $(DIR_editor)/gen_tutor.h,build/tutor.raw.pgz))
 $(eval $(call PROGRAM,wifi,$(DIR_wifi),))
 
 # Where each goes on the card.  The folders are what the menus Games and Applications show.
@@ -131,6 +136,7 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 	$(EDITOR_SIM) "<enter>My book<c-b> is good<c-b>.<enter><tab>It has <c-i>pages<c-i>.<c-z><c-z><s-home><c-c><right><c-v><c-s>Whales<enter><s-left><s-left><c-x><c-up><c-v><c-a><c-u><right><c-s><stop><down><right><stop><stop><up><enter><stop>"
 	$(EDITOR_SIM) "<down><down><enter>for i=1 to 3<enter><tab>print \"a\"; i<enter><bs>next<enter>rem end<c-k><up><up><c-k><c-r><c-f>print<enter>cls<c-s>count<enter><c-l>1<enter><del><del><stop><up><enter><stop>"
 	$(EDITOR_SIM) "<down><down><down><enter>begin<enter>  x:=1; {no}<enter><stop><right><right><right><enter><stop><down><enter><down><down><enter><up><enter><stop><up><enter><down><enter><stop>" $(CHILD) /Documents/whales.rtf=tests/child/whales.rtf /Projects/hello.bas=tests/child/hello.bas
+	$(EDITOR_SIM) "<down><down><down><enter>begin<c-h>how do i draw<enter><60>more<enter><60>i still dont get it<enter><60>and<enter><60>who did it<enter><40><up><up><up><c-up><c-down><stop>x<c-h><c-h><stop><up><up><enter><stop>"
 	$(TYPING_SIM) "<enter>fff jjj ffjf fjf <4>q<enter><stop><up><enter><31><31>fjfjfj<31><31>jf<31><31><31><31><31><31><31><31><31><31><31><31><enter><stop><stop>"
 	$(TYPING_SIM) "<enter>AaKkRr <stop><up><up><up><left><left><left><down><down><down><enter>asdfjkl; <stop><up><up><up><up><right><up><enter><stop>" $(CHILD) /System/1-typing.txt=tests/child/1-typing.txt
 	$(FOUR_SIM) "<enter><enter><30><left><enter><30>h<enter><30>tt<30>1<enter><stop><enter><30><stop><stop>"
@@ -157,7 +163,7 @@ test-k2: programs $(PROGRAMS:%=build/%_prog_test) .venv
 
 # The same with random keys.
 test-random: programs $(PROGRAMS:%=build/%_prog_test) .venv
-	for p in $(filter-out wifi,$(PROGRAMS)) chess-lessons chess-promotes memory-letters memory-sums four-two typing-bds typing-rain editor-basic editor-pascal editor-open; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
+	for p in $(filter-out wifi,$(PROGRAMS)) chess-lessons chess-promotes memory-letters memory-sums four-two typing-bds typing-rain editor-tutor editor-basic editor-pascal editor-open; do .venv/bin/python tests/k2_random.py $$p 16 || exit 1; done
 
 deps:
 	scripts/deps.sh

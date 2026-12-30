@@ -119,6 +119,32 @@ static __noinline void call_make(void)
 	}
 }
 
+/* The tutor's panel (tutor_main.c) has $8000 to $BFFF while it does something, so this must be below $8000. */
+#define TUTOR_BLOCK     62
+__noinline void tutor(u8 what, u8 x, u8 y)
+{
+	__asm volatile {
+		lda $0c
+		pha
+		lda $0d
+		pha
+		ldx x
+		ldy y
+		lda what
+		pha
+		lda #TUTOR_BLOCK
+		sta $0c
+		lda #TUTOR_BLOCK + 1
+		sta $0d
+		pla
+		jsr $8000
+		pla
+		sta $0d
+		pla
+		sta $0c
+	}
+}
+
 static __noinline u8 what_came(void)
 {
 	u8 was = PEEK(MMU_MEM_BANK_5), what;

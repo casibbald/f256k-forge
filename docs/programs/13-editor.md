@@ -39,6 +39,7 @@ In Forge, RETURN on a `.rtf`, `.txt`, `.bas` or `.pas` file opens it here.
 | CTRL B, I, U | Bold, italic, underlined |
 | CTRL K, T | Large or small letters; English or Bulgarian |
 | CTRL R | Run a Pascal program (also F5) |
+| CTRL H | The tutor, beside a Pascal program |
 | CTRL and arrows | A word left or right, a screen up or down |
 
 ![Pascal in small letters](../images/editor-small.png)
@@ -54,6 +55,20 @@ Stars in Forge.
 
 The compiler is our own, [f256k-pascal](https://github.com/casibbald/f256k-pascal): `make` there, then copy its
 `build/card/Applications/Programming/Pascal` to the card. The Editor finds `pascal.k2` in it.
+
+## The tutor, a trial
+
+![The tutor beside a program](../images/editor-tutor.png)
+
+CTRL H, or "Ask the tutor" in the menu Program, puts a panel beside a Pascal program. The child asks there, and gets help to
+think, not a finished program. RUN STOP leads back to the program with the panel still there, also while it runs and
+after; CTRL H closes it.
+
+**It only pretends as yet,** and says so. The answers are fixed: `programs/editor/tutor_says.txt` has them, and the words by which it
+knows what a question is about. Each time the same is asked, it goes one step further, from a question to a small example about
+something else. "More" or "I still do not get it" are enough. This is to see whether such a panel is good to use; what a real
+tutor would need is in [f256k-pascal](https://github.com/casibbald/f256k-pascal/blob/main/tutor/PLAN.md). It would take the place of `pretend_answer()`
+in `programs/editor/tutor.c`.
 
 ## BASIC without line numbers
 

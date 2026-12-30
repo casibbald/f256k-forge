@@ -1,0 +1,58 @@
+# What the tutor's panel says while it only pretends: fixed answers, picked by words in the question.  English | Bulgarian.
+# tools/make_says.py makes gen_tutor.h from it.  // is the end of a line; a line that begins with ! is Pascal, at most 26 letters.
+# % is the line of the last mistake.  A native speaker has still to read the Bulgarian.
+NAME    | English | Български
+TITLE   | The tutor | Помощник
+THINKS  | Thinking | Мисля
+TYPE    | Type your question here. | Напиши въпроса си тук.
+HELLO   | Hello! Ask me about your program. I help you think, and you build it. | Здравей! Питай ме за твоята програма. Аз ти помагам да мислиш, а ти я строиш.
+MOCK    | Only a trial: my answers are fixed. No real tutor is behind me yet. | Само проба: отговорите ми са готови предварително. Зад мен още няма истински помощник.
+
+WORRY1  | I am glad you told me. It is not your fault. Please tell Mom, Dad or another grown-up you trust today. If you are in danger now, go to a grown-up at once, or call 112. | Радвам се, че ми каза. Вината не е твоя. Моля те, кажи още днес на мама, татко или друг възрастен, на когото вярваш. Ако си в опасност сега, веднага иди при възрастен или се обади на 112.
+DOIT1   | I do not write it for you, but I think with you. Say it in your own words: what should happen first? | Няма да я напиша вместо теб, но ще мисля с теб. Кажи го с твои думи: какво трябва да стане първо?
+DOIT2   | The building is yours. Take a very small piece: one thing that you want to see on the screen. What is it? | Строиш ти. Вземи съвсем малко парче: едно нещо, което искаш да видиш на екрана. Кое е то?
+DONE1   | Well done! You found it yourself. Can you now make it do one thing more? | Браво! Сам стигна до това. Можеш ли сега да направиш така, че да прави още едно нещо?
+
+SEMI1   | A ; tells the computer that one statement is over and another one comes. In your program, where does one end and the next begin without it? | Знакът ; казва на компютъра, че една команда свършва и идва друга. Къде в твоята програма една свършва и следващата започва без него?
+SEMI2   | Read your program aloud, and take a breath where a statement ends. Pascal wants a ; at each breath when more is to come. Where did you breathe without one? | Прочети програмата си на глас и си поемай въздух, където свършва команда. Pascal иска ; всеки път, когато следва още нещо. Къде си пое въздух без него?
+SEMI3   | The computer noticed it near line %, but it may have begun a line earlier. Compare the ends of these lines. What is different? | Компютърът го забеляза около ред %, но може да е започнало един ред по-рано. Сравни краищата на тези редове. Каква е разликата?
+SEMI4   | Here are two statements about frogs://! writeln('hop');//! writeln('splash')//How are they kept apart? Now look at yours. | Ето две команди за жаби://! writeln('hop');//! writeln('splash')//Как са разделени? Сега погледни твоите.
+LOOP1   | What should happen again and again, and how do you know when it is enough? | Какво трябва да се повтаря и как разбираш, че стига?
+LOOP2   | A loop repeats one statement. If you know how many times, use for. If you wait for something, use repeat or while. Which one is yours? | Цикълът повтаря една команда. Ако знаеш колко пъти, вземи for. Ако чакаш нещо да стане, вземи repeat или while. Кой е твоят?
+LOOP3   | Be the computer. Take paper, go round your loop, and write down each number. What do you have after three rounds? | Бъди ти компютърът. Вземи лист, обиколи цикъла си и записвай всяко число. Какво имаш след три обиколки?
+LOOP4   | This one counts apples://! for apple := 1 to 4 do//!   writeln(apple);//How would yours begin? | Този брои ябълки://! for apple := 1 to 4 do//!   writeln(apple);//Как ще започне твоят?
+VARI1   | What do you want the computer to remember? | Какво искаш да запомни компютърът?
+VARI2   | A variable is a box with a name. First you tell the computer about the box, then you put something in. Which boxes does your program need? | Променливата е кутия с име. Първо казваш на компютъра за кутията, после слагаш нещо в нея. Какви кутии трябват на твоята програма?
+VARI3   | Look at the part that begins with var. Is every name that you use written there, with the same letters? | Погледни частта, която започва с var. Има ли я там всяка дума, която ползваш, със същите букви?
+VARI4   | A box for sheep://! var sheep: integer;//and later://! sheep := 12;//What will yours be called? | Кутия за овце://! var sheep: integer;//и после://! sheep := 12;//Как ще се казва твоята?
+STOP1   | RUN STOP ends it at any time. What has to change so that your loop knows it is over? | RUN STOP я спира по всяко време. Какво трябва да се промени, за да разбере цикълът ти, че е свършил?
+STOP2   | A loop asks its question again on every round. If nothing in it changes, the answer is always the same. What stays the same in yours? | Цикълът задава въпроса си при всяка обиколка. Ако нищо не се променя, отговорът е винаги същият. Какво остава същото в твоя?
+STOP3   | Look only at what stands inside the loop. Which line there changes the number that the loop looks at? | Гледай само това, което е вътре в цикъла. Кой ред там променя числото, което цикълът гледа?
+STOP4   | A candle burns down://! while wax > 0 do//!   wax := wax - 2;//What burns down in your loop? | Една свещ догаря://! while wax > 0 do//!   wax := wax - 2;//Какво догаря в твоя цикъл?
+DICE1   | Write down every number that you would like to get. Which is the smallest, and which the largest? | Запиши всички числа, които искаш да се падат. Кое е най-малкото и кое най-голямото?
+DICE2   | random(4) gives 0, 1, 2 or 3: four numbers, and it begins with 0. How is that different from what you want? | random(4) дава 0, 1, 2 или 3: четири числа, и започва от 0. По какво се различава от това, което искаш?
+DICE3   | Let the computer show it: run your line twenty times and look for the smallest and the largest number. What do you see? | Нека компютърът ти покаже: пусни реда си двайсет пъти и потърси най-малкото и най-голямото число. Какво виждаш?
+DICE4   | A day from 1 to 7://! randomize;//! day := 1 + random(7);//Why is the 1 there? | Ден от 1 до 7://! randomize;//! day := 1 + random(7);//Защо е там това 1?
+DRAW1   | Yes, you can draw here. Which shape comes first, and how large is it? | Да, тук можеш да рисуваш. Коя фигура идва първа и колко е голяма?
+DRAW2   | The picture is 320 dots wide and 240 high. 0, 0 is the upper left corner, and y grows downwards. Where should your shape be? | Картината е широка 320 точки и висока 240. 0, 0 е горният ляв ъгъл, а y расте надолу. Къде да е твоята фигура?
+DRAW3   | Draw it on squared paper first and write the numbers beside the corners. Which numbers do you need? | Първо я нарисувай на лист на квадратчета и напиши числата до ъглите. Кои числа ти трябват?
+DRAW4   | The sun in the sky://! graphmode;//! circle(90, 60, 25, 14);//What does each number do? Try to change one. | Слънце на небето://! graphmode;//! circle(90, 60, 25, 14);//Какво прави всяко число? Опитай да смениш едно.
+MIST1   | The computer read your program from the top and got stuck. Read its sentence again, slowly. Which word in it do you not understand? | Компютърът чете програмата ти отгоре и се спъна. Прочети пак изречението му, бавно. Коя дума в него не разбираш?
+MIST2   | The computer says where it got stuck. The cause is there, or a little before. What did you want to say to it at that place? | Компютърът казва къде се е спънал. Причината е там или малко преди това. Какво искаше да му кажеш на това място?
+MIST3   | Look at line %, and then at the line before it. Compare them with lines that work. What is different? | Погледни ред %, после и реда преди него. Сравни ги с редове, които работят. Каква е разликата?
+MIST4   | Try this: put { before the line and } behind it, and press F5. If the mistake is gone, it was in that line. What do you find? | Опитай така: сложи { пред реда и } след него и натисни F5. Ако грешката я няма, била е в този ред. Какво откри?
+THNK1   | What should your program do, and what does it do now? | Какво трябва да прави програмата ти и какво прави сега?
+THNK2   | Go through it line by line, as if you were the computer. Say aloud what each line does. Where does it surprise you? | Мини през нея ред по ред, все едно ти си компютърът. Казвай на глас какво прави всеки ред. Къде те изненадва?
+THNK3   | Let the program tell you: write out your numbers in the middle of it with writeln, and run it. What do you see? | Нека програмата ти каже: изпиши числата си по средата с writeln и я пусни. Какво виждаш?
+THNK4   | A spy in a program://! writeln('cake: ', cake);//It shows a number while the program works. Where would a spy help you? | Шпионин в програма://! writeln('cake: ', cake);//Той показва число, докато програмата работи. Къде би ти помогнал шпионин?
+
+# By which words the pretended tutor knows what the question is about: the first row with one of them counts.  Small letters; + is "or".
+KNOW_WORRY | hits me+hit me+hurt+scared+afraid+bully+bullie+beats me+hate myself+kill | бие+бият+удря+страх+тормоз+мразя се+умра
+KNOW_DOIT  | for me+the answer+whole program+write me+write my+write it+do it+fix it+finish | вместо мен+отговора+цялата програма+напиши+направи я+поправи
+KNOW_DONE  | did it+it works+i got it+solved | успях+стана+работи вече+готово
+KNOW_SEMI  | ;+semicolon+missing+statements | ;+липсва+команди
+KNOW_STOP  | stop+forever+never end+endless | спре+спира+свършва+безкра
+KNOW_DICE  | random+dice+luck | случайн+зар+късмет
+KNOW_DRAW  | draw+picture+circle+colour+color+paint | рисува+картин+кръг+цвят
+KNOW_LOOP  | loop+times+repeat+again and+count | цикъл+пъти+повтор+повтар+брои
+KNOW_VARI  | variable+box+var+declare+remember | променлив+кутия+var+запомн
