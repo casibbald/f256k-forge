@@ -1,7 +1,7 @@
 #include "editor.h"
 
 /* The words of each language, in the order of the alphabet.  SuperBASIC's are from its own list (tokens.py, but for the
- * assembler's); Turbo Pascal 3's are its reserved words and its types, and break and continue with them. */
+ * assembler's); Turbo Pascal 3's are its reserved words and its types, and break, continue and word with them. */
 static const char basic_words[] =
 	"abs alloc asc assemble assert at bitmap bload bsave by call cd chr$ circle clear cls color colour "
 	"cos cprint cursor cwd$ data delete dim dir dir$ downto drive else end endfn endif endproc event "
@@ -15,7 +15,7 @@ static const char basic_words[] =
 static const char pascal_words[] =
 	"and array begin boolean break byte case char const continue div do downto else end external false file for forward "
 	"function goto if in inline integer label mod nil not of or packed procedure program real record "
-	"repeat set shl shr string text then to true type until var while with xor ";
+	"repeat set shl shr string text then to true type until var while with word xor ";
 
 static const char *lang_words;
 #ifdef FONT_APART
