@@ -62,3 +62,6 @@ make help           # the rest
 [Apache 2.0](LICENSE). Built with [oscar64](https://github.com/drmortalwombat/oscar64) and
 [f256lib-oscar64](https://github.com/sdwfrost/f256lib-oscar64) (MIT). How to write to the cartridge's flash
 chip was learned from [cartflash](https://github.com/rmsk2/cartflash) (MIT).
+
+The letters are those of [SuperBASIC](https://github.com/FoenixRetro/f256-superbasic) for the F256 (MIT License, `assets/font-license.txt`); the Bulgarian
+ones were drawn here to go with them.
