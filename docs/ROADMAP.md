@@ -69,7 +69,7 @@ on it, so this can be made and tried there. On a real K2 it waits for that core,
 - [ ] Forge stays in memory while a program runs, so the way back takes no loading and leads to the same folder
 - [ ] Editor: colours for Pascal's newer types (`longint`, `cardinal`, `Q8.8`), for which its program has no room left.
       Shorter code there could bring this one earlier
-- [ ] Editor: undo with more than 24 KB, copying more than 24 KB at once, texts longer than 60,000 letters
+- [ ] Editor: undo with more than 16 KB, copying more than 16 KB at once, texts longer than 60,000 letters
 - [ ] Editor: the looks of a written page and Pascal side by side, instead of one in the place of the other
 - [ ] Editor: help on a word and the tutor always there
 - [ ] Pascal: `ansistring`, `unicodestring`, dynamic arrays and the rest of

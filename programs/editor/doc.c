@@ -7,8 +7,9 @@
 #define PART_LOOKS      1
 #define PART_CLIP       2
 #define PART_UNDO       3
-#define CLIP_ROOM       24576u          /* letters, and behind them how they look: from there on Pascal takes the place (run_k2.c) */
-#define UNDO_ROOM       24000u          /* three blocks: the next three are Pascal's, the last two of this part are the tutor's (tutor_main.c) */
+#define CLIP_MOST       16384u          /* letters; from there on Pascal takes the place (run_k2.c) */
+#define CLIP_ROOM       24576u          /* and here begins how they look */
+#define UNDO_ROOM       16000u          /* two blocks: the next four are Pascal's, the last two of this part are the tutor's (tutor_main.c) */
 
 u16 doc_length, doc_lines;
 u8  doc_changed, doc_looks;
@@ -475,8 +476,8 @@ void clip_copy(u16 at, u16 n)
 	u16 done = 0;
 	u8  some;
 
-	if (n > CLIP_ROOM)
-		n = CLIP_ROOM;
+	if (n > CLIP_MOST)
+		n = CLIP_MOST;
 	clip_looks = doc_looks;
 	while (done < n) {
 		some = n - done > 240 ? 240 : (u8)(n - done);
