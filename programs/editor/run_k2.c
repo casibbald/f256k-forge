@@ -49,7 +49,7 @@ static u8 load_pascal(u8 language)
 		return 0;
 	for (i = 0; i < 4; i++)
 		last = load_byte();
-	if (last == '2')
+	if (last == '3')
 		for (;;) {
 			who = load_byte();
 			if (who == 255) {

@@ -62,14 +62,14 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 
 ## 8. When a program can use all 2 MB
 
-With the core and kernel a K2 comes with, a program gets 512 KB. The core Core2x opens all 2 MB, and needs a kernel that
-runs on it. This waits for both, and holds up nothing above.
+With the core a K2 comes with, a program gets 512 KB. The core Core2x opens all 2 MB. In the emulator today's kernel starts
+on it, so this can be made and tried there. On a real K2 it waits for that core, and it holds up nothing above.
 
-- [ ] Forge, its programs and the start from the cartridge, tried with that core and kernel, unchanged
+- [ ] Forge, its programs and the start from the cartridge, tried with that core, unchanged
 - [ ] Forge stays in memory while a program runs, so the way back takes no loading and leads to the same folder
 - [ ] Editor: colours for Pascal's newer types (`longint`, `cardinal`, `Q8.8`), for which its program has no room left.
       Shorter code there could bring this one earlier
-- [ ] Editor: undo with more than 40 KB, copying more than 24 KB at once, texts longer than 60,000 letters
+- [ ] Editor: undo with more than 24 KB, copying more than 24 KB at once, texts longer than 60,000 letters
 - [ ] Editor: the looks of a written page and Pascal side by side, instead of one in the place of the other
 - [ ] Editor: help on a word and the tutor always there
 - [ ] Pascal: `ansistring`, `unicodestring`, dynamic arrays and the rest of
