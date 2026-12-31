@@ -205,7 +205,7 @@ A program gets the whole machine, so Forge does not stay in memory while it runs
 | --- | --- |
 | Kernel checks the cartridge, then its own flash, for the first valid program | Boot switch 1 must be off; with it on, the kernel skips the cartridge |
 | A program sees about 48 KB at a time, in 8 KB blocks | Desktop, commander, editor and compiler are separate modules, swapped in as needed |
-| 2 MB of fast memory and 256 KB per cartridge | Room for source, compiled code and all four modules, but only through swapping |
+| 2 MB of fast memory, of which a program gets 512 KB with the core and kernel a K2 comes with, and 256 KB per cartridge | Room for source, compiled code and all four modules, but only through swapping. What needs more: step 8 of the [roadmap](ROADMAP.md) |
 | Kernel handles FAT32 files, folders, keyboard and mouse. The K2’s keyboard has no plain Esc key (it is SHIFT with RUN STOP) | We write no disk drivers. RUN STOP opens the menu, as well as Esc |
 | Kernel has no current folder | Forge keeps full paths itself |
 | Rename works only within a folder | A move to another folder is a copy, a check, then a delete |

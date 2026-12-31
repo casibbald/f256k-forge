@@ -60,6 +60,25 @@ Version 1 ends here: hello worlds, sorting programs and short games for ages 8 t
 - [ ] SuperPascal, as far as one pass on a K2 goes: [the plan](https://github.com/casibbald/f256k-pascal/blob/main/docs/SUPERPASCAL.md)
 - [ ] A wider set of original Turbo Pascal 3 programs
 
+## 8. When a program can use all 2 MB
+
+With the core and kernel a K2 comes with, a program gets 512 KB. The core Core2x opens all 2 MB, and needs a kernel that
+runs on it. This waits for both, and holds up nothing above.
+
+- [ ] Forge, its programs and the start from the cartridge, tried with that core and kernel, unchanged
+- [ ] Forge stays in memory while a program runs, so the way back takes no loading and leads to the same folder
+- [ ] Editor: colours for Pascal's newer types (`longint`, `cardinal`, `Q8.8`), for which its program has no room left.
+      Shorter code there could bring this one earlier
+- [ ] Editor: undo with more than 40 KB, copying more than 24 KB at once, texts longer than 60,000 letters
+- [ ] Editor: the looks of a written page and Pascal side by side, instead of one in the place of the other
+- [ ] Editor: help on a word and the tutor always there
+- [ ] Pascal: `ansistring`, `unicodestring`, dynamic arrays and the rest of
+      [its own list](https://github.com/casibbald/f256k-pascal/blob/main/docs/TODO.md)
+- [ ] Larger games, and pictures kept ready instead of made or loaded while one plays
+
+More memory does not widen what the processor sees at once: 64 KB. The Editor's own code gets more room only by being
+divided into parts that take turns.
+
 ## Programs for children
 
 Beside the milestones above: [PROGRAMS.md](PROGRAMS.md) has the list, what exists already, and the order.
