@@ -18,6 +18,7 @@ static u8 comes = RUN_WELL, ends = RUN_WELL, has_run;
 static const char *run_text = "";
 static char made[100];
 u8  run_kept, run_column;
+u8  run_over;
 u16 run_line;
 u8 run_compile(u8 which, const char *path_, u8 n)
 {

@@ -53,7 +53,7 @@ static void out_words(const char *words)
 }
 
 /* ---- what is read goes to the text in pieces ---- */
-#define GOT_ROOM 100
+#define GOT_ROOM 90
 static u8 got[GOT_ROOM], got_look[GOT_ROOM], got_many, got_full, got_column;
 
 static void got_flush(void)

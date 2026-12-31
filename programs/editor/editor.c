@@ -1100,10 +1100,16 @@ static void run_it(u8 make)
 	}
 	if (ran == RUN_MISTAKE) {
 		tune(TUNE_WRONG);
+		if (run_over)
+			run_back();
 		to_trouble();
 		return;
 	}
 	if (make) {
+		if (run_over) {
+			run_back();
+			to_text();
+		}
 		make_it();
 		return;
 	}

@@ -12,6 +12,7 @@
 #define S_GIVEN         0xa75au
 
 u8  run_kept;
+u8  run_over;
 u16 run_line;
 u8  run_column;
 static u16 run_words;
@@ -154,6 +155,7 @@ static __noinline u8 what_came(void)
 	run_line = PEEKW(S_LINE);
 	run_column = PEEK(S_COLUMN);
 	run_words = PEEKW(S_SAYS);
+	run_over = PEEK(S_TILES);
 	POKE(MMU_MEM_BANK_5, was);
 	return what;
 }
@@ -208,17 +210,13 @@ u8 run_compiled(void)
 
 void run_back(void)
 {
-	u8 was = PEEK(MMU_MEM_BANK_5), tiles;
 	u16 at;
 
-	POKE(MMU_MEM_BANK_5, SESSION_BLOCK);
-	tiles = PEEK(S_TILES);
-	POKE(MMU_MEM_BANK_5, was);
 	for (at = 0xd900u; at != 0xdb00u; at += 8)              /* no sprites, no picture */
 		POKE(at, 0);
 	POKE(VKY_BM0_CTRL, 0);
 	screen_start();
-	sheet_again(tiles);
+	sheet_again(run_over);
 }
 
 void run_tell(u8 x, u8 y, u8 colour)

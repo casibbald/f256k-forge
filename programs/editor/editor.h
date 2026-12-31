@@ -70,6 +70,7 @@ u8   file_write(const char *path, u8 kind);     /* 0: it could not; what was the
 #define RUN_BROKE       3               /* it went wrong in run_line */
 #define RUN_NO_PASCAL   4               /* it is not on the card */
 extern u8  run_kept;                    /* 0: a page has been where Pascal was */
+extern u8  run_over;                             /* what was compiled is so large that some of our screen is overwritten: run_back() */
 extern u16 run_line;
 extern u8  run_column;
 u8   run_compile(u8 language, const char *path, u8 n);   /* 1 English, 2 Bulgarian; its files are in the folder that is the first n letters */
