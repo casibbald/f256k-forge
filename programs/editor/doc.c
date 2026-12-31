@@ -7,7 +7,7 @@
 #define PART_LOOKS      1
 #define PART_CLIP       2
 #define PART_UNDO       3
-#define CLIP_ROOM       32768u
+#define CLIP_ROOM       24576u          /* letters, and behind them how they look: from there on Pascal takes the place (run_k2.c) */
 #define UNDO_ROOM       48000u          /* six blocks: the last two of this part are the tutor's (tutor_main.c) */
 
 u16 doc_length, doc_lines;
