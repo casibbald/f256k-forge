@@ -13,9 +13,11 @@ static const char basic_words[] =
 	"solid sound spc sprite sprites step stop str$ tab tan text then tile tiles timer to true try until "
 	"val verify wend while xgo xload zap ";
 static const char pascal_words[] =
-	"and array begin boolean break byte case char const continue div do downto else end external false file for forward "
-	"function goto if in inline integer label mod nil not of or packed procedure program real record "
-	"repeat set shl shr string text then to true type until var while with word xor ";
+	"and array begin boolean break byte case char const continue div do downto "
+	"else end external false file for forward function goto if implementation "
+	"in inline integer interface label mod nil not of or packed procedure "
+	"program real record repeat set shl shr string text then to true type unit "
+	"until uses var while with word xor ";
 
 static const char *lang_words;
 #ifdef FONT_APART

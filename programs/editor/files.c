@@ -142,8 +142,15 @@ static void read_plain(void)                    /* UTF-8 */
 
 /* ---- RTF: what the word processors of other computers read.  We read our own, and the words and looks of others' ---- */
 #define DEEP            24
-static u8 deep_look[DEEP], rtf_depth, rtf_skip, rtf_look, rtf_uc, rtf_pass, rtf_ours;
+#ifdef __OSCAR64C__
+#pragma bss(tables)                             /* written before they are read, and not given to far_...() */
+#endif
+static u8 deep_look[DEEP];
 static char rtf_word[12];
+#ifdef __OSCAR64C__
+#pragma bss(bss)
+#endif
+static u8 rtf_depth, rtf_skip, rtf_look, rtf_uc, rtf_pass, rtf_ours;
 
 static void rtf_add(u16 code)
 {
