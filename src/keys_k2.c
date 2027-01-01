@@ -18,6 +18,9 @@ static void restart(void)
 		kernelNextEvent();                      /* the key must be up, or what starts next gets it too */
 		up = kernelEventData.type == (byte)kernelEvent(key.RELEASED);
 	}
+	/* PascalOS, the kernel that is to come (f256k-pascal, folder pascalos), ends the program here, and Forge comes back.
+	 * For the K2's own kernel this place in its list is "reserved": it does nothing, and the K2 starts afresh below. */
+	__asm volatile { jsr $ff1c }
 	__asm volatile { sei }
 	POKE_MEMMAP(MMU_IO_CTRL, MMU_IO_PAGE_0);
 	POKE(VKY_MSTR_CTRL_1, 0);
